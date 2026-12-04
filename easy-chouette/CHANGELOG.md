@@ -8,6 +8,12 @@ Versioning: MAJOR.MINOR.PATCH
 Every release: update APP_VERSION and the CHANGELOG list in index.html (newest at the top),
 add the same entry here, and save a copy of the release in the releases folder.
 
+## 1.1.0 – 2026-12-04
+- Friendly session names like "Dec 4, 2026 Session 1" (numbered per day); tap to rename; name syncs online.
+- Session history (was Recent) with Open, Share and Remove for each session on this device.
+- Share button beside the session name: phone share sheet, copy link, text or email.
+- Requires republishing firestore.rules (adds the session name field).
+
 ## 1.0.1 – 2026-12-04
 - Online saving switched on: connected to the Easy Chouette Firebase database.
 

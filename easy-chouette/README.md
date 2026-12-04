@@ -1,4 +1,4 @@
-# Chouette Score Tracker (version 1.0.1)
+# Chouette Score Tracker (version 1.1.0)
 
 A single-page scorecard (from the NoInterlockTest sheet) for GitHub Pages.
 
@@ -26,8 +26,9 @@ The Firebase web settings are meant to be public; the rules file is what protect
 
 ## Using sessions
 - **New session** creates a fresh ID (keeps the player names).
-- **Share link** sends the current session's link to the group.
-- **Recent** lists sessions opened on this phone.
+- Each session gets a name like "Dec 4, 2026 Session 1"; tap the name to change it.
+- **📤 Share** sends the session link by your phone's share menu, text, email, or copy.
+- **History** lists sessions opened on this phone, with Open / Share / Remove.
 - **Save file / Load file** keeps a backup copy you control.
 
 Notes: if two people edit at the same moment, the most recent save wins. Free-plan limits

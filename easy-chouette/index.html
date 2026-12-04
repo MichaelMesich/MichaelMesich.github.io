@@ -41,6 +41,17 @@ input.cell:focus{outline:2px solid var(--accent);background:var(--bg)}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:420px}
 dialog li{margin:6px 0}
 dialog a{color:var(--accent)}
+.sessbar{display:flex;gap:8px;padding:0 14px 4px;align-items:center}
+#sname{flex:1;min-width:0;font:inherit;font-size:1.1rem;font-weight:700;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button.share{font-size:1rem;padding:8px 14px;white-space:nowrap}
+.hint{font-size:.8rem;color:var(--muted);margin:4px 0 10px}
+#shareUrl{width:100%;font:inherit;font-size:.8rem;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sharebtns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.btnlink{font-size:.85rem;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+ul.hist{list-style:none;padding:0;max-height:60vh;overflow:auto}
+ul.hist li{border-bottom:1px solid var(--line);padding:8px 0}
+ul.hist .hn{font-weight:700}ul.hist .cur{color:var(--accent);font-size:.75rem}
+ul.hist .hb{display:flex;gap:6px;margin-top:5px}ul.hist .hb button{font-size:.75rem;padding:4px 8px}
 .linkbtn{background:none;border:0;padding:0;font-size:.8rem;color:var(--accent);text-decoration:underline;cursor:pointer;margin-bottom:4px}
 #verDlg ul{padding-inline-start:18px}#verDlg h4{margin:12px 0 4px;color:var(--accent)}
 </style>
@@ -53,19 +64,23 @@ dialog a{color:var(--accent)}
 <div class="bar">
   <button class="primary" id="addRow">+ Row</button>
   <button id="addPlayer">+ Player</button>
-  <button id="share">Share link</button>
-  <button id="newSession">New session</button>
-  <button id="recent">Recent</button>
+    <button id="newSession">New session</button>
+  <button id="recent">History</button>
   <button id="exportBtn">Save file</button>
   <button id="importBtn">Load file</button>
   <button class="danger" id="clearAll">Clear scores</button>
   <input type="file" id="fileIn" accept=".json,application/json" hidden>
 </div>
-<div class="session">Session: <span id="sid"></span></div>
+<div class="sessbar"><input id="sname" aria-label="Session name" maxlength="80"><button class="primary share" id="share">📤 Share</button></div>
+<div class="session">Session ID: <span id="sid"></span></div>
 <div class="wrap"><table id="grid"></table></div>
 <div class="foot"><button class="linkbtn" id="verBtn"></button><br>Every change saves automatically on this device<span id="cloudNote"></span>. Anyone with this session's link can view and edit it.</div>
 <dialog id="verDlg"><h3>Version history</h3><div id="verList"></div><button id="closeVer">Close</button></dialog>
-<dialog id="recentDlg"><h3>Recent sessions</h3><ul id="recentList"></ul><button id="closeRecent">Close</button></dialog>
+<dialog id="recentDlg"><h3>Session history</h3><p class="hint">Sessions opened on this device, newest first.</p><ul id="recentList" class="hist"></ul><button id="closeRecent">Close</button></dialog>
+<dialog id="shareDlg"><h3 id="shareTitle">Share session</h3><p class="hint">Anyone with this link can view and enter scores.</p>
+<input id="shareUrl" readonly><div class="sharebtns">
+<button class="primary" id="shNative">📤 Share…</button><button id="shCopy">📋 Copy link</button><a class="btnlink" id="shSms">💬 Text</a><a class="btnlink" id="shMail">✉️ Email</a></div>
+<p id="shMsg" class="hint"></p><button id="closeShare">Close</button></dialog>
 
 <script type="module">
 /* ============ FIREBASE SETTINGS ============
@@ -84,8 +99,13 @@ const firebaseConfig = {
 
 /* ---------- Version & changelog ----------
    For every release: update APP_VERSION and add an entry at the TOP of CHANGELOG. */
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.1.0';
 const CHANGELOG = [
+ {v:'1.1.0', date:'2026-12-04', notes:[
+  'Sessions now have friendly names like “Dec 4, 2026 Session 1”, numbered per day. Tap the name to rename it; the name is shared with everyone on the link.',
+  'Session history (was Recent): every session opened on this device, with Open, Share and Remove buttons.',
+  'New Share button next to the session name: share through your phone, copy the link, or send it by text or email.',
+  'Requires the updated database rules (firestore.rules) so names can be saved online.']},
  {v:'1.0.1', date:'2026-12-04', notes:[
   'Online saving is now switched on: connected to the Easy Chouette Firebase database.']},
  {v:'1.0.0', date:'2026-12-04', notes:[
@@ -105,17 +125,18 @@ const isId = s => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 
 let sid, state, db = null, docRef = null, fs = null, pushTimer = null, lastPushed = "";
 
-function blank(){ return { players:[...DEFAULT_PLAYERS], rows:Array.from({length:START_ROWS},()=>Array(DEFAULT_PLAYERS.length).fill("")), updated:0 }; }
+function blank(){ return { name:"", players:[...DEFAULT_PLAYERS], rows:Array.from({length:START_ROWS},()=>Array(DEFAULT_PLAYERS.length).fill("")), updated:0 }; }
 function norm(s){
   if(!s||!Array.isArray(s.players)||!Array.isArray(s.rows)) return blank();
   s.players=s.players.slice(0,MAX_PLAYERS).map(String);
   s.rows=s.rows.slice(0,MAX_ROWS).map(r=>{const a=Array.isArray(r)?r:Object.values(r||{});return s.players.map((_,i)=>a[i]===undefined||a[i]===null?"":a[i]);});
   if(!s.rows.length) s.rows.push(Array(s.players.length).fill(""));
+  s.name = typeof s.name==="string" ? s.name.slice(0,80) : "";
   return s;
 }
 // Firestore can't store nested arrays, so rows are stored as objects.
-const toCloud = s => ({ players:s.players, rows:s.rows.map(r=>({v:r.map(x=>x===""?null:Number(x))})), updated:s.updated });
-const fromCloud = d => norm({ players:d.players, rows:(d.rows||[]).map(r=>(r.v||[]).map(x=>x===null||x===undefined?"":x)), updated:d.updated||0 });
+const toCloud = s => ({ name:s.name||"", players:s.players, rows:s.rows.map(r=>({v:r.map(x=>x===""?null:Number(x))})), updated:s.updated });
+const fromCloud = d => norm({ name:d.name||"", players:d.players, rows:(d.rows||[]).map(r=>(r.v||[]).map(x=>x===null||x===undefined?"":x)), updated:d.updated||0 });
 
 /* ---------- session id ---------- */
 function startSession(){
@@ -126,14 +147,26 @@ function startSession(){
   $("sid").textContent = sid;
   const saved = localStorage.getItem("chouette_"+sid);
   state = saved ? norm(JSON.parse(saved)) : blank();
+  if(!state.name){ const h=getHist().find(x=>x.id===sid); state.name = (h&&h.name) || defaultName(); localStorage.setItem("chouette_"+sid, JSON.stringify(state)); }
   remember();
 }
 function setUrl(){ const u=new URL(location.href); u.searchParams.set("s",sid); history.replaceState(null,"",u); }
-function remember(){
-  let list = JSON.parse(localStorage.getItem("chouette_sessions")||"[]").filter(x=>x.id!==sid);
-  list.unshift({id:sid, at:Date.now(), players:state.players.join(", ")});
-  localStorage.setItem("chouette_sessions", JSON.stringify(list.slice(0,25)));
+const getHist = () => { try{ return JSON.parse(localStorage.getItem("chouette_sessions")||"[]"); }catch(e){ return []; } };
+const setHist = l => localStorage.setItem("chouette_sessions", JSON.stringify(l.slice(0,100)));
+const dayLabel = d => new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+// Friendly default name: "[Date] Session [#]", numbered per day on this device.
+function defaultName(){
+  const today = dayLabel(Date.now()), re = new RegExp("^"+today.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+" Session (\\d+)$");
+  let n = 0; getHist().forEach(x=>{ const m = re.exec(x.name||""); if(m) n = Math.max(n, +m[1]); });
+  return today+" Session "+(n+1);
 }
+function remember(){
+  const old = getHist(), prev = old.find(x=>x.id===sid);
+  const list = old.filter(x=>x.id!==sid);
+  list.unshift({id:sid, name:state.name, created:(prev&&prev.created)||Date.now(), at:Date.now(), players:state.players.join(", ")});
+  setHist(list);
+}
+const linkFor = id => { const u=new URL(location.href); u.search=""; u.hash=""; u.searchParams.set("s",id); return u.toString(); };
 
 /* ---------- saving ---------- */
 function save(){
@@ -143,7 +176,7 @@ function save(){
   if(docRef){ clearTimeout(pushTimer); setStatus("pending"); pushTimer = setTimeout(push, 600); }
 }
 async function push(){
-  try{ const data=toCloud(state); lastPushed=JSON.stringify(data.rows)+JSON.stringify(data.players);
+  try{ const data=toCloud(state); lastPushed=JSON.stringify(data.rows)+JSON.stringify(data.players)+data.name;
        await fs.setDoc(docRef, data); setStatus("online"); }
   catch(e){ console.warn(e); setStatus("offline"); }
 }
@@ -166,16 +199,16 @@ async function connectCloud(){
     const first = await fs.getDoc(docRef).catch(()=>null);
     if(first && first.exists()){
       const remote = fromCloud(first.data());
-      if((remote.updated||0) >= (state.updated||0)) { state = remote; localStorage.setItem("chouette_"+sid, JSON.stringify(state)); render(); }
+      if((remote.updated||0) >= (state.updated||0)) { if(!remote.name) remote.name=state.name; state = remote; localStorage.setItem("chouette_"+sid, JSON.stringify(state)); render(); }
       else push();
     } else push();
     fs.onSnapshot(docRef, snap=>{
       if(!snap.exists()) return;
-      const d=snap.data(), key=JSON.stringify(d.rows)+JSON.stringify(d.players);
+      const d=snap.data(), key=JSON.stringify(d.rows)+JSON.stringify(d.players)+(d.name||"");
       if(snap.metadata.hasPendingWrites) return;
       setStatus("online");
       if(key===lastPushed) return;
-      state = fromCloud(d); localStorage.setItem("chouette_"+sid, JSON.stringify(state)); render(true);
+      { const nm=state.name; state = fromCloud(d); if(!state.name) state.name=nm; } localStorage.setItem("chouette_"+sid, JSON.stringify(state)); render(true);
     }, ()=>setStatus("offline"));
   }catch(e){ console.warn(e); setStatus("offline"); }
 }
@@ -188,6 +221,8 @@ const fmt = v => v>0?"+"+v:String(v).replace("-","−");
 
 /* ---------- render ---------- */
 function render(keepFocus){
+  if(document.activeElement!==$("sname")) $("sname").value = state.name;
+  document.title = state.name ? state.name+" · Chouette" : "Chouette";
   const f=document.activeElement, fk=f&&f.dataset&&f.dataset.k, pos=f&&f.selectionStart;
   const P=state.players, t=$("grid");
   let h='<thead><tr><th class="check">✅</th>';
@@ -240,15 +275,41 @@ $("grid").addEventListener("keydown", e=>{
 $("addRow").onclick=()=>{ if(state.rows.length>=MAX_ROWS) return alert("Maximum of 98 rows."); state.rows.push(Array(state.players.length).fill("")); save(); render(); $("grid").querySelector(`[data-r="${state.rows.length-1}"][data-c="0"]`)?.focus(); };
 $("addPlayer").onclick=()=>{ if(state.players.length>=MAX_PLAYERS) return alert("Maximum of 16 players."); const n=prompt("Player name:"); if(!n) return; state.players.push(n.trim()); state.rows.forEach(r=>r.push("")); save(); render(); };
 $("clearAll").onclick=()=>{ if(!confirm("Clear all scores in this session? Player names are kept.")) return; state.rows=Array.from({length:START_ROWS},()=>Array(state.players.length).fill("")); save(); render(); };
-$("newSession").onclick=()=>{ if(!confirm("Start a new session? This one stays saved under Recent.")) return; const players=[...state.players]; sid=uuid(); localStorage.setItem("chouette_"+sid, JSON.stringify({...blank(),players,rows:Array.from({length:START_ROWS},()=>Array(players.length).fill(""))})); localStorage.setItem("chouette_last",sid); setUrl(); location.reload(); };
-$("share").onclick=async()=>{ const url=location.href; try{ if(navigator.share) await navigator.share({title:"Chouette session",url}); else { await navigator.clipboard.writeText(url); alert("Link copied:\n"+url); } }catch(e){ prompt("Copy this link:",url); } };
+$("newSession").onclick=()=>{ if(!confirm("Start a new session? This one stays saved under History.")) return; const players=[...state.players]; sid=uuid(); localStorage.setItem("chouette_"+sid, JSON.stringify({...blank(),name:defaultName(),players,rows:Array.from({length:START_ROWS},()=>Array(players.length).fill(""))})); localStorage.setItem("chouette_last",sid); setUrl(); location.reload(); };
+let shareTarget = null;
+function openShare(id, name){
+  shareTarget = {id, name, url:linkFor(id)};
+  const msg = `Join "${name}" on Chouette: ${shareTarget.url}`;
+  $("shareTitle").textContent = "Share “"+name+"”";
+  $("shareUrl").value = shareTarget.url; $("shMsg").textContent = "";
+  $("shSms").href = "sms:?&body="+encodeURIComponent(msg);
+  $("shMail").href = "mailto:?subject="+encodeURIComponent(name+" – Chouette")+"&body="+encodeURIComponent(msg);
+  $("shNative").hidden = !navigator.share;
+  if($("recentDlg").open) $("recentDlg").close();
+  $("shareDlg").showModal();
+}
+$("share").onclick=()=>openShare(sid, state.name);
+$("shNative").onclick=async()=>{ try{ await navigator.share({title:shareTarget.name, text:`Join "${shareTarget.name}" on Chouette`, url:shareTarget.url}); }catch(e){} };
+$("shCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(shareTarget.url); $("shMsg").textContent="Link copied."; }catch(e){ $("shareUrl").select(); $("shMsg").textContent="Press and hold the link to copy it."; } };
+$("closeShare").onclick=()=>$("shareDlg").close();
+$("sname").addEventListener("input", e=>{ state.name=e.target.value.slice(0,80); document.title=state.name+" · Chouette"; save(); });
+$("sname").addEventListener("blur", e=>{ if(!state.name.trim()){ state.name=defaultName(); e.target.value=state.name; save(); } });
 $("recent").onclick=()=>{
-  const list=JSON.parse(localStorage.getItem("chouette_sessions")||"[]");
-  $("recentList").innerHTML=list.map(x=>`<li><a href="?s=${x.id}">${new Date(x.at).toLocaleString()}</a><br><small>${esc(x.players)}${x.id===sid?" (current)":""}</small></li>`).join("")||"<li>None yet</li>";
+  const list=getHist().filter(x=>isId(x.id));
+  $("recentList").innerHTML=list.map(x=>`<li><div class="hn">${esc(x.name||"Untitled session")} ${x.id===sid?'<span class="cur">(open now)</span>':""}</div>
+   <small>Last used ${new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})} · ${esc(x.players||"")}</small>
+   <div class="hb">${x.id===sid?"":`<button data-open="${x.id}">Open</button>`}<button data-share="${x.id}">📤 Share</button>${x.id===sid?"":`<button data-forget="${x.id}">Remove</button>`}</div></li>`).join("")||"<li>None yet</li>";
   $("recentDlg").showModal();
 };
 $("closeRecent").onclick=()=>$("recentDlg").close();
-$("exportBtn").onclick=()=>{ const b=new Blob([JSON.stringify({app:"chouette",appVersion:APP_VERSION,session:sid,...state},null,1)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`chouette-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href); };
+$("recentList").addEventListener("click", e=>{
+  const d=e.target.dataset; if(!d) return;
+  if(d.open){ location.href=linkFor(d.open); }
+  else if(d.share){ const h=getHist().find(x=>x.id===d.share); openShare(d.share, h&&h.name||"Chouette session"); }
+  else if(d.forget){ if(!confirm("Remove this session from this device's history? Its online copy is not deleted; you can reopen it from its link.")) return;
+    setHist(getHist().filter(x=>x.id!==d.forget)); localStorage.removeItem("chouette_"+d.forget); $("recent").onclick(); }
+});
+$("exportBtn").onclick=()=>{ const b=new Blob([JSON.stringify({app:"chouette",appVersion:APP_VERSION,session:sid,...state},null,1)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=(state.name||"chouette").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()+".json"; a.click(); URL.revokeObjectURL(a.href); };
 $("importBtn").onclick=()=>$("fileIn").click();
 $("fileIn").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=JSON.parse(await f.text()); if(!confirm("Replace this session's scores with the file's contents?")) return; state=norm(d); save(); render(); }catch(err){ alert("That file couldn't be read."); } e.target.value=""; };
 
