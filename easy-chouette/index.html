@@ -94,13 +94,12 @@ body:not(.home) #start{display:none}
 </main>
 
 <div class="bar">
-  <button class="primary" id="addRow">+ Row</button>
-  <button id="addPlayer">+ Player</button>
-    <button id="newSession">New session</button>
-  <button id="recent">History</button>
-  <button id="exportBtn">Save file</button>
-  <button id="importBtn">Load file</button>
-  <button class="danger" id="clearAll">Clear scores</button>
+  <button class="primary" id="addRow">➕ Row</button>
+  <button id="addPlayer">👤 Player</button>
+    <button id="newSession">📝 New session</button>
+  <button id="recent">🕘 History</button>
+  <button id="exportBtn">💾 Save file</button>
+  <button id="importBtn">📂 Load file</button>
   <input type="file" id="fileIn" accept=".json,application/json" hidden>
 </div>
 <div class="sessbar"><input id="sname" aria-label="Session name" maxlength="80"><button class="primary share" id="share">📤 Share</button></div>
@@ -113,10 +112,10 @@ body:not(.home) #start{display:none}
 <li><b>Every row should add up to 0.</b> The ✅ column shows <b>✅ 0</b> when a row balances and <b>⚠ Off by</b> and the amount when it doesn't.</li>
 <li><b>Totals</b> at the top show each player's running balance.</li>
 <li><b>$ column:</b> tick it for an accounting (money settling) row rather than a game; the row is lightly shaded.</li>
-<li><b>Players:</b> rename by typing over the name, add with <b>+ Player</b>. A player with scores can leave only when their total is 0; they are then grayed out and moved to the right (↩ brings them back).</li>
+<li><b>Players:</b> rename by typing over the name, add with <b>👤 Player</b>. A player with scores can leave only when their total is 0; they are then grayed out and moved to the right (↩ brings them back).</li>
 <li><b>Sharing:</b> tap <b>📤 Share</b> to send the session link. Anyone with the link can view and enter scores live, with no sign-in.</li>
-<li><b>Saving is automatic</b>, on this device and online, so a refresh or crash won't lose anything. <b>History</b> lists sessions opened on this device.</li>
-<li><b>New session</b> starts a fresh scorecard with the same active players.</li>
+<li><b>Saving is automatic</b>, on this device and online, so a refresh or crash won't lose anything. <b>🕘 History</b> lists sessions opened on this device.</li>
+<li><b>📝 New session</b> starts a fresh scorecard with the same active players.</li>
 </ol><button id="closeHelp">Got it</button></dialog>
 <dialog id="verDlg"><h3>Version history</h3><div id="verList"></div><button id="closeVer">Close</button></dialog>
 <dialog id="recentDlg"><h3>Session history</h3><p class="hint">Sessions opened on this device, newest first.</p><ul id="recentList" class="hist"></ul><button id="closeRecent">Close</button></dialog>
@@ -142,8 +141,11 @@ const firebaseConfig = {
 
 /* ---------- Version & changelog ----------
    For every release: update APP_VERSION and add an entry at the TOP of CHANGELOG. */
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 const CHANGELOG = [
+ {v:'1.5.1', date:'2026-12-04', notes:[
+  'Icons added to the action buttons: ➕ Row, 👤 Player, 📝 New session, 🕘 History, 💾 Save file, 📂 Load file.',
+  'Removed the Clear scores button so recorded scores cannot be wiped by accident; use 📝 New session to start fresh.']},
  {v:'1.5.0', date:'2026-12-04', notes:[
   'New start screen when opening the plain site address: start a new session, continue the last one, or open a recent session.',
   'Welcome guide "How it works" opens automatically on a first visit, and is always available from the ❓ button in the header.']},
@@ -379,7 +381,6 @@ $("grid").addEventListener("keydown", e=>{
 });
 $("addRow").onclick=()=>{ if(state.rows.length>=MAX_ROWS) return alert("Maximum of 98 rows."); state.rows.push(Array(state.players.length).fill("")); state.acct.push(false); save(); render(); $("grid").querySelector(`[data-r="${state.rows.length-1}"][data-c="0"]`)?.focus(); };
 $("addPlayer").onclick=()=>{ if(state.players.length>=MAX_PLAYERS) return alert("Maximum of 16 players."); const n=prompt("Player name:"); if(!n) return; const at=firstOut(); state.players.splice(at,0,n.trim()); state.out.splice(at,0,false); state.rows.forEach(r=>r.splice(at,0,"")); save(); render(); };
-$("clearAll").onclick=()=>{ if(!confirm("Clear all scores in this session? Player names are kept.")) return; state.rows=Array.from({length:START_ROWS},()=>Array(state.players.length).fill("")); state.acct=state.rows.map(()=>false); save(); render(); };
 $("newSession").onclick=()=>{ if(!confirm("Start a new session? This one stays saved under History.")) return; const players=state.players.filter((_,i)=>!state.out[i]); const nid=uuid(); localStorage.setItem("chouette_"+nid, JSON.stringify({...blank(),name:defaultName(),players,out:players.map(()=>false),rows:Array.from({length:START_ROWS},()=>Array(players.length).fill("")),acct:Array(START_ROWS).fill(false)})); localStorage.setItem("chouette_last",nid); location.href=linkFor(nid); };
 let shareTarget = null;
 function openShare(id, name){

@@ -8,6 +8,10 @@ Versioning: MAJOR.MINOR.PATCH
 Every release: update APP_VERSION and the CHANGELOG list in index.html (newest at the top),
 add the same entry here, and save a copy of the release in the releases folder.
 
+## 1.5.1 – 2026-12-04
+- Icons on the action buttons (➕ Row, 👤 Player, 📝 New session, 🕘 History, 💾 Save file, 📂 Load file).
+- Removed Clear scores to protect recorded scores; use New session instead.
+
 ## 1.5.0 – 2026-12-04
 - Start screen for the plain site address: new session, continue last, recent sessions.
 - "How it works" guide: shown on first visit, always available from the ❓ header button.
