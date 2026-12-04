@@ -1,4 +1,4 @@
-# Chouette Score Tracker (version 1.2.1)
+# Easy Chouette (version 1.3.0)
 
 A single-page scorecard (from the NoInterlockTest sheet) for GitHub Pages.
 

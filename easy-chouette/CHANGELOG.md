@@ -1,4 +1,4 @@
-# Chouette Score Tracker – Version history
+# Easy Chouette – Version history
 
 Versioning: MAJOR.MINOR.PATCH
 - MAJOR: big changes, or saved files from older versions may not load the same way.
@@ -7,6 +7,10 @@ Versioning: MAJOR.MINOR.PATCH
 
 Every release: update APP_VERSION and the CHANGELOG list in index.html (newest at the top),
 add the same entry here, and save a copy of the release in the releases folder.
+
+## 1.3.0 – 2026-12-04
+- Renamed to Easy Chouette.
+- New owl icon for the browser tab and page header.
 
 ## 1.2.1 – 2026-12-04
 - Fix: New session always opens a fresh session with only active players, including when the page is opened as a local file.
