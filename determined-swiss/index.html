@@ -1,1 +1,1547 @@
- 
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Backgammon Determined Swiss Tournament Manager</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#24150c"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%233b2416%27/%3E%3Ccircle cx=%2724%27 cy=%2732%27 r=%2713%27 fill=%27%23f3ead2%27 stroke=%27%23d9b44a%27 stroke-width=%273%27/%3E%3Ccircle cx=%2742%27 cy=%2732%27 r=%2713%27 fill=%27%231a1209%27 stroke=%27%23d9b44a%27 stroke-width=%273%27/%3E%3C/svg%3E"><style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;min-width:0;max-width:100%}
+img,svg,canvas,video{max-width:100%}
+:root{
+  --felt:#3b2416;--felt-d:#24150c;--felt-l:#5a3a22;--card:#4a2e1c;--card2:#3a2315;--oxblood:#8b2a22;--forest:#1f6b46;--pts:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2740%27%20height=%2712%27%3E%3Cpolygon%20points=%270,0%2020,0%2010,12%27%20fill=%27%238b2a22%27/%3E%3Cpolygon%20points=%2720,0%2040,0%2030,12%27%20fill=%27%23e9dcb8%27/%3E%3C/svg%3E);
+  --gold:#d9b44a;--gold-l:#f0d98a;--gold-d:#c39a35;--cream:#f6f1de;--muted:#d3c1a3;
+  --line:rgba(217,180,74,.28);--red:#ef6b5e;--blue:#4da3ff;--ok:#4ade80;--amber:#f6c453;
+}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--cream);
+  background:radial-gradient(ellipse at 50% 0%,#6b4428 0%,var(--felt) 40%,var(--felt-d) 100%);background-color:var(--felt-d);line-height:1.5;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 40px}
+@media (min-width:1280px){.wrap{max-width:min(1840px,96vw)}}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;margin:0;font-weight:400;letter-spacing:.2px}
+h2{font-size:1.5rem;color:var(--gold-l)} h3{font-size:1.15rem;color:var(--gold-l)}
+.num{font-variant-numeric:tabular-nums}
+header.top{padding:18px 0 10px}
+header.top::after{content:'';display:block;height:12px;margin-top:10px;background:var(--pts) repeat-x;opacity:.9}
+.titlerow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand .logo{font-size:2rem;color:var(--gold);line-height:1}
+.brand h1{font-size:1.6rem;color:var(--gold-l);overflow-wrap:anywhere}
+.brand small{color:var(--muted);display:block}
+.hbtns{display:flex;flex-wrap:wrap;gap:8px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:12px;padding-bottom:0}
+nav.tabs button{background:none;border:0;color:var(--muted);padding:12px 16px;min-height:44px;cursor:pointer;font:inherit;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+nav.tabs button:hover{color:var(--cream)}
+nav.tabs button.on{color:var(--gold-l);border-bottom-color:var(--gold)}
+.btn{background:rgba(255,255,255,.08);color:var(--cream);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:44px;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.gold{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#2a2005;border-color:var(--gold-d)}
+.btn.gold:hover:not(:disabled){background:linear-gradient(180deg,#fff0b0,var(--gold-l))}
+.btn.danger{border-color:var(--red);color:#ffc9c3}
+.btn.sm{min-height:34px;padding:4px 10px;font-size:.85rem}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:700;font-size:.85rem;border:1px solid transparent}
+.st-notstarted{background:#2a2a2a;color:#e8e2d0;border-color:#6b6b6b}
+.st-checkroster,.st-checkwinnerentries{background:#5a1f1a;color:#ffd0ca;border-color:var(--red)}
+.st-inprogress{background:#4b3d0c;color:var(--gold-l);border-color:var(--gold)}
+.st-complete{background:var(--gold);color:#2a2005}
+.banner{background:rgba(217,180,74,.14);border:1px solid var(--gold-d);border-radius:12px;padding:10px 14px;margin:14px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.flash{background:rgba(77,163,255,.15);border:1px solid var(--blue);border-radius:12px;padding:8px 14px;margin:10px 0}
+.confirm{position:sticky;top:8px;z-index:20;background:#3b1612;border:2px solid var(--red);border-radius:12px;padding:14px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.confirm .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+main{padding-top:16px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(2,1fr)}
+.cols2{grid-template-columns:1fr}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 0 0 3px var(--card2),inset 0 0 0 4px var(--line);min-width:0}
+.kpi .l{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em}
+.kpi .v{font-size:1.5rem;font-weight:700;color:var(--gold-l);margin-top:2px;overflow-wrap:anywhere}
+.kpi .s{color:var(--muted);font-size:.8rem}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.chip.ready{background:#14532d;color:#86efac;border:1px solid #22c55e}
+.chip.waiting{background:#3a3f45;color:#d1d5db;border:1px solid #6b7280}
+.chip.done{background:#4b3d0c;color:var(--gold-l);border:1px solid var(--gold)}
+.chip.byeadv{background:#2a2a2a;color:#f6f1de;border:1px solid #8a8a8a}
+.chip.check{background:#5a1f1a;color:#ffd0ca;border:1px solid var(--red)}
+.tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:.7rem;font-weight:700;background:rgba(255,255,255,.1);color:var(--muted);margin-right:3px}
+.tag.blue{background:#10315c;color:#9ccbff}
+.sp20{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.7rem;font-weight:800;background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#2a2005;margin-left:6px;vertical-align:middle}
+.bar{height:12px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold-l))}
+.tablewrap{overflow-x:auto;border-radius:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(217,180,74,.15);white-space:nowrap}
+th{color:var(--gold-l);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;background:rgba(0,0,0,.2)}
+td.r,th.r{text-align:right}
+tr.top td{background:rgba(217,180,74,.13)}
+tr.top td:first-child{box-shadow:inset 3px 0 var(--gold)}
+input[type=text],input[type=number],textarea,select{background:#f6efd8;color:#2b1a0d;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:16px;min-height:40px;max-width:100%}
+input[type=text],textarea{width:100%}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);cursor:pointer}
+textarea{min-height:110px}
+label.f{display:block;color:var(--muted);font-size:.8rem;margin-bottom:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.sub button{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer;font:inherit;font-weight:600}
+.sub button.on{background:var(--gold);color:#2a2005}
+.mgrid{display:grid;gap:12px;grid-template-columns:1fr}
+.mcard{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.mcard.bye{border-color:var(--gold);background:linear-gradient(180deg,#2e2e2e,#1c1c1c)}
+.mcard .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mid{font-weight:800;color:var(--gold-l);font-size:1.05rem}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;background:rgba(0,0,0,.22);margin-bottom:6px;min-height:44px;width:100%;border:1px solid transparent;color:var(--cream);font:inherit;text-align:left;min-width:0}
+button.prow{cursor:pointer}
+button.prow:hover{border-color:var(--gold)}
+.prow.win{background:rgba(217,180,74,.25);border-color:var(--gold)}
+.prow.wait{color:var(--muted);font-style:italic}
+.prow.bye{background:rgba(77,163,255,.18);color:#bcdcff;border-color:var(--blue)}
+.prow .rec{color:var(--muted);font-size:.8rem}
+.vs{text-align:center;color:var(--muted);font-size:.75rem;margin:-2px 0 2px}
+.note{color:var(--muted);font-size:.85rem}
+.warn{color:#ffd0ca}
+.walert{background:rgba(180,73,47,.22);border:1px solid #e0705a;border-left:6px solid #e0705a;border-radius:8px;padding:8px 12px;margin:8px 0;color:#ffd0ca}.walert b{color:#fff}input.wbad{border:2px solid #e0705a!important;background:rgba(180,73,47,.25)!important}.wbadtxt{color:#ffb4a6;font-weight:700}
+.okc{color:var(--ok)}
+.rules p,.rules li{max-width:75ch}
+.rules code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px}
+.printonly{display:none}
+.ck{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffaf0,#d8c89a);color:#2b1a0d;border:2px solid var(--gold-d);font-style:normal;font-weight:800;font-size:.8rem;line-height:1;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.ck.av{width:22px;height:22px;font-size:.7rem;margin-right:4px;background:radial-gradient(circle at 35% 30%,#666,#1b1b1b);color:#f6f1de}
+.ck.av.by{background:radial-gradient(circle at 35% 30%,#fffaf0,#d8c89a);color:#2b1a0d}
+.sp20{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.3);color:var(--gold-l);border:1px solid var(--gold-d)}
+.sp2{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:.7rem;font-weight:800;vertical-align:middle;background:rgba(0,0,0,.3);color:#a9d8ff;border:1px solid #3b86c4}
+.sp2::before{content:'';width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d6efff,#2f7fc0);border:1px solid #1d4f7a}
+input.cb-sp20{accent-color:#d9b44a}input.cb-sp2{accent-color:#3b9be0}th.spAh{color:#f0d98a}th.spBh{color:#a9d8ff}div.kpi.spAk{border-top:4px solid #d9b44a}div.kpi.spBk{border-top:4px solid #3b9be0}div.sbcard.spAc{border-left:4px solid #d9b44a;padding-left:8px}div.sbcard.spBc{border-left:4px solid #3b9be0;padding-left:8px}
+.sp20::before{content:'';width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#c8961f);border:1px solid #7a5a10}
+.chip::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle;background:currentColor}
+.chip.ready::before{background:#f6f1de}.chip.done::before{background:#1c1c1c;border:1px solid var(--gold)}.chip.waiting::before{background:#8a8f96}
+h2::after{content:'';display:block;height:10px;margin-top:6px;background:var(--pts) repeat-x}
+.mcard{box-shadow:inset 0 0 0 3px var(--card2),inset 0 0 0 4px var(--line)}
+.mgrid>.mcard{border-top:3px solid var(--gold-d,#a8821f)}
+.setgrp{border:1px solid var(--line);border-left-width:6px;border-radius:12px;padding:10px 14px 12px;margin:14px 0}
+.setgrp h4{margin:0 0 8px;font-size:1rem;color:var(--cream)}.setgrp h4 .note{font-weight:400;font-size:.8rem}
+.setgrp.event{border-left-color:#2e7d5a;background:rgba(46,125,90,.10)}
+.setgrp.display{border-left-color:#34718f;background:rgba(52,113,143,.12)}
+body.free .moneyonly,.confirm.ntfree .moneyonly,body.free .sp20,body.free .sp2{display:none!important}
+.feenote{background:rgba(217,180,74,.14);border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin:10px 0}.feenote .big{font-size:1.25rem;font-weight:800;color:var(--cream)}.feenote ul{margin:6px 0 0 18px;padding:0}
+.ntcols{display:grid;grid-template-columns:1fr;gap:0 14px;align-items:start}.ntcols .setgrp{margin:10px 0}
+@media (min-width:860px){.ntcols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.setgrp.club{border-left-color:var(--gold);background:rgba(217,180,74,.09)}
+.rnd{--rc:#2e7d5a;--rcb:rgba(46,125,90,.10);--rt:#f6f1de;--rl:#7fd1a8;margin:22px 0 8px;padding:0 10px 12px;border-radius:14px;border:1.5px solid var(--rc);background:var(--rcb)}
+.rnd.r1{--rc:#2e7d5a;--rcb:rgba(46,125,90,.10);--rt:#f6f1de;--rl:#7fd1a8}.rnd.r2{--rc:#34718f;--rcb:rgba(52,113,143,.12);--rt:#f6f1de;--rl:#8cc4e0}.rnd.r3{--rc:#d9b44a;--rcb:rgba(217,180,74,.10);--rt:#2a2005;--rl:#f0d98a}.rnd.r4{--rc:#b4492f;--rcb:rgba(180,73,47,.12);--rt:#f6f1de;--rl:#f0a48f}.rnd.r5{--rc:#7a4a74;--rcb:rgba(122,74,116,.16);--rt:#f6f1de;--rl:#d6a7cf}
+.rnd .rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 -10px 12px;padding:9px 14px;background:var(--rc);color:var(--rt);border-radius:12px 12px 0 0;font-weight:800;font-size:1.05rem;letter-spacing:.01em}
+.rnd .rhead .rn{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:50%;background:var(--felt-d);color:var(--gold-l);border:2px solid var(--gold-d);font-weight:800}
+.rnd .rhead .rs{margin-left:auto;font-weight:700;font-size:.85rem;opacity:.95}
+.rnd .mgrid>.mcard{border-top:3px solid var(--rc);border-left:4px solid var(--rc)}
+.prow:has(+.vs){border-left:6px solid #efe4c4;border-radius:10px 4px 4px 10px}
+.vs+.prow{border-right:6px solid #8a6a3c;border-radius:4px 10px 10px 4px}
+.leader{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(217,180,74,.15)}
+.hbtns{align-items:center}
+.confirm.gold{background:#3a2315;border-color:var(--gold)}
+.confirm.gold label.f{color:var(--cream);font-size:.9rem}
+input[type=radio]{accent-color:var(--gold)}
+@media (min-width:768px){
+  .kpis{grid-template-columns:repeat(4,1fr)} .cols2{grid-template-columns:1fr 1fr}
+  .mgrid{grid-template-columns:repeat(2,1fr)} .brand h1{font-size:2rem}
+}
+@media (min-width:1024px){ .mgrid{grid-template-columns:repeat(3,1fr)} }
+@media (min-width:1280px){ .mgrid,.mlayout .mgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important} .kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))} .cols2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))} .pl-scroll{max-height:78vh} }
+.mlayout{display:block}
+.sb{margin-top:18px}
+.sb .pn{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left;min-height:28px}
+.sb .pn:hover{color:var(--gold-l);text-decoration:underline}
+.sb tr.dim td{opacity:.5}
+.sb tr.me td{outline:1px solid var(--gold);outline-offset:-1px}
+.sb th,.sb td{padding:6px 7px;font-size:.85rem}
+.sbcard{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.mcard.hl{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.sb .tablewrap{max-height:55vh;overflow-y:auto}
+.pl-scroll{max-height:70vh;overflow:auto}
+@media print{.pl-scroll,.sb .tablewrap{max-height:none!important}}
+.sbtoggle,.sbpaytog{display:inline-flex}
+@media (min-width:1024px){.mlayout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.sb{position:sticky;top:8px;margin-top:0;max-height:calc(100vh - 16px);overflow:auto}.sbtoggle,.sbpaytog{display:none}.mlayout .mgrid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1023px){.sb.closed .sbbody{display:none}.sb.nopay .pc{display:none}}
+@media print{
+  body{background:#fff;color:#000}
+  .no-print{display:none!important}
+  .printonly{display:block}
+  .card{background:#fff;border:1px solid #999;box-shadow:none;color:#000}
+  th{background:#eee;color:#000} td,th{border-color:#bbb;color:#000}
+  .ck,.sp20,.sp2,.chip{background:#fff!important;color:#000!important;border:1px solid #666!important}
+  h2::after,header.top::after{display:none}
+  .mcard,.mcard.bye{background:#fff;box-shadow:none;color:#000}
+  .kpi .v,h2,h3{color:#000}
+  .wrap{max-width:none;padding:0}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.prow{transition:background .15s,border-color .15s}}
+fieldset.ntset{border:1px solid rgba(217,180,74,.45);border-radius:8px;margin:10px 0;padding:8px 12px}fieldset.ntset legend{padding:0 6px;font-weight:700;color:#f0d98a}div.feekpi{border-left:6px solid}div.feekpi.ok{background:rgba(74,222,128,.14);border-color:#4ade80}div.feekpi.warn{background:rgba(217,180,74,.18);border-color:#d9b44a}div.feekpi.bad{background:rgba(226,106,106,.2);border-color:#e26a6a}div.feebox{margin:10px 0;padding:10px 12px;border-radius:8px;border-left:6px solid;line-height:1.45}div.feebox.ok{background:rgba(74,222,128,.16);border-color:#4ade80}div.feebox.warn{background:rgba(217,180,74,.2);border-color:#d9b44a}div.feebox.bad{background:rgba(226,106,106,.22);border-color:#e26a6a}.fgrid{display:grid;grid-template-columns:1fr;gap:16px;align-items:stretch}.fmid{order:-1}.fcard{background:linear-gradient(180deg,var(--card,#4a2e1c),var(--card2,#3a2315));border:1px solid var(--gold-d,#a8842a);border-radius:14px;padding:14px;text-align:center;color:#f6f1de}.fcard .ftitle{font-weight:800;color:#f0d98a;margin-bottom:6px}.fcard p{margin:0 0 10px;font-size:.95rem;line-height:1.5}@media (min-width:1000px){footer.credits{max-width:1400px!important}.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);align-items:center}.fmid{order:0}.fcard{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center}}
+footer.credits{text-align:center}button.linkbtn{background:none;border:0;padding:0;font:inherit;color:#f0d98a;text-decoration:underline;cursor:pointer}footer.credits{margin:28px auto 8px;max-width:900px;text-align:center;padding:16px 14px;border-top:3px double #b8892b;color:#f6f1de;font-size:1rem;line-height:1.6}footer.credits .cred-title{font-weight:700;font-size:1.15rem;margin-bottom:6px;color:#f0d98a}footer.credits b{color:#fff}footer.credits .cred-note{margin:10px auto 12px;max-width:60ch;color:#efe6cc}.cred-venmo{text-decoration:none;display:inline-block}.printcred{margin-top:18px;font-size:11px;text-align:center;color:#555}
+/* Colour-blind-safe refinements: never rely on hue alone */
+.chip.ready{background:#3fb868;color:#04210f;border:1px solid #7ee7a0}
+.chip.ready::before{background:#04210f;border-radius:2px;border:0}
+.chip.done{background:#3a2e08;color:#f0d98a;border:1px solid var(--gold)}
+.chip.check{background:#7a1f18;color:#ffe3df;border:1px solid #ff9d93}
+.chip.check::before{content:'\26A0';width:auto;height:auto;background:none;border:0;border-radius:0;margin-right:4px;font-size:.85em}
+.prow.win{background:rgba(217,180,74,.42);border:2px solid var(--gold-l);font-weight:800;box-shadow:inset 6px 0 0 var(--gold)}
+div.feekpi.ok,div.feebox.ok{border-left-style:solid}
+div.feekpi.warn,div.feebox.warn{border-left-style:dashed}
+div.feekpi.bad,div.feebox.bad{border-left-style:double;border-left-width:10px}
+
+/* Guide, glossary, explanations */
+ol.steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;padding:0}
+ol.steps li{flex:1 1 150px;padding:8px 10px;border-radius:10px;border:2px dashed var(--line);background:rgba(0,0,0,.18);font-weight:700}
+ol.steps li.done{border-style:solid;border-color:var(--gold-d);opacity:.85}
+ol.steps li.now{border-style:solid;border-color:var(--gold-l);background:rgba(217,180,74,.22)}
+ol.steps li .sn{display:inline-block;min-width:1.6em;text-align:center;border-radius:999px;background:var(--gold);color:#2a2005;margin-right:6px;font-weight:800}
+.nowline{margin:6px 0 0;font-size:1.02rem}
+details.gloss{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:rgba(0,0,0,.18)}
+details.gloss summary{cursor:pointer;font-weight:700}
+details.gloss ul,ul.gloss{margin:8px 0;padding-left:20px}
+.why{font-size:.8rem;color:var(--muted);font-weight:400;margin-top:2px;line-height:1.35}
+.explain{font-size:.82rem;color:var(--muted);margin-top:6px;line-height:1.4}
+.welcomesteps{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px;padding:0;list-style:none;text-align:left}
+.welcomesteps li{flex:1 1 170px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.2)}
+
+.howtag{display:inline-block;margin-left:8px;padding:0 8px;border:1px solid rgba(211,193,163,.4);border-radius:999px;font-size:.72rem;font-weight:600;color:var(--muted);cursor:help;white-space:nowrap;vertical-align:middle;background:transparent}
+.howtag:hover,.howtag:focus{background:rgba(217,180,74,.25);outline:2px solid var(--gold-l);outline-offset:1px}
+#tipbox-4v8n{position:fixed;z-index:60;max-width:min(340px,90vw);background:#1c1109;color:var(--cream);border:2px solid var(--gold-l);border-radius:10px;padding:10px 12px;font-size:.88rem;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.55);pointer-events:none}
+
+.wdtag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:.7rem;font-weight:700;color:#e8dcc0;background:#4a4a4a;border:1px dashed #b5a98a;vertical-align:middle;white-space:nowrap}
+.shareov{position:fixed;inset:0;z-index:60;background:rgba(10,5,2,.9);overflow:auto;padding:14px}
+.sharebox{max-width:1100px;margin:0 auto;background:var(--card2);border:2px solid var(--gold);border-radius:14px;padding:16px}
+.sharegrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.sharegrid{grid-template-columns:1fr}}
+.sharepv{text-align:center}.sharepic{display:inline-block;max-width:100%;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);line-height:0}
+.sharepic svg{width:100%;height:100%;display:block}
+.shareopts label.f{display:block;margin:4px 0}.shareopts select,.shareopts input[type=text]{max-width:100%}
+.shareopts textarea{font-size:.85rem}
+</style></head><body><div class="wrap"><header id="hdr" class="top no-print"></header><div id="app"><noscript><div class="card">Backgammon Determined Swiss Tournament Manager needs JavaScript to run. It runs a 3- or 5-round Determined Swiss tournament for 4 or more players with live pairings, standings and payouts.</div></noscript></div></div><input id="openfile-7k2d" type="file" accept=".json,application/json" style="display:none"><script>
+(function(){
+"use strict";
+/* ---------- Rules data ---------- */
+
+/* ---------- Pure helpers ---------- */
+const ceil2=n=>Math.ceil(n/2);
+const P=pid=>({t:'p',pid}), BYE={t:'bye'}, TBD={t:'tbd'};
+const REF=(k,r,m)=>({t:'ref',k,r,m});
+function orderedPlayers(ps){return ps.slice().sort((a,b)=>(a.seed-b.seed)||(a.id-b.id));}
+function rosterCheck(ps){
+  const issues=[],n=ps.length,seen={};
+  if(n<4)issues.push('Roster has '+n+' player'+(n===1?'':'s')+'; 4 or more players are required.');
+  ps.forEach(p=>{
+    const nm=String(p.name||'').trim().toLowerCase();
+    if(!nm)issues.push('Player #'+p.id+' has no name.');
+    else if(nm==='bye')issues.push('"BYE" is a reserved name (player #'+p.id+').');
+    else if(seen[nm])issues.push('Duplicate name: "'+p.name.trim()+'".');
+    else seen[nm]=1;
+  });
+  return {ok:issues.length===0,issues};
+}
+function pairUp(list){const out=[];for(let i=0;i<list.length;i+=2)out.push([list[i],i+1<list.length?list[i+1]:BYE]);return out;}
+function parseTok(t){if(t==='BYE')return BYE;const m=/^([WL])(\d+)\.(\d+)$/.exec(t);return m?REF(m[1],+m[2],+m[3]):null;}
+function resolve(s,rounds){
+  if(s.t==='p')return {pid:s.pid};
+  if(s.t==='bye')return {bye:true};
+  if(s.t==='tbd')return {wait:true,label:'Waiting for Round 2 to finish'};
+  const label=(s.k==='W'?'Winner':'Loser')+' of R'+s.r+' M'+s.m;
+  const src=rounds[s.r-1]&&rounds[s.r-1][s.m-1];
+  if(!src)return {missing:true,label};
+  if(src.winner==null)return {wait:true,label,from:src.id};
+  if(s.k==='W')return {pid:src.winner};
+  const lo=src.winner===src.a.pid?src.b:src.a;
+  if(lo.pid==null)return {missing:true,label};
+  return {pid:lo.pid};
+}
+function makeMatch(r,m,sa,sb,rounds,winners,ctx){
+  const a=resolve(sa,rounds),b=resolve(sb,rounds);
+  const id=r+'-'+m,mt={id,r,m,a,b,winner:null,auto:false,status:'Waiting'};
+  const ent=winners[id];
+  if(a.bye||b.bye){
+    const o=a.bye?b:a;
+    if(o.pid!=null){mt.winner=o.pid;mt.auto=true;mt.status='BYE – Advanced';}
+  }else if(a.pid!=null&&b.pid!=null){
+    if(ent==null)mt.status='Ready';
+    else if(ent===a.pid||ent===b.pid){mt.winner=ent;mt.status='Complete';}
+    else mt.status='Check entry';
+  }else if(ent!=null)mt.status='Check entry';
+  const wd=ctx&&ctx.wd;
+  if(wd&&wd.size){
+    const aw=a.pid!=null&&wd.has(a.pid),bw=b.pid!=null&&wd.has(b.pid);
+    if(a.bye||b.bye){const o=a.bye?b:a;if(o.pid!=null&&wd.has(o.pid))mt.void=true;}
+    else if(a.pid!=null&&b.pid!=null&&ent==null){
+      if(aw&&bw){mt.winner=(ctx.rank[a.pid]<=ctx.rank[b.pid])?a.pid:b.pid;mt.auto=true;mt.void=true;mt.status='Voided';}
+      else if(aw||bw){mt.winner=aw?b.pid:a.pid;mt.auto=true;mt.forfeit=aw?a.pid:b.pid;mt.status='Forfeit – Advanced';}
+    }
+  }
+  return mt;
+}
+function r2Struct(n){
+  const k=ceil2(n),items=[];
+  for(let j=1;j<=k;j++)items.push({k:'W',j});
+  for(let j=1;j<=(n%2?k-1:k);j++)items.push({k:'L',j});
+  if(items.length%2)items.push({k:'BYE'});
+  const r2=[];
+  for(let x=0;x<items.length;x+=2){
+    const a=items[x],b=items[x+1],bye=a.k==='BYE'||b.k==='BYE';
+    r2.push({i:r2.length+1,a,b,bye,origin:[a,b].filter(s=>s.k!=='BYE').map(s=>s.j),type:bye?'BYE':(a.k===b.k?a.k+b.k:'WL')});
+  }
+  return r2;
+}
+function r3Plan(n){
+  const k=ceil2(n),odd=n%2===1,r2=r2Struct(n),problems=[];
+  const E={WW:[2,1],LL:[1,0],WL:[1.5,0.5],BYE:[1]};
+  const slots=[];
+  r2.forEach(m=>{
+    slots.push({tok:'W2.'+m.i,kind:'W',i:m.i,e:E[m.type][0],origin:m.origin});
+    if(!m.bye)slots.push({tok:'L2.'+m.i,kind:'L',i:m.i,e:E[m.type][1],origin:m.origin});
+  });
+  let pairs=[];
+  if(n===4)pairs=[['W2.1','L2.2'],['L2.1','W2.2']];
+  else if(n===5)pairs=[['L2.1','W2.2'],['L2.2','W2.3'],['W2.1','BYE']];
+  else if(n===6)pairs=[['W2.1','W2.2'],['L2.1','W2.3'],['L2.2','L2.3']];
+  else{
+    const list=slots.slice().sort((a,b)=>(b.e-a.e)||(a.i-b.i)||((a.kind==='W'?0:1)-(b.kind==='W'?0:1)));
+    let byeSlot=null;
+    if(odd){
+      const risky=s=>(s.kind==='W'&&r2[s.i-1].bye)||s.origin.indexOf(k)>=0;
+      let idx=list.length-1;
+      for(let x=list.length-1;x>=0;x--){if(!risky(list[x])){idx=x;break;}}
+      byeSlot=list.splice(idx,1)[0];
+    }
+    while(list.length){
+      const A=list.shift();
+      let j=list.findIndex(s=>s.i!==A.i&&!s.origin.some(o=>A.origin.indexOf(o)>=0));
+      if(j<0)j=list.findIndex(s=>s.i!==A.i);
+      if(j<0)j=0;
+      const B=list.splice(j,1)[0];
+      pairs.push([A.tok,B.tok]);
+    }
+    if(byeSlot)pairs.push([byeSlot.tok,'BYE']);
+  }
+  const used={},to={},r1={};
+  pairs.forEach((pr,x)=>pr.forEach(t=>{if(t!=='BYE'){used[t]=(used[t]||0)+1;to[t]=x+1;}}));
+  slots.forEach(s=>{if(used[s.tok]!==1)problems.push('Round 3 slot '+s.tok+' is used '+(used[s.tok]||0)+' times (expected once).');});
+  const nb=pairs.filter(p=>p.indexOf('BYE')>=0).length;
+  if(nb!==(odd?1:0))problems.push('Round 3 has '+nb+' BYE match(es); expected '+(odd?1:0)+'.');
+  if(pairs.length!==k)problems.push('Round 3 has '+pairs.length+' matches; expected '+k+'.');
+  r2.forEach(m=>[m.a,m.b].forEach(it=>{if(it.k!=='BYE'){(r1[it.j]=r1[it.j]||{})[it.k]=m.i;}}));
+  return {k,odd,r2,slots,pairs,to,r1,problems};
+}
+/* Rounds 4+ use the same slot method as Round 3: every match gives a winner slot and a loser slot with an expected-wins score. */
+function nextSlots(r,pairs,byTok){
+  const out=[];
+  pairs.forEach((pr,x)=>{
+    const a=pr[0]==='BYE'?null:byTok[pr[0]],b=pr[1]==='BYE'?null:byTok[pr[1]],i=x+1;
+    if(!a||!b){const A=a||b;if(!A)return;out.push({tok:'W'+r+'.'+i,kind:'W',i,e:A.e+1,origin:A.origin,risk:true,bye:true});return;}
+    const avg=(a.e+b.e)/2,origin=a.origin.concat(b.origin.filter(o=>a.origin.indexOf(o)<0)),risk=!!(a.risk||b.risk);
+    out.push({tok:'W'+r+'.'+i,kind:'W',i,e:avg+1,origin,risk,bye:false});
+    out.push({tok:'L'+r+'.'+i,kind:'L',i,e:avg,origin,risk,bye:false});
+  });
+  return out;
+}
+function planRound(slots,odd){
+  const list=slots.slice().sort((a,b)=>(b.e-a.e)||(a.i-b.i)||((a.kind==='W'?0:1)-(b.kind==='W'?0:1)));
+  let byeSlot=null;
+  if(odd){
+    let idx=list.length-1;for(let x=list.length-1;x>=0;x--){if(!list[x].risk){idx=x;break;}}byeSlot=list.splice(idx,1)[0];
+  }
+  const pairs=[];
+  const ov=(A,B)=>{let c=0;for(const o of B.origin)if(A.origin.indexOf(o)>=0)c++;return c;};
+  while(list.length){
+    const A=list.shift();
+    let j=-1;
+    j=list.findIndex(s=>s.i!==A.i&&ov(A,s)===0);
+    if(j<0){let best=Infinity;list.forEach((s,x)=>{if(s.i!==A.i){const c=ov(A,s);if(c<best){best=c;j=x;}}});}
+    if(j<0)j=0;
+    const B=list.splice(j,1)[0];
+    pairs.push([A.tok,B.tok]);
+  }
+  if(byeSlot)pairs.push([byeSlot.tok,'BYE']);
+  return pairs;
+}
+const PLAN_CACHE={};
+function planAll(n,R){
+  const ck=n+'|'+R;if(PLAN_CACHE[ck])return PLAN_CACHE[ck];
+  const pl=planAllRaw(n,R);PLAN_CACHE[ck]=pl;return pl;
+}
+function planAllRaw(n,R){
+  const pl=r3Plan(n),k=pl.k;
+  pl.byRound={3:pl.pairs};
+  if(R>3){
+    let byTok={};
+    pl.slots.forEach(s=>{byTok[s.tok]=Object.assign({risk:(s.kind==='W'&&pl.r2[s.i-1].bye)||(pl.odd&&s.origin.indexOf(k)>=0)},s);});
+    let prev=nextSlots(3,pl.pairs,byTok);
+    for(let r=4;r<=R;r++){
+      const pairs=planRound(prev,pl.odd);
+      pl.byRound[r]=pairs;
+      pairs.forEach((pr,x)=>pr.forEach(t=>{if(t!=='BYE')pl.to[t]=x+1;}));
+      const used={};pairs.forEach(pr=>pr.forEach(t=>{if(t!=='BYE')used[t]=(used[t]||0)+1;}));
+      prev.forEach(sl=>{if(used[sl.tok]!==1)pl.problems.push('Round '+r+' slot '+sl.tok+' is used '+(used[sl.tok]||0)+' times (expected once).');});
+      if(pairs.length!==pl.k)pl.problems.push('Round '+r+' has '+pairs.length+' matches; expected '+pl.k+'.');
+      const bt={};prev.forEach(sl=>bt[sl.tok]=sl);
+      prev=nextSlots(r,pairs,bt);
+    }
+  }
+  return pl;
+}
+function r3r(pl,tok){const x=pl.to[tok];if(!x)return '—';const rr=(+/^[WL](\d+)/.exec(tok)[1])+1;const pr=(pl.byRound&&pl.byRound[rr]||pl.pairs)[x-1];return 'R'+rr+' M'+x+(pr&&pr.indexOf('BYE')>=0?' (BYE)':'');}
+function nextTxt(pl,i){return i?'R2 M'+i+' / '+r3r(pl,'W2.'+i)+' if win, '+r3r(pl,'L2.'+i)+' if lose':'—';}
+function pathCard(D,pid){
+  const pl=D.t.plan,R=D.t.rounds,rc=D.rec[pid];
+  const line=(a,b)=>`<div class='leader'><span>${a}</span><span class='note'>${b}</span></div>`;
+  const rs=m=>m.winner==null?'pending':(m.winner===pid?'won':'lost');
+  const other=m=>esc(sideName(D,m.a.pid===pid?m.b:m.a));
+  let h=`<div class='card' style='margin-top:16px'><h3>${esc(nameOf(D,pid))} <span class='note num'>${rc.w}–${rc.l}</span></h3>`;
+  const m1=R[0].find(m=>m.a.pid===pid||m.b.pid===pid);
+  if(!m1)return h+`<p class='note'>Not in the bracket.</p></div>`;
+  const r=pl.r1[m1.m]||{};
+  h+=line(`<b>Round 1 · M${m1.m}</b> vs ${other(m1)}`,rs(m1));
+  h+=`<p class='note'>If they win → ${r.W?'R2 M'+r.W:'none'} · if they lose → ${r.L?'R2 M'+r.L:'none (BYE)'}</p>`;
+  if(m1.winner==null){
+    const ro=s=>r[s]?'R2 M'+r[s]+' (then '+r3r(pl,'W2.'+r[s])+' if win, '+r3r(pl,'L2.'+r[s])+' if lose)':'none';
+    return h+line('<b>Round 2</b>','after Round 1')+`<p class='note'>Win R1 → ${ro('W')} · lose R1 → ${ro('L')}</p></div>`;
+  }
+  const i=r[m1.winner===pid?'W':'L'],m2=R[1][i-1];
+  h+=line(`<b>Round 2 · M${i}</b> vs ${other(m2)}`,rs(m2));
+  h+=`<p class='note'>If they win → ${r3r(pl,'W2.'+i)} · if they lose → ${r3r(pl,'L2.'+i)}</p>`;
+  let cur=m2;
+  for(let rr=3;rr<=R.length;rr++){
+    if(cur.winner==null)return h+line('<b>Round '+rr+'</b>','after Round '+(rr-1))+'</div>';
+    const x=pl.to[(cur.winner===pid?'W':'L')+(rr-1)+'.'+cur.m],m=R[rr-1][x-1];
+    if(!m)return h+'</div>';
+    h+=line(`<b>Round ${rr} · M${x}</b> vs ${other(m)}`,rs(m));
+    if(rr<R.length)h+=`<p class='note'>If they win → ${r3r(pl,'W'+rr+'.'+x)} · if they lose → ${r3r(pl,'L'+rr+'.'+x)}</p>`;
+    cur=m;
+  }
+  return h+'</div>';
+}
+function pathsHtml(D){
+  const pl=D.t.plan;if(!pl)return '';
+  const R=D.t.rounds,nm=s=>esc(sideName(D,s));
+  if(!D.byId[ui.pathPid]&&S.players.length)ui.pathPid=S.players[0].id;
+  let h=`<div class='printonly'><h2>${esc(S.name)} — Paths</h2></div>`;
+  h+=`<div class='card' style='margin-top:16px'><div class='row' style='justify-content:space-between'><h3>Where winners and losers go</h3><button class='btn sm gold no-print' data-act='printpaths'>🖨 Print paths</button></div><div class='tablewrap'><table><thead><tr><th>Match</th><th>Players</th><th>Winner →</th><th>Loser →</th></tr></thead><tbody>`;
+  R[0].forEach(m=>{const r=pl.r1[m.m]||{};h+=`<tr><td><b>R1 M${m.m}</b></td><td>${nm(m.a)} v ${nm(m.b)}</td><td>${nextTxt(pl,r.W)}</td><td>${nextTxt(pl,r.L)}</td></tr>`;});
+  for(let rr=2;rr<R.length;rr++)R[rr-1].forEach(m=>{h+=`<tr><td><b>R${rr} M${m.m}</b></td><td>${nm(m.a)} v ${nm(m.b)}</td><td>${r3r(pl,'W'+rr+'.'+m.m)}</td><td>${r3r(pl,'L'+rr+'.'+m.m)}</td></tr>`;});
+  h+=`</tbody></table></div></div>`;
+  h+=`<div class='card no-print' style='margin-top:16px'><label class='f' for='path-pl-7q2m'>Player path card</label><select id='path-pl-7q2m'>${S.players.map(p=>`<option value='${p.id}'${p.id===ui.pathPid?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
+  if(ui.pathPid!=null)h+=pathCard(D,ui.pathPid);
+  h+=`<div class='card' style='margin-top:16px'><h3>How Rounds 3${R.length>3?' to '+R.length:''} are built</h3><p class='note'>Each round pairs the strongest slots first (players on the best expected record), then the next group, and so on down to the weakest. A match between a winner and a loser is a bridge: its winner and loser slots float between the groups (for example expected 1.5 and 0.5 wins). Pairings are built from the bracket structure alone, with no spreadsheet templates, as soon as the roster is set, and work for any number of players (4 or more).</p></div>`;
+  return h;
+}
+function buildTournament(players,winners,R){
+  R=normR(R);
+  const ord=orderedPlayers(players),n=ord.length,k=ceil2(n);
+  const rounds=[];for(let q=0;q<R;q++)rounds.push([]);const notes=[];
+  const ctx={wd:new Set(players.filter(p=>p.withdrawn).map(p=>p.id)),rank:{}};ord.forEach((p,i)=>{ctx.rank[p.id]=i;});
+  const add=(ri,specs)=>specs.forEach((sp,i)=>rounds[ri].push(makeMatch(ri+1,i+1,sp[0],sp[1],rounds,winners,ctx)));
+  const s1=[];for(let i=0;i<n;i+=2)s1.push([P(ord[i].id),i+1<n?P(ord[i+1].id):BYE]);
+  add(0,s1);
+  const wl=[],ll=[],m=n%2?k-1:k;
+  for(let i=1;i<=k;i++)wl.push(REF('W',1,i));
+  for(let i=1;i<=m;i++)ll.push(REF('L',1,i));
+  add(1,pairUp(wl.concat(ll)));
+  const plan=planAll(n,R);
+  for(let r=3;r<=R;r++)add(r-1,plan.byRound[r].map(pr=>pr.map(parseTok)));
+  const warnings=plan.problems.slice();
+  const hadBye=new Set(),met=new Set();
+  const seeRound=ri=>rounds[ri].forEach(x=>{if(x.a.bye&&x.b.pid!=null)hadBye.add(x.b.pid);if(x.b.bye&&x.a.pid!=null)hadBye.add(x.a.pid);if(x.a.pid!=null&&x.b.pid!=null){met.add(x.a.pid+'|'+x.b.pid);met.add(x.b.pid+'|'+x.a.pid);}});
+  seeRound(0);seeRound(1);
+  for(let ri=2;ri<R;ri++){
+    rounds[ri].forEach(x=>{
+      if((x.a.bye&&hadBye.has(x.b.pid))||(x.b.bye&&hadBye.has(x.a.pid)))warnings.push('Round '+(ri+1)+' BYE (match '+x.id+') went to a player who already had a BYE. This can happen with an odd number of players. It is allowed (a BYE counts as a win); to avoid it, add or remove one player before play starts.');
+      if(x.a.pid!=null&&x.b.pid!=null&&met.has(x.a.pid+'|'+x.b.pid))x.rematch=true;
+    });
+    seeRound(ri);
+  }
+  if(R===4&&n<16)notes.push('4 rounds works best with 16 or more players. With '+n+' players some repeat opponents are possible in the later rounds; they are flagged “rematch”.');
+  if(R===5&&n<32)notes.push('5 rounds works best with 32 or more players. With '+n+' players some repeat opponents are likely in the later rounds; they are flagged “rematch”.');
+  const matches=[].concat(...rounds);
+  return {rounds,matches,notes,fallback:false,warnings,plan,R};
+}
+function computeRecords(players,t){
+  const rec={};players.forEach(p=>rec[p.id]={w:0,l:0,b:0});
+  t.matches.forEach(m=>{
+    if(m.winner==null||m.void)return;
+    if(rec[m.winner]){rec[m.winner].w++;if(m.a.bye||m.b.bye)rec[m.winner].b++;}
+    const lo=m.winner===m.a.pid?m.b:m.a;
+    if(lo.pid!=null&&rec[lo.pid])rec[lo.pid].l++;
+  });
+  return rec;
+}
+function statusOf(check,t){
+  if(!check.ok)return 'Check roster';
+  if(t.matches.some(m=>m.status==='Check entry'))return 'Check winner entries';
+  if(!t.matches.some(m=>m.status==='Complete'))return 'Not Started';
+  if(t.matches.every(m=>m.winner!=null))return 'Complete';
+  return 'In Progress';
+}
+function leadersOf(list,rec){
+  if(!list.length)return [];
+  let mw=-1;list.forEach(p=>{mw=Math.max(mw,rec[p.id].w);});
+  const top=list.filter(p=>rec[p.id].w===mw);
+  let ml=Infinity;top.forEach(p=>{ml=Math.min(ml,rec[p.id].l);});
+  return top.filter(p=>rec[p.id].l===ml).map(p=>p.id);
+}
+const normR=r=>(+r===4?4:+r===5?5:3);
+const stdPct=R=>Math.round(1000/(R-1))/10;
+function winFrac(R){return 1/(R-1);}
+function winAmtDef(T){return T.entry*winFrac(T.numRounds);}
+function winAmtMax(T){const n=(T.players||[]).length;if(n>=2)return Math.floor(T.entry*n/(T.numRounds*ceil2(n))*100)/100;return Math.floor(T.entry*200/T.numRounds)/100;}
+function winSafe(e,R){return Math.floor(2*e*5/(R*6)*100)/100;}
+function winOver(T){return T.winAmt!=null&&T.winAmt>winAmtMax(T)+0.004;}
+function winAmtNow(T){return (T.winAmt==null)?winAmtDef(T):Math.min(winAmtMax(T),Math.max(1,T.winAmt));}
+const spTags=p=>(p.sp20?'<span class="sp20">SP A</span>':'')+(p.sp2?'<span class="sp2">SP B</span>':'')+(p.withdrawn?'<span class="wdtag" title="Withdrew: this player’s remaining matches are forfeits">⏏ Withdrew</span>':'');
+function computePayouts(players,rec,status,entry,spEntry,anyResult,R,spEntryB,voidN,rt,wp){
+  R=R||3;rt=rt===5?5:1;const n=players.length,pool=n*entry,totalMatches=R*ceil2(n)-(voidN||0);
+  const fl=x=>rt>1?Math.floor(x/rt+1e-9)*rt:Math.trunc(x);
+  const custom=(wp!=null&&Number.isFinite(+wp)&&+wp>0);
+  const affordable=Math.floor(pool/Math.max(1,totalMatches)*100+1e-9)/100;
+  const winExact=custom?Math.min(+wp,affordable):entry*winFrac(R);let win=winExact;
+  if(custom&&+wp>affordable+1e-9){win=fl(affordable);if(!(win>0))win=affordable;}
+  if(!custom){const near=Math.round(winExact/rt)*rt;win=(near*totalMatches<=pool+1e-9)?near:fl(winExact);if(!(win>0))win=winExact;}
+  const bonusPool=Math.max(0,pool-totalMatches*win);
+  const complete=status==='Complete';
+  const lead=anyResult?leadersOf(players,rec):[];
+  const sole=lead.length===1;
+  const lead2=sole?leadersOf(players.filter(p=>p.id!==lead[0]),rec):[];
+  const bonusShare=lead.length?(sole&&lead2.length?fl(bonusPool*0.6):fl(bonusPool/lead.length)):0;
+  const bonusShare2=lead2.length?fl(bonusPool*0.4/lead2.length):0;
+  const bonusOf=id=>lead.includes(id)?bonusShare:(lead2.includes(id)?bonusShare2:0);
+  const spPlayers=players.filter(p=>p.sp20),spPlayersB=players.filter(p=>p.sp2);
+  const spPoolA=spPlayers.length*spEntry,spPoolB=spPlayersB.length*(spEntryB||0),spPool=spPoolA+spPoolB;
+  const spLead=anyResult?leadersOf(spPlayers,rec):[],spLeadB=anyResult?leadersOf(spPlayersB,rec):[];
+  const spShare=spLead.length?fl(spPoolA/spLead.length):0,spShareB=spLeadB.length?fl(spPoolB/spLeadB.length):0;
+  const per={};
+  let total=0,winsTotal=0;
+  players.forEach(p=>{
+    const mw=rec[p.id].w*win;
+    const bonus=complete?bonusOf(p.id):0;
+    const sp=complete&&spLead.includes(p.id)?spShare:0,spB=complete&&spLeadB.includes(p.id)?spShareB:0;
+    per[p.id]={win:mw,bonus,sp,spB,total:mw+bonus+sp+spB,projBonus:bonusOf(p.id),projSp:spLead.includes(p.id)?spShare:0,projSpB:spLeadB.includes(p.id)?spShareB:0};
+    total+=per[p.id].total;winsTotal+=mw;
+  });
+  const bonusRem=lead.length?bonusPool-bonusShare*lead.length-bonusShare2*lead2.length:0;
+  const spRem=(spLead.length?spPoolA-spShare*spLead.length:0)+(spLeadB.length?spPoolB-spShareB*spLeadB.length:0);
+  return {per,total,win,winExact,rt,pool,totalMatches,bonusPool,spPool,spPoolA,spPoolB,lead,lead2,spLead,spLeadB,bonusShare,bonusShare2,spShare,spShareB,complete,remainder:bonusRem+spRem,winsTotal,
+    verified:complete&&Math.abs(total+bonusRem+spRem-(pool+spPool))<0.005};
+}
+function cleanWinners(players,winners,R){
+  const w=Object.assign({},winners),removed=[];
+  for(let i=0;i<R+4;i++){
+    const t=buildTournament(players,w,R);
+    const bad=t.matches.filter(m=>m.status==='Check entry'&&w[m.id]!=null).map(m=>m.id);
+    if(!bad.length)break;
+    bad.forEach(id=>{delete w[id];removed.push(id);});
+  }
+  return {winners:w,removed};
+}
+/* ---------- State ---------- */
+const nowIso=()=>new Date().toISOString();
+const newId=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function dateLabel(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function mkT(o){const now=nowIso();return {id:o.id||newId(),name:o.name||'Tournament',created:o.created||now,updated:o.updated||o.created||now,entry:o.entry,sp20Entry:o.sp20Entry,sp2Entry:(Number.isFinite(+o.sp2Entry)&&+o.sp2Entry>=0)?+o.sp2Entry:10,clubFee:(Number.isFinite(+o.clubFee)&&+o.clubFee>=0)?+o.clubFee:0,directorStipend:(Number.isFinite(+o.directorStipend)&&+o.directorStipend>=0)?+o.directorStipend:15,feesSubmitted:!!o.feesSubmitted,feesSubmittedAt:o.feesSubmittedAt||null,feesSubmittedAmt:Number.isFinite(+o.feesSubmittedAmt)?+o.feesSubmittedAmt:0,players:o.players||[],winners:o.winners||{},paid:o.paid||{},nextId:o.nextId||1,seedsRandomized:!!o.seedsRandomized,numRounds:normR(o.numRounds),roundTo:o.roundTo===5?5:1,winAmt:(o.winAmt!=null&&Number.isFinite(+o.winAmt)&&+o.winAmt>0)?+o.winAmt:null,clubName:String(o.clubName||''),free:!!o.free,showByes:!!o.showByes,dirty:!!o.dirty,savedAt:o.savedAt||null};}
+const LIB=[mkT({name:'New tournament',entry:40,sp20Entry:20,players:[],winners:{},paid:{},nextId:1})];
+LIB[0].placeholder=true;
+function dropPlaceholder(){const i=LIB.findIndex(x=>x.placeholder);if(i>=0)LIB.splice(i,1);ui.welcome=false;}
+let S=LIB[0];
+const ui={welcome:true,tab:'dashboard',mRound:'all',mFilter:'all',confirm:null,paste:'',newName:'',banner:true,dirty:false,msg:'',D:null,modal:null,hl:null,sbPay:true,sbOpen:false,remindEvery:10};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=x=>{const v=Math.round(x*100)/100;return '$'+(Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));};
+const playBegun=()=>Object.keys(S.winners).length>0;
+function rnd(){try{const c=window.crypto||window.msCrypto;if(c&&c.getRandomValues){const a=new Uint32Array(2);c.getRandomValues(a);return (a[0]*2097152+(a[1]>>>11))/9007199254740992;}}catch(e){}return Math.random();}
+function doRandomize(keep){
+  const old=ui.seedToast;
+  const prev=keep&&old?old.prev:S.players.map(p=>({id:p.id,seed:p.seed}));
+  const prevFlag=keep&&old?old.prevFlag:!!S.seedsRandomized;
+  commit(()=>{S.players.forEach(p=>{p.seed=rnd();});S.players.sort((a,b)=>a.seed-b.seed||a.id-b.id);S.seedsRandomized=true;ui.seedToast={prev,prevFlag};});
+}
+function randomizeSeeds(){
+  if(playBegun()){flash('Clear all winners first to re-randomize');render();return;}
+  if(S.seedsRandomized)askConfirm('Seeds were already rolled. Roll again and replace the current seeds?','Roll seeds',()=>doRandomize(false));
+  else doRandomize(false);
+}
+function undoSeeds(){
+  const t=ui.seedToast;if(!t||playBegun())return;
+  commit(()=>{const m={};t.prev.forEach(x=>{m[x.id]=x.seed;});S.players.forEach(p=>{if(m[p.id]!==undefined)p.seed=m[p.id];});S.players.sort((a,b)=>a.seed-b.seed||a.id-b.id);S.seedsRandomized=t.prevFlag;ui.seedToast=null;});
+}
+function derive(){
+  const check=rosterCheck(S.players);
+  const ok=check.ok;
+  const R=normR(S.numRounds);
+  const t=ok?buildTournament(S.players,S.winners,R):{rounds:Array.from({length:R},()=>[]),matches:[],notes:[],fallback:false,R};
+  const rec=computeRecords(S.players,t);
+  const status=statusOf(check,t);
+  const anyResult=t.matches.some(m=>m.status==='Complete');
+  const pay=computePayouts(S.players,rec,status,S.entry,S.sp20Entry,anyResult,R,S.sp2Entry,t.matches.filter(m=>m.void).length,S.roundTo,S.winAmt);
+  const byId={};S.players.forEach(p=>byId[p.id]=p);
+  const mById={};t.matches.forEach(m=>mById[m.id]=m);
+  const standings=S.players.slice().sort((a,b)=>(rec[b.id].w-rec[a.id].w)||(S.showByes?((rec[a.id].b||0)-(rec[b.id].b||0)):0)||(rec[a.id].l-rec[b.id].l)||String(a.name).localeCompare(String(b.name),undefined,{sensitivity:'base'}));
+  const rank={};
+  standings.forEach(p=>{rank[p.id]=1+standings.filter(q=>rec[q.id].w>rec[p.id].w||(rec[q.id].w===rec[p.id].w&&((S.showByes&&(rec[q.id].b||0)<(rec[p.id].b||0))||((!S.showByes||(rec[q.id].b||0)===(rec[p.id].b||0))&&rec[q.id].l<rec[p.id].l)))).length;});
+  const integrity=!(status==='Complete')||t.matches.some(m=>m.void)||S.players.every(p=>rec[p.id].w+rec[p.id].l===R);
+  return {check,t,rec,status,pay,byId,mById,standings,rank,anyResult,integrity,n:S.players.length,R};
+}
+function nameOf(D,pid){return D.byId[pid]?D.byId[pid].name:'?';}
+function sideName(D,s){return s.bye?'BYE':s.pid!=null?nameOf(D,s.pid):s.label;}
+/* ---------- UI helpers ---------- */
+function flash(m){ui.msg=m;}
+function commit(fn){fn();S.dirty=true;S.updated=nowIso();render();}
+function askConfirm(msg,okLabel,fn){ui.confirm={msg,okLabel,fn};render();window.scrollTo(0,0);}
+function dlFallback(name,text,type){
+  try{const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);return true;}
+  catch(e){flash('Download was blocked in this viewer.');render();return false;}
+}
+/* Asks where to save when the browser supports it (Chrome/Edge); otherwise falls back to a normal download. cb(ok,how) */
+async function dl(name,text,type,cb){
+  cb=cb||function(){};
+  const ext=(name.match(/\.[a-z0-9]+$/i)||['.txt'])[0].toLowerCase();
+  if(window.showSaveFilePicker&&window.top===window.self){
+    try{
+      const h=await window.showSaveFilePicker({id:'ds-tournaments',suggestedName:name,types:[{description:ext==='.csv'?'CSV file':'Tournament file',accept:{[type]:[ext]}}]});
+      const w=await h.createWritable();await w.write(text);await w.close();cb(true,'picked',h);return;
+    }catch(e){if(e&&e.name==='AbortError'){cb(false,'cancel');return;}}
+  }
+  cb(dlFallback(name,text,type),'download');
+}
+const slug=()=>(S.name||'tournament').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'tournament';
+function tData(T){return {app:'determined-swiss-manager',kind:'tournament',version:1,appVersion:APP_VERSION,savedAt:nowIso(),id:T.id,name:T.name,created:T.created,updated:T.updated,entry:T.entry,sp20Entry:T.sp20Entry,sp2Entry:T.sp2Entry,clubFee:T.clubFee||0,directorStipend:Number.isFinite(+T.directorStipend)?+T.directorStipend:15,feesSubmitted:!!T.feesSubmitted,feesSubmittedAt:T.feesSubmittedAt||null,feesSubmittedAmt:T.feesSubmittedAmt||0,players:T.players,winners:T.winners,paid:T.paid,nextId:T.nextId,seedsRandomized:!!T.seedsRandomized,numRounds:normR(T.numRounds),roundTo:T.roundTo===5?5:1,winAmt:(T.winAmt!=null&&Number.isFinite(+T.winAmt))?+T.winAmt:null,clubName:T.clubName||'',free:!!T.free,showByes:!!T.showByes};}
+function markSaved(list){const t=nowIso();list.forEach(x=>{x.dirty=false;x.savedAt=t;x.sinceSave=0;x.nextRemind=null;});}
+function saveT(T,forceNew){
+  const name=slugOf(T.name)+'-'+ymd(T.created)+'.json',text=()=>JSON.stringify(tData(T),null,2);
+  const done=(how)=>{markSaved([T]);flash('“'+T.name+'” was saved'+(how==='same'?' to the same file':how==='picked'?'':' to your downloads')+'. Keep the file somewhere safe — it is the only long-term copy.');render();};
+  if(T.fh&&!forceNew){
+    (async()=>{try{const w=await T.fh.createWritable();await w.write(text());await w.close();done('same');}
+    catch(e){T.fh=null;saveT(T,true);}})();return;
+  }
+  dl(name,text(),'application/json',(ok,how,h)=>{if(ok){if(h)T.fh=h;done(how);}});
+}
+function loadData(d,S){
+  if(!d||typeof d!=='object'||!Array.isArray(d.players))throw new Error('Not a tournament file.');
+  const ps=d.players.map((p,i)=>({id:Number.isFinite(+p.id)?+p.id:i+1,name:String(p.name==null?'':p.name),sp20:!!p.sp20,sp2:!!p.sp2,withdrawn:!!p.withdrawn,seed:Number.isFinite(+p.seed)?+p.seed:Math.random()}));
+  S.players=ps;S.name=String(d.name||'Determined Swiss');
+  S.entry=Number.isFinite(+d.entry)&&+d.entry>=0?+d.entry:40;
+  S.sp20Entry=Number.isFinite(+d.sp20Entry)&&+d.sp20Entry>=0?+d.sp20Entry:20;
+  S.sp2Entry=Number.isFinite(+d.sp2Entry)&&+d.sp2Entry>=0?+d.sp2Entry:10;
+  S.clubFee=Number.isFinite(+d.clubFee)&&+d.clubFee>=0?+d.clubFee:0;S.directorStipend=Number.isFinite(+d.directorStipend)&&+d.directorStipend>=0?+d.directorStipend:15;
+  S.clubName=typeof d.clubName==='string'?d.clubName.slice(0,60):'';S.free=!!d.free;S.showByes=!!d.showByes;S.roundTo=d.roundTo===5?5:1;S.winAmt=(d.winAmt!=null&&Number.isFinite(+d.winAmt)&&+d.winAmt>0)?+d.winAmt:null;
+  S.feesSubmitted=!!d.feesSubmitted;S.feesSubmittedAt=typeof d.feesSubmittedAt==='string'?d.feesSubmittedAt:null;S.feesSubmittedAmt=Number.isFinite(+d.feesSubmittedAmt)?+d.feesSubmittedAmt:0;
+  S.winners={};if(d.winners&&typeof d.winners==='object')Object.keys(d.winners).forEach(k=>{if(/^[1-5]-\d+$/.test(k)&&Number.isFinite(+d.winners[k]))S.winners[k]=+d.winners[k];});
+  S.paid=(d.paid&&typeof d.paid==='object')?d.paid:{};
+  S.nextId=Math.max(+d.nextId||0,...ps.map(p=>p.id))+1;
+  S.seedsRandomized=!!d.seedsRandomized;S.numRounds=normR(d.numRounds);return S;
+}
+function csvStandings(D){
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  if(S.free){const rr=[[S.name+' – Standings'],['Rank','Name','Wins (excluding BYEs)','Losses','BYEs','Record W-L-B','Total wins (including BYEs)']];D.standings.forEach(p=>{const r=D.rec[p.id];rr.push([D.rank[p.id],p.name,r.w-(r.b||0),r.l,r.b||0,(r.w-(r.b||0))+'-'+r.l+'-'+(r.b||0),r.w]);});return rr.map(r=>r.map(q).join(',')).join('\r\n');}
+  const rows=[[S.name+' – Standings & payouts'],['Rank','Name','Side Pool A','Side Pool B','Wins','Losses','Record','Match Wins Payout','Main Prize Bonus','Side Pool A payout','Side Pool B payout','Total']];
+  D.standings.forEach(p=>{const r=D.rec[p.id],y=D.pay.per[p.id];rows.push([D.rank[p.id],p.name,p.sp20?'Yes':'',p.sp2?'Yes':'',r.w,r.l,r.w+'-'+r.l,y.win,y.bonus,y.sp,y.spB,y.total]);});
+  return rows.map(r=>r.map(q).join(',')).join('\r\n');
+}
+/* ---------- Views ---------- */
+function chip(st){const c={'Ready':'ready','Waiting':'waiting','Complete':'done','BYE – Advanced':'byeadv','Forfeit – Advanced':'byeadv','Voided':'waiting','Check entry':'check'}[st]||'waiting';return '<span class="chip '+c+'" title="'+esc(STATUS_HELP[st]||'')+'">'+esc(st)+'</span>';}
+function stBadge(st){return '<span class="badge st-'+st.toLowerCase().replace(/[^a-z]/g,'')+'">'+esc(st)+'</span>';}
+const moneyS=x=>x<-0.004?'−'+money(-x):money(x);
+const feeGross=()=>(S.clubFee||0)*S.players.length;
+const feeDeduct=()=>S.directorStipend||0;
+const feeTotal=()=>feeGross()-feeDeduct();
+function feeStatus(D){
+  const cf=feeTotal(),sub=S.feesSubmitted,amt=S.feesSubmittedAmt||0;
+  if(!(cf>0))return {cf,cls:'ok',short:'— None due',label:'No Club Fees',sub:cf<0?'Net Club Fees are '+moneyS(cf):'Club Fee is $0',html:cf<0?'<b>Nothing to submit.</b> Net Club Fees are '+moneyS(cf)+' (the Director Stipend is more than the Club Fees collected, so the club fund is covering the difference).':'<b>No Club Fees to submit.</b> The Club Fee is $0.'};
+  if(sub&&Math.abs(amt-cf)>0.005)return {cf,cls:'warn',short:'⚠ Amount changed',label:'Amount changed',sub:money(amt)+' submitted · now '+money(cf),html:'<b>⚠ Amount changed since submitted.</b> '+money(amt)+' was marked as submitted, but the Club Fees are now '+money(cf)+'. Submit the difference of '+money(cf-amt)+' and re-tick the box.'};
+  if(sub)return {cf,cls:'ok',short:'✓ Submitted',label:'Submitted',sub:money(cf)+(S.feesSubmittedAt?' on '+dateLabel(new Date(S.feesSubmittedAt)):''),html:'<b>✓ Submitted to the Treasurer</b> — '+money(cf)+(S.feesSubmittedAt?' on '+esc(dateLabel(new Date(S.feesSubmittedAt))):'')+'.'};
+  if(D.status==='Complete')return {cf,cls:'bad',short:'✗ Not submitted',label:'Not submitted',sub:money(cf)+' owed — tournament complete',html:'<b>✗ Not yet submitted.</b> The tournament is complete — '+money(cf)+' in Club Fees is still owed to the Treasurer.'};
+  return {cf,cls:'warn',short:'⚠ Not submitted',label:'Not submitted',sub:money(cf)+' due to the Treasurer',html:'<b>Not yet submitted.</b> '+money(cf)+' in Club Fees is due to the Treasurer.'};
+}
+function feeKpi(D){const f=feeStatus(D);return '<div class="card kpi feekpi '+f.cls+'"><div class="l">Club Fees to Treasurer</div><div class="v num">'+esc(f.short)+'</div><div class="s">'+esc(f.sub)+'</div></div>';}
+function feeCard(D){const f=feeStatus(D);return '<div class="card feekpi '+f.cls+' no-print" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;align-items:center"><div><div class="l">Club Fees → Treasurer</div><div style="font-size:1.25rem;font-weight:800">'+esc(f.short)+'</div><div class="note">'+esc(f.sub)+'</div></div><label class="f" style="margin:0"><input type="checkbox" data-ch="feesub"'+(S.feesSubmitted?' checked':'')+(f.cf>0?'':' disabled')+'> Submitted to the Treasurer</label></div></div>';}
+function kpiC(l,v,s,c){return '<div class="card kpi '+c+'"><div class="l">'+l+'</div><div class="v num">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>';}
+function kpi(l,v,s){return '<div class="card kpi"><div class="l">'+l+'</div><div class="v num">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>';}
+function chartSvg(D){
+  const rows=D.standings.slice(0,60),rh=30,w=640,h=rows.length*rh+34;
+  const maxPay=Math.max(1,...rows.map(p=>D.pay.per[p.id].total));
+  let s='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Wins and payouts per player" style="width:100%;height:auto"><text x="120" y="14" fill="#d9b44a" font-size="11">Wins (gold, of '+D.R+')</text><text x="380" y="14" fill="#86efac" font-size="11">Payout (green)</text>';
+  rows.forEach((p,i)=>{
+    const y=i*rh+24,r=D.rec[p.id],pay=D.pay.per[p.id].total;
+    s+='<text x="112" y="'+(y+11)+'" text-anchor="end" fill="#f6f1de" font-size="12">'+esc(p.name.length>14?p.name.slice(0,13)+'…':p.name)+'</text>';
+    s+='<rect x="120" y="'+y+'" width="'+(r.w/D.R*240)+'" height="10" rx="3" fill="#d9b44a"/><text x="'+(126+r.w/D.R*240)+'" y="'+(y+9)+'" fill="#f0d98a" font-size="10">'+r.w+'W</text>';
+    s+='<rect x="120" y="'+(y+12)+'" width="'+(pay/maxPay*240)+'" height="8" rx="3" fill="#4ade80"/><text x="'+(126+pay/maxPay*240)+'" y="'+(y+20)+'" fill="#86efac" font-size="10">'+money(pay)+'</text>';
+  });
+  return s+'</svg>';
+}
+
+const STATUS_HELP={'Ready':'Both players are known, so this match can be played now. Click the winner when it finishes.','Waiting':'One or both players are still waiting for an earlier match to finish.','Complete':'A winner has been entered for this match.','BYE – Advanced':'No opponent this round because there is an odd number of players. The player gets an automatic win.','Forfeit – Advanced':'The opponent withdrew from the tournament, so this player wins automatically and moves on.','Voided':'Both players withdrew (or a withdrawn player had a BYE), so nobody gets a win or a loss.','Check entry':'A saved winner no longer fits this match because an earlier result was changed. Clear it and choose the winner again.'};
+function glossaryHtml(){return '<ul class="gloss">'+
+ '<li><b>Ready</b> — both players are known; the match can be played now.</li>'+
+ '<li><b>Waiting</b> — still waiting for an earlier match to finish. “Winner of R1 M4” means whoever wins Round 1 match 4.</li>'+
+ '<li><b>Complete</b> — a winner has been entered.</li>'+
+ '<li><b>BYE</b> — no opponent this round (odd number of players). It counts as an automatic win, never a loss.</li>'+
+ '<li><b>Forfeit</b> — the opponent withdrew, so this player wins automatically (and gets the usual win payout). Shown as “Win by forfeit”.</li>'+
+ '<li><b>Withdrew</b> — a player who has left the event. Their remaining matches become forfeits for their opponents.</li>'+
+ '<li><b>Voided</b> — both players withdrew, so the match is skipped and nobody gets a win or loss.</li>'+
+ '<li><b>Check entry</b> — a saved winner no longer fits, because an earlier result was changed. Press Clear and choose again.</li>'+
+ '<li><b>Rematch</b> — these two players already met earlier in this tournament. It can’t always be avoided, and it is fine to play.</li>'+
+ '<li><b>Record</b> — shown as wins–losses going into that round (for example 2–1).</li>'+
+ '<li><b>W2.3 / L2.3</b> — “winner (or loser) of Round 2 match 3”. These let the next pairing appear as soon as that match finishes.</li>'+
+ '<li><b>Current + Next</b> — the round being played and the one after it, so you can see who you play next and who you are waiting on.</li>'+
+ '<li><b>Paths</b> — a map of where the winner and loser of every match go next.</li>'+
+ '<li><b>Seed</b> — the starting order. Rolling seeds shuffles it randomly.</li>'+
+ '<li><b>Side Pool A / B</b> — optional extra pools with their own entry fee, won by the best record among their own players.</li></ul>';}
+function payWhy(D,x){
+  const p=D.pay,y=p.per[x.id],r=D.rec[x.id],b=[];
+  const sh=n=>n>1?'shared '+n+' ways':'the whole amount';
+  b.push(r.w+' win'+(r.w===1?'':'s')+' × '+money(p.win)+' = '+money(y.win));
+  if(y.bonus>0){
+    if(p.lead.includes(x.id)){
+      if(p.lead.length===1&&p.lead2.length)b.push('Main bonus: the only player with the best record ('+r.w+'–'+r.l+'), so 60% of the '+money(p.bonusPool)+' bonus pool');
+      else b.push('Main bonus: best record ('+r.w+'–'+r.l+'), '+(p.lead.length>1?'tied with '+(p.lead.length-1)+' other'+(p.lead.length>2?'s':'')+', so the '+money(p.bonusPool)+' pool is shared '+p.lead.length+' ways':'so the whole '+money(p.bonusPool)+' pool')+' (rounded down'+(p.rt>1?' to $5':'')+')');
+    }else if(p.lead2.includes(x.id))b.push('Main bonus: next-best record ('+r.w+'–'+r.l+'); the other 40% ('+money(Math.trunc(p.bonusPool*0.4))+') is shared '+p.lead2.length+' way'+(p.lead2.length>1?'s':'')+' (rounded down'+(p.rt>1?' to $5':'')+')');
+  }
+  if(y.sp>0)b.push('Side Pool A: best record among Side Pool A players ('+sh(p.spLead.length)+' of '+money(p.spPoolA)+')');
+  if(y.spB>0)b.push('Side Pool B: best record among Side Pool B players ('+sh(p.spLeadB.length)+' of '+money(p.spPoolB)+')');
+  return b.join(' · ');
+}
+function nextSteps(D){
+  if(ui.hideGuide)return '';
+  const ok=D.check.ok,begun=playBegun(),complete=D.status==='Complete';
+  const owed=D.standings.filter(x=>D.pay.per[x.id].total>0);
+  const allPaid=complete&&owed.every(x=>S.paid[x.id]);
+  const saved=!S.dirty&&!!S.savedAt,feeDone=S.feesSubmitted||!(feeTotal()>0);
+  const F=!!S.free;const st=F?[{t:'Add players',d:ok&&S.players.length>=4},{t:'Roll seeds (optional)',d:begun||!!S.seedsRandomized},{t:'Enter results',d:complete},{t:'Save the file',d:saved&&complete}]:[{t:'Add players',d:ok&&S.players.length>=4},{t:'Roll seeds (optional)',d:begun||!!S.seedsRandomized},{t:'Enter results',d:complete},{t:'Pay winners',d:allPaid},{t:'Submit Club Fees',d:feeDone&&complete},{t:'Save the file',d:saved&&feeDone&&complete}];
+  let now=st.findIndex(x=>!x.d);
+  let line='',btns='';
+  const go=(tab,label)=>'<button class="btn sm gold" data-act="tab" data-v="'+tab+'">'+label+'</button>';
+  if(F&&now===3){line='Last step: save the tournament file so the results are kept.';btns='<button class="btn sm gold" data-act="save">💾 Save</button>';}
+  else if(now===0){line='Add at least 4 players with different names on the Players tab.'+(S.players.length&&!ok?' Right now: '+esc(D.check.issues[0]||''):'');btns=go('players','Go to Players');}
+  else if(now===1){line='Optional: press 🎲 Roll seeds to shuffle the starting order, then enter the Round 1 winners.';btns='<button class="btn sm gold" data-act="randseeds">🎲 Roll seeds</button> '+go('matches','Go to Matches');}
+  else if(now===2){const r=+curRound(D),ms=D.t.rounds[r-1],d=ms.filter(m=>m.winner!=null).length;line='Round '+r+': '+d+' of '+ms.length+' results entered. On the Matches page, click the winner of each Ready match.';btns=go('matches','Go to Matches');}
+  else if(now===3){line='Every result is in. Record each payment on the Payouts tab by ticking Paid ✓.';btns=go('payouts','Go to Payouts');}
+  else if(now===4){line='Mark the Club Fees as submitted to the Treasurer using the Club Fees card at the top of the Payouts tab. Then save, so the file remembers it was submitted.';btns=go('payouts','Go to Payouts');}
+  else if(now===5){line='Last step: save the tournament file so everything, including the fee status, is kept.';btns='<button class="btn sm gold" data-act="save">💾 Save</button>';}
+  else line=F?'✓ All done. Results are in and saved.':'✓ All done. Everything is paid, saved and submitted.';
+  if(complete){line+=' 📣 Optional: make a results card to post on social media or send to your group.';btns+=' <button class="btn sm" data-act="share">📣 Share results</button>';}
+  return '<div class="card no-print" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><h3>Your next step</h3><button class="btn sm" data-act="hideguide" aria-label="Hide the guide">Hide</button></div><ol class="steps">'+st.map((x,i)=>'<li class="'+(x.d?'done':i===now?'now':'')+'"><span class="sn">'+(x.d?'✓':(i+1))+'</span>'+x.t+'</li>').join('')+'</ol><p class="nowline"><b>'+(now>=0&&now<6?'Next: ':'')+'</b>'+line+'</p><div class="row" style="margin-top:8px">'+btns+'</div></div>';
+}
+function makeDemo(){
+  const names=randomNames(12),ps=names.map((x,i)=>({id:i+1,name:x,sp20:i%3===0,sp2:i%4===1,seed:Math.random()}));
+  let nm='Demo Tournament (practice)',k=2;while(LIB.some(t=>t.name===nm))nm='Demo Tournament (practice) '+(k++);
+  const T=mkT({name:nm,entry:40,sp20Entry:20,sp2Entry:10,clubFee:5,players:ps,nextId:13,numRounds:3,dirty:false});
+  dropPlaceholder();LIB.push(T);ui.tab='dashboard';ui.hideGuide=false;switchTo(T.id);
+  flash('This is a practice tournament with pretend players. Try rolling seeds and entering winners. When you are ready for a real event, press ➕ New tournament; you can remove this one on the Tournaments tab.');render();window.scrollTo(0,0);
+}
+const mo=h=>S.free?'':h;
+function viewDashboard(D){
+  const p=D.pay,t=D.t;
+  let h=nextSteps(D)+'<div class="grid kpis">'+
+   kpi('Players',D.n,S.players.some(p=>p.withdrawn)?S.players.filter(p=>p.withdrawn).length+' withdrawn':'4 or more players')+
+   mo(kpi('Prize Pool',money(p.pool),D.n+' × '+money(S.entry)))+
+   mo(kpiC('Side Pool A',money(p.spPoolA),S.players.filter(x=>x.sp20).length+' × '+money(S.sp20Entry),'spAk'))+
+   mo(kpiC('Side Pool B',money(p.spPoolB),S.players.filter(x=>x.sp2).length+' × '+money(S.sp2Entry),'spBk'))+
+   mo(kpi('Club Fees',moneyS(feeTotal()),D.n+' × '+money(S.clubFee||0)+((S.directorStipend||0)>0?' − '+money(S.directorStipend)+' Director Stipend':'')))+
+   kpi('Active bracket size',D.check.ok?D.n:'—',D.check.ok?D.R+' rounds · '+ceil2(D.n)+' matches/round':'fix roster first')+
+   kpi('Roster check',D.check.ok?'<span class="okc">✓ OK</span>':'<span class="warn">⚠ Check</span>',D.check.ok?'unique names, valid size':esc(D.check.issues[0]))+
+   mo(feeKpi(D))+
+   kpi('Status',stBadge(D.status),'')+
+   mo(kpi('Total payout',money(p.total),p.complete?'final':'so far (match wins)'))+'</div>';
+  const cf=feeTotal(),sp=S.players.filter(x=>x.sp20).length,spb=S.players.filter(x=>x.sp2).length;
+  const fst=feeStatus(D),fs='<div class="feebox '+fst.cls+'">'+fst.html+'</div>';
+  if(!S.free)h+='<div class="card" style="margin-top:16px"><h3>Club Fee report</h3><div class="tablewrap"><table><thead><tr><th>Item</th><th class="r">Per player</th><th class="r">Players</th><th class="r">Total</th></tr></thead><tbody>'+
+   '<tr><td>Prize Pool entries</td><td class="r">'+money(S.entry)+'</td><td class="r">'+D.n+'</td><td class="r">'+money(p.pool)+'</td></tr>'+
+   '<tr><td><span class="sp20">A</span> Side Pool A entries</td><td class="r">'+money(S.sp20Entry)+'</td><td class="r">'+sp+'</td><td class="r">'+money(p.spPoolA)+'</td></tr>'+
+   '<tr><td><span class="sp2">B</span> Side Pool B entries</td><td class="r">'+money(S.sp2Entry)+'</td><td class="r">'+spb+'</td><td class="r">'+money(p.spPoolB)+'</td></tr>'+
+   '<tr><td>Club Fees</td><td class="r">'+money(S.clubFee||0)+'</td><td class="r">'+D.n+'</td><td class="r">'+money(feeGross())+'</td></tr>'+
+   '<tr><td>Less: Director Stipend</td><td class="r"></td><td class="r">1</td><td class="r">'+((S.directorStipend||0)>0?'−':'')+money(feeDeduct())+'</td></tr>'+
+   '<tr><td><b>Net Club Fees</b></td><td class="r"></td><td class="r"></td><td class="r"><b>'+moneyS(cf)+'</b></td></tr>'+
+   '<tr><td><b>Total collected</b></td><td class="r"></td><td class="r"></td><td class="r"><b>'+moneyS(p.pool+p.spPool+cf)+'</b></td></tr></tbody></table></div>'+'<p class="note">Net Club Fees = Club Fee × number of players − Director Stipend. The Director Stipend is a thank-you for the person who ran the event, paid out of the Club Fees, so what is left is the net amount for the club. If it is negative, the club fund is covering the difference. They are kept separate from the prize money: they are not added to the Prize Pool or the Side Pools and do not change any payouts. Change the fee in Settings below.</p>'+fs+'<label class="f" style="margin-top:8px"><input type="checkbox" id="feesub-4k2m" data-ch="feesub"'+(S.feesSubmitted?' checked':'')+(cf>0?'':' disabled')+'> Club Fees submitted to the Treasurer</label></div>';
+  h+='<div class="grid cols2" style="margin-top:16px">';
+  h+='<div class="card"><h3>Round progress</h3>';
+  t.rounds.forEach((ms,i)=>{const d=ms.filter(m=>m.winner!=null).length,tot=ms.length;
+    h+='<div style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>Round '+(i+1)+'</b><span class="num note">'+d+' / '+tot+' decided</span></div><div class="bar"><i style="width:'+(tot?d/tot*100:0)+'%"></i></div></div>';});
+  if(!D.check.ok)h+='<p class="warn">'+D.check.issues.map(esc).join('<br>')+'</p>';
+  t.notes.forEach(n=>h+='<p class="note">ℹ '+esc(n)+'</p>');
+  (t.warnings||[]).forEach(w=>h+='<p class="warn">⚠ '+esc(w)+'</p>');
+  if(winOver(S)&&!S.free)h+='<p class="walert" role="alert">⚠ <b>Return per match win is set too high</b> ('+money(S.winAmt)+'). Only '+money(winAmtMax(S))+' can be covered per win, so '+money(D.pay.win)+' is being paid. Standard is '+money(winAmtDef(S))+'. Please fix it in Settings.</p>';
+  if(!D.integrity)h+='<p class="warn">⚠ Integrity check: some players do not have exactly '+D.R+' results.</p>';
+  h+='</div>';
+  h+='<div class="card"><h3>Settings</h3>'+
+   '<div class="setgrp display"><h4>🧭 Tournament type &amp; display</h4><label class="f"><input type="checkbox" data-ch="set" data-k="free"'+(S.free?' checked':'')+'> Bracket only: no entry fees, Club Fees or prizes (rankings by record)</label><label class="f"><input type="checkbox" data-ch="set" data-k="showByes"'+(S.showByes?' checked':'')+'> Show record as Wins-Losses-BYEs (a BYE still counts as a win)</label></div><div class="feenote moneyonly">'+feeNoticeHtml(S.entry,S.clubFee,S.sp20Entry,S.sp2Entry)+'</div>'+
+   '<div class="setgrp event"><h4>🎲 Event settings <span class="note">— these change for each tournament and affect the prize money</span></h4><div class="grid" style="gap:10px"><div><label class="f" for="set-name-4q1x">Tournament name</label><input type="text" id="set-name-4q1x" data-ch="set" data-k="name" value="'+esc(S.name)+'"></div><div class="row"><div><label class="f" for="set-rounds-9r5t">Rounds</label><select id="set-rounds-9r5t" data-ch="set" data-k="numRounds"'+(playBegun()?' disabled':'')+'><option value="3"'+(S.numRounds===3?' selected':'')+'>3 rounds</option><option value="4"'+(S.numRounds===4?' selected':'')+'>4 rounds</option><option value="5"'+(S.numRounds===5?' selected':'')+'>5 rounds</option></select></div><div class="moneyonly"><label class="f" for="set-entry-8w3z">Prize Pool entry ($)</label><input type="number" min="0" step="1" id="set-entry-8w3z" data-ch="set" data-k="entry" value="'+S.entry+'" style="width:130px"></div><div class="moneyonly"><label class="f" for="set-sp20-2m9c"><span class="sp20">A</span> Side Pool A entry ($)</label><input type="number" min="0" step="1" id="set-sp20-2m9c" data-ch="set" data-k="sp20Entry" value="'+S.sp20Entry+'" style="width:130px"></div><div class="moneyonly"><label class="f" for="set-sp2-5e2t"><span class="sp2">B</span> Side Pool B entry ($)</label><input type="number" min="0" step="1" id="set-sp2-5e2t" data-ch="set" data-k="sp2Entry" value="'+S.sp2Entry+'" style="width:130px"></div><div class="moneyonly"><label class="f" for="set-round-5v8n">Round payouts</label><select id="set-round-5v8n" data-ch="set" data-k="roundTo"><option value="5"'+(S.roundTo===5?' selected':'')+'>To the nearest $5</option><option value="1"'+(S.roundTo!==5?' selected':'')+'>Whole dollars</option></select></div><div class="moneyonly"><label class="f" for="set-winamt-2k6d">Return per match win ($)</label><input type="number" min="1" min="1" step="1" id="set-winamt-2k6d" data-ch="set" data-k="winAmt" class="'+(winOver(S)?'wbad':'')+'" value="'+(Math.round((S.winAmt==null?winAmtNow(S):S.winAmt)*100)/100)+'" style="width:100px"'+(playBegun()?' disabled':'')+'></div></div>'+(winOver(S)?'<div class="walert moneyonly" role="alert">⚠ <b>Return per match win is too high.</b> You entered '+money(S.winAmt)+', but the prize pool can only cover '+money(winAmtMax(S))+' per win, so <b>'+money(D.pay.win)+' is what will actually be paid</b> (rounded down to fit'+(D.pay.rt>1?', to a multiple of $5':'')+'). The standard for '+S.numRounds+' rounds is '+money(winAmtDef(S))+' ('+stdPct(S.numRounds)+'%). <b>Please change it</b> to '+money(winAmtMax(S))+' or less.</div>':'')+'<p class="note moneyonly" id="set-winprev">Each match win pays <b>'+money(D.pay.win)+'</b>, which is '+(S.entry>0?Math.round(D.pay.win/S.entry*1000)/10:0)+'% of the '+money(S.entry)+' entry. Standard for '+S.numRounds+' rounds: '+money(winAmtDef(S))+' ('+stdPct(S.numRounds)+'%). Lowest: $1. Highest the prize pool can cover: '+money(winAmtMax(S))+' ('+(S.entry>0?Math.round(winAmtMax(S)/S.entry*1000)/10:0)+'%). The rest of the pool, '+money(D.pay.bonusPool)+', goes to the Bonus Pool.'+(S.winAmt==null?' The standard amount follows your payout rounding.':' A custom amount is paid exactly as entered.')+(!winOver(S)&&winAmtNow(S)>winSafe(S.entry,S.numRounds)+0.004?' <span style="color:#f0d98a;font-weight:700">⚠ Heads-up: '+money(winAmtNow(S))+' only works with an even number of players. With an odd number the pool covers a little less (for example, 13 players would cover '+money(Math.floor(S.entry*13/(S.numRounds*7)*100)/100)+'). To be safe for any field size, use '+money(winSafe(S.entry,S.numRounds))+' or less.</span>':'')+(playBegun()?' Locked once play has started.':'')+'</p></div>'+
+   (playBegun()?'<p class="note">The number of rounds is locked once winners have been entered. Clear all winners to change it.</p>':'')+
+   '<p class="note">Win payout per match win = '+money(D.pay.win)+(Math.abs(D.pay.win-D.pay.winExact)>0.004?' (standard '+stdPct(S.numRounds)+'% of entry = '+money(D.pay.winExact)+', rounded to the nearest '+(D.pay.rt>1?'$5':'dollar')+')':(S.winAmt!=null?' (custom amount)':' ('+stdPct(S.numRounds)+'% of entry)'))+'. A BYE counts as a win and is paid.'+(D.pay.rt>1?' Bonus Pool and side pool shares are rounded down to a multiple of $5; any small remainder is shown on the Payouts tab.':'')+'</p></div>'+
+
+   '<div class="setgrp club moneyonly"><h4>🏛 Club settings <span class="note">— set by your club; they decide what goes to the club, not the prizes</span></h4><div class="row"><div><label class="f" for="set-club-name-3k8d">Club name (shown on the shared results card)</label><input type="text" id="set-club-name-3k8d" maxlength="60" data-ch="set" data-k="clubName" value="'+esc(S.clubName||'')+'" placeholder="e.g. Your club or group name"></div><div><label class="f" for="set-club-6c1f">Club Fee per player ($)</label><input type="number" min="0" step="0.01" id="set-club-6c1f" data-ch="set" data-k="clubFee" value="'+(S.clubFee||0)+'" style="width:130px"></div><div><label class="f" for="set-stipend-4t7y">Director Stipend ($)</label><input type="number" min="0" step="1" id="set-stipend-4t7y" data-ch="set" data-k="directorStipend" value="'+(S.directorStipend==null?15:S.directorStipend)+'" style="width:130px"></div></div><p class="note">Net Club Fees = Club Fee × players − Director Stipend. Neither changes any payout.</p></div></div>';
+  h+='<div class="card"><h3>Quick actions</h3><div class="row" style="margin-top:10px"><button class="btn gold" data-act="save">💾 Save this tournament</button><button class="btn" data-act="open">📂 Open file</button><button class="btn" data-act="randseeds"'+(playBegun()?' disabled':'')+'>🎲 Roll seeds</button><button class="btn moneyonly" data-act="gopay">🖨 Payout sheet</button><button class="btn" data-act="csv">⬇ Export CSV</button>'+(ui.hideGuide?'<button class="btn" data-act="showguide">🧭 Show next-step guide</button>':'')+'<button class="btn" data-act="saveas" title="Save to a new file instead of overwriting the last one">💾 Save as new file…</button></div><div class="row" style="margin-top:10px"><label class="f" for="remind-7x3k" style="margin:0">⏰ Save reminder</label><select id="remind-7x3k" style="max-width:220px">'+[[3,'every 3 results'],[5,'every 5 results'],[10,'every 10 results'],[0,'off']].map(o=>'<option value="'+o[0]+'"'+(ui.remindEvery===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div><div class="row" style="margin-top:10px"><button class="btn danger" data-act="clrwin">Clear all winners</button><button class="btn danger" data-act="clrall">Clear players &amp; winners</button></div><p class="note" style="margin-top:10px">This page remembers nothing between reloads. Save the file to keep your work.</p>'+(playBegun()?'<p class="note">Clear all winners first to re-randomize</p>':'')+'</div>';
+  return h+'</div>';
+}
+function viewPlayers(D){
+  const lock=playBegun();
+  let h='<div class="card"><h2>Players</h2>';
+  h+=D.check.ok?'<p class="okc">✓ Roster OK — '+D.n+' players.</p>':'<p class="warn">⚠ '+D.check.issues.map(esc).join('<br>⚠ ')+'</p>';
+  if(lock)h+='<p class="note">🔒 Winners have been entered, so adding/removing players, seeds and shuffling are locked. Names and tags can still be edited. Use <i>Rules › Start a new tournament</i> to reset.</p>';
+  h+='<div class="row" style="margin:10px 0"><button class="btn gold" data-act="randseeds"'+(lock?' disabled':'')+'>🎲 Roll seeds</button><button class="btn" data-act="sortseed">↕ Sort by seed</button></div>';
+  if(lock)h+='<p class="warn">Clear all winners first to re-randomize</p>';
+  h+='<div class="tablewrap pl-scroll"><table><thead><tr><th>ID</th><th>Name</th><th class="spAh moneyonly">Side Pool A</th><th class="spBh moneyonly">Side Pool B</th><th>Seed</th><th></th></tr></thead><tbody>';
+  S.players.forEach(p=>{
+    const f=(k)=>'<td class="moneyonly"><input type="checkbox" aria-label="'+k+' '+esc(p.name)+'" data-ch="pflag" class="cb-'+k+'" data-p="'+p.id+'" data-f="'+k+'"'+(p[k]?' checked':'')+'></td>';
+    h+='<tr><td class="num">'+p.id+'</td><td><input type="text" style="min-width:150px" aria-label="Name for player '+p.id+'" data-ch="pname" data-p="'+p.id+'" value="'+esc(p.name)+'"></td>'+f('sp20')+f('sp2')+
+     '<td><input type="number" step="any" style="width:150px" aria-label="Seed for '+esc(p.name)+'" data-ch="pseed" data-p="'+p.id+'" value="'+p.seed+'"'+(lock?' disabled':'')+'></td><td><div class="row" style="flex-wrap:nowrap;gap:6px">'+(lock?(p.withdrawn?'<button class="btn sm" data-act="unwithdraw" data-p="'+p.id+'">↩ Undo withdraw</button>':'<button class="btn sm" data-act="withdraw" data-p="'+p.id+'" title="Remove this player from play: their remaining matches become forfeits">⏏ Withdraw</button>'):'')+'<button class="btn sm danger" data-act="del" data-p="'+p.id+'"'+(lock?' disabled':'')+' aria-label="Delete '+esc(p.name)+'">✕</button></div></td></tr>';
+  });
+  h+='</tbody></table></div><p class="note"><b>Withdraw</b> (available once winners have been entered) is for a player who leaves the event. Their remaining matches become forfeits, so each opponent gets an automatic win. Nothing is refunded and the Club Fee is still charged. If a player simply misses one match, click their opponent as the winner instead.</p><p class="note">Pairing order = seed ascending, ties by ID.</p></div>';
+  h+='<div class="grid cols2" style="margin-top:16px"><div class="card"><h3>Add a player</h3><div class="row" style="margin-top:8px"><input type="text" id="add-name-5h8e" placeholder="Player name" value="'+esc(ui.newName)+'" style="flex:1;min-width:160px"'+(lock?' disabled':'')+'><button class="btn gold" data-act="add"'+(lock?' disabled':'')+'>＋ Add</button></div></div>';
+  h+='<div class="card"><h3>Paste names</h3><label class="f" for="paste-box-1r6t">One name per line (4 or more players needed)</label><textarea id="paste-box-1r6t" placeholder="Alice&#10;Bob&#10;Carol"'+(lock?' disabled':'')+'>'+esc(ui.paste)+'</textarea><div style="margin-top:8px"><button class="btn gold" data-act="paste"'+(lock?' disabled':'')+'>＋ Add all names</button></div></div></div>';
+  return h;
+}
+function preRec(D,r){
+  D._pre=D._pre||{};
+  if(!D._pre[r]){const rec={};D.t.matches.forEach(x=>{[x.a,x.b].forEach(sd=>{if(sd.pid!=null&&!rec[sd.pid])rec[sd.pid]={w:0,l:0};});});
+    D.t.matches.forEach(x=>{if(x.r>=r||x.winner==null||x.void)return;if(rec[x.winner])rec[x.winner].w++;const lo=x.winner===x.a.pid?x.b:x.a;if(lo.pid!=null&&rec[lo.pid])rec[lo.pid].l++;});
+    D._pre[r]=rec;}
+  return D._pre[r];
+}
+function sideHtml(D,m,side){
+  const s=m[side];
+  if(s.bye)return '<div class="prow bye"><span><i class="ck av by">B</i><b>BYE</b> <span class="note">– advances to the next point</span></span><span class="tag blue">auto-win</span></div>';
+  if(s.pid!=null){
+    const p=D.byId[s.pid],r=preRec(D,m.r)[s.pid]||{w:0,l:0},isW=m.winner===s.pid;
+    const click=!m.auto&&m.a.pid!=null&&m.b.pid!=null;
+    const inner='<span><i class="ck av">'+esc(String(p.name).trim().charAt(0).toUpperCase())+'</i>'+(isW?'🏆 ':'')+esc(p.name)+spTags(p)+'</span><span class="rec num" title="Record going into round '+m.r+'">'+r.w+'–'+r.l+'</span>';
+    if(click)return '<button class="prow'+(isW?' win':'')+'" data-act="win" data-m="'+m.id+'" data-p="'+s.pid+'" title="'+(isW?'Click to clear winner':'Set as winner')+'">'+inner+'</button>';
+    return '<div class="prow'+(isW?' win':'')+'">'+inner+'</div>';
+  }
+  return '<div class="prow wait">'+esc(s.label)+'</div>';
+}
+function matchCard(D,m){
+  const isBye=m.auto||m.a.bye||m.b.bye;
+  let waits=[];
+  ['a','b'].forEach(k=>{const s=m[k];if(s.wait){const src=s.from&&D.mById[s.from];waits.push(src?'<b>'+src.id.replace('-',' M').replace(/^/,'R')+'</b> ('+esc(sideName(D,src.a))+' v '+esc(sideName(D,src.b))+')':esc(s.label));}});
+  let h='<div class="mcard'+(isBye?' bye':'')+(ui.hl!=null&&(m.a.pid===ui.hl||m.b.pid===ui.hl)?' hl':'')+'"><div class="hd"><span class="mid">Match '+m.id+'</span>'+'<span>'+(m.rematch?'<span class="chip check" title="These two players already met earlier in this tournament.">rematch</span> ':'')+chip(m.status)+'</span></div>'+sideHtml(D,m,'a')+'<div class="vs">v</div>'+sideHtml(D,m,'b');
+  {const wn=k=>m[k].pid!=null&&D.byId[m[k].pid]&&D.byId[m[k].pid].withdrawn?D.byId[m[k].pid].name:null;
+   if(m.forfeit!=null){const w=D.byId[m.forfeit];h+='<div class="explain">⏩ <b>Win by forfeit:</b> '+esc(w?w.name:'The opponent')+' withdrew, so '+esc(nameOf(D,m.winner))+' advances automatically with a win.</div>';}
+   else if(m.void&&!(m.a.bye||m.b.bye))h+='<div class="explain">⛔ <b>Voided:</b> both players withdrew, so nobody gets a win or a loss and this match is skipped.</div>';
+   else if(m.void)h+='<div class="explain">⛔ <b>Voided:</b> '+esc(nameOf(D,m.winner))+' withdrew, so this BYE does not count as a win.</div>';
+   else if(m.status==='Waiting'&&(wn('a')||wn('b'))&&(m.a.wait||m.b.wait))h+='<div class="explain">⏩ <b>'+esc(wn('a')||wn('b'))+'</b> withdrew, so whoever takes the other spot wins by forfeit.</div>';}
+  if(m.rematch)h+='<div class="explain">🔁 <b>Rematch:</b> these two already played each other earlier. With this many players that can’t always be avoided in the later rounds. Nothing is wrong; just play it as scheduled.</div>';
+  if(m.status==='Waiting'&&waits.length)h+='<div class="note">Waiting on: '+waits.join(' · ')+'</div>';
+  if(m.status==='Check entry')h+='<div class="warn" style="font-size:.85rem">A winner entry no longer matches this match. This happens when an earlier result was changed, so the player you chose is no longer in this match. Press Clear, then choose the winner again. <button class="btn sm" data-act="clearw" data-m="'+m.id+'">Clear</button></div>';
+  if(m.status==='Complete')h+='<div style="text-align:right"><button class="btn sm" data-act="clearw" data-m="'+m.id+'">Clear</button></div>';
+  return h+'</div>';
+}
+function curRound(D){for(let i=0;i<D.R;i++){if(D.t.rounds[i].some(m=>m.winner==null))return String(i+1);}return String(D.R);}
+function sidebar(D){const p=D.pay,ms=D.t.matches,done=ms.filter(m=>m.winner!=null).length,tot=ms.length,top=D.anyResult?p.lead:[],bye={};ms.forEach(m=>{if(m.winner!=null&&(m.a.bye||m.b.bye))bye[m.winner]=true;});const nm=id=>`<button class='pn' data-act='hl' data-p='${id}'>${esc(nameOf(D,id))}</button>`;const names=ids=>ids.length?ids.map(nm).join(', '):`<span class='note'>—</span>`;const spN=S.players.filter(x=>x.sp20).length,spNB=S.players.filter(x=>x.sp2).length;const rows=D.standings.map(x=>{const r=D.rec[x.id];return `<tr class='${top.includes(x.id)?'top':''}${r.w+r.l===0?' dim':''}${ui.hl===x.id?' me':''}'><td class='num'><span class='ck'>${D.rank[x.id]}</span></td><td>${nm(x.id)}${spTags(x)}${bye[x.id]?`<span class='tag blue'>BYE</span>`:''}</td><td class='num'>${recTxt(r)}</td><td class='r pc num moneyonly'>${money(p.per[x.id].total)}</td></tr>`;}).join('');return `<aside class='sb card no-print${ui.sbOpen?'':' closed'}${ui.sbPay?'':' nopay'}' aria-label='Live standings'><div class='row' style='justify-content:space-between'><h3>Live Standings</h3><button class='btn sm sbtoggle' data-act='sbopen' aria-expanded='${ui.sbOpen?'true':'false'}'>${ui.sbOpen?'Hide':'Show'}</button></div><div class='row' style='margin:6px 0'><span class='note'><i class='dot' style='background:var(--ok)'></i> Updated just now</span>${stBadge(D.status)}<span class='num note'>${done} of ${tot}</span></div><div class='sbbody'><div class='row' style='justify-content:space-between;margin-bottom:6px'><span class='note'>Tap a name to highlight their matches.</span><button class='btn sm sbpaytog moneyonly' data-act='sbpay'>${ui.sbPay?'Hide':'Show'} payout</button></div><div class='tablewrap'><table><thead><tr><th>Rank</th><th>Name</th><th>W-L</th><th class='r pc moneyonly'>Payout</th></tr></thead><tbody>${rows}</tbody></table></div><div class='sbcard spAc moneyonly'><b>Side Pool A</b> <span class='chip ${p.complete?'done':'waiting'}'>${p.complete?'Paid out':'Pending'}</span><div class='note'>Entries: ${spN} · Pool: ${money(p.spPoolA)}</div><div>Leader(s): ${names(p.spLead)}</div><div class='note num'>Projected share each: ${money(p.spShare)}</div></div>${spNB?`<div class='sbcard spBc moneyonly'><b>Side Pool B</b> <span class='chip ${p.complete?'done':'waiting'}'>${p.complete?'Paid out':'Pending'}</span><div class='note'>Entries: ${spNB} · Pool: ${money(p.spPoolB)}</div><div>Leader(s): ${names(p.spLeadB)}</div><div class='note num'>Projected share each: ${money(p.spShareB)}</div></div>`:''}<div class='sbcard moneyonly'><b>Main Prize</b> <span class='chip ${p.complete?'done':'waiting'}'>${p.complete?'Paid out':'Pending'}</span><div class='note'>Bonus pool: ${money(p.bonusPool)}</div><div>Top record: ${names(p.lead)}</div><div class='note num'>Predicted bonus/person: ${money(p.bonusShare)}</div></div><div class='sbcard'><div><b>Remaining matches:</b> <span class='num'>${tot-done}</span></div><div class='note num moneyonly'>Total payout ${money(p.total)} vs pool ${money(p.pool+p.spPool)}${p.verified?` <span class='okc'><b>✓ Verified</b></span>`:''}</div></div></div></aside>`;}
+function viewMatches(D){
+  if(!D.check.ok)return '<div class="card"><h2>Matches</h2><p class="warn">Fix the roster first: '+D.check.issues.map(esc).join(' ')+'</p></div>';
+  const sel=ui.mRound||'all',cur=+curRound(D),showR=r=>sel==='all'||(sel==='auto'?(r===cur||r===cur+1):sel===String(r));
+  let h='<div class="mlayout"><div class="mmain"><div class="card'+(sel==='paths'?' no-print':'')+'"><h2>Matches</h2><div class="sub" role="tablist">';
+  ['auto'].concat(Array.from({length:D.R},(_,i)=>String(i+1)),['all','paths']).forEach(r=>h+='<button class="'+(sel===r?'on':'')+'" data-act="mr" data-v="'+r+'" title="'+(r==='auto'?'The round being played plus the next one':r==='all'?'Every round at once':r==='paths'?'Where the winner and loser of each match go next':'Only the matches in round '+r)+'">'+(r==='auto'?'Current + Next':r==='all'?'All':r==='paths'?'Paths':'Round '+r)+'</button>');
+  h+='</div><div class="sub">';
+  ['all','Ready','Waiting','Complete'].forEach(f=>h+='<button class="'+(ui.mFilter===f?'on':'')+'" data-act="mf" data-v="'+f+'">'+(f==='all'?'All statuses':f)+'</button>');
+  h+='</div><div class="row" style="margin:6px 0"><label class="f" for="msearch-3k9p" style="margin:0">Search player</label><input type="text" id="msearch-3k9p" placeholder="Filter by player name" value="'+esc(ui.mSearch||'')+'" style="max-width:280px"></div><details class="gloss"><summary>❓ What do these labels mean?</summary>'+glossaryHtml()+'</details><p class="note">Click a player to set the winner; click again (or Clear) to undo. “Complete” includes BYE auto-advances. The record beside each name is that player’s record <b>going into that round</b>, so you can see like records meeting like records.</p>';
+  D.t.notes.forEach(n=>h+='<p class="note">ℹ '+esc(n)+'</p>');
+  (D.t.warnings||[]).forEach(w=>h+='<p class="warn">⚠ '+esc(w)+'</p>');
+  h+='</div>';
+  Array.from({length:D.R},(_,i)=>i+1).forEach(r=>{
+    if(!showR(r))return;
+    const q=(ui.mSearch||'').trim().toLowerCase();let ms=D.t.rounds[r-1].filter(m=>ui.mFilter==='all'||(ui.mFilter==='Complete'?m.winner!=null:m.status===ui.mFilter)).filter(m=>!q||sideName(D,m.a).toLowerCase().includes(q)||sideName(D,m.b).toLowerCase().includes(q));
+    const all=D.t.rounds[r-1],done=all.filter(m=>m.winner!=null).length;
+    h+='<div class="rnd r'+r+'"><div class="rhead"><span class="rn">'+r+'</span><span>Round '+r+(r===cur&&D.status!=='Complete'?' — in play':(sel==='auto'&&r!==cur?' — up next':''))+'</span><span class="rs">'+(done===all.length?'✓ All '+all.length+' matches done':done+' of '+all.length+' matches done')+'</span></div>';
+    h+=ms.length?'<div class="mgrid">'+ms.map(m=>matchCard(D,m)).join('')+'</div>':'<p class="note">No matches match this filter.</p>';
+    h+='</div>';
+  });
+  if(sel==='paths')h+=pathsHtml(D);
+  return h+'</div>'+sidebar(D)+'</div>';
+}
+const recTxt=r=>S.showByes?((r.w-(r.b||0))+'-'+r.l+'-'+(r.b||0)):(r.w+'-'+r.l);
+function viewStandings(D){
+  const p=D.pay;
+  let h='<div class="card"><div class="row" style="justify-content:space-between"><h2>Standings</h2><div class="row">'+(D.status==='Complete'?'<button class="btn" data-act="share">📣 Share results</button>':'')+'<button class="btn gold" data-act="csv">⬇ Export CSV</button></div></div>';
+  h+='<p class="note">Sorted by total wins (BYEs count as wins), losses (asc), then name. '+(p.complete?'Final.':(S.free?'Standings update as results come in.':'Bonus and Side Pool amounts are paid only when the tournament is Complete; projected values are shown in gold.'))+'</p><label class="f no-print" style="margin:4px 0"><input type="checkbox" data-ch="set" data-k="showByes"'+(S.showByes?' checked':'')+'> Show record as Wins-Losses-BYEs (a BYE still counts as a win)</label><div class="tablewrap"><table><thead><tr><th>Rank</th><th>Name</th><th>Record'+(S.showByes?' (W-L-B)':'')+'</th><th class="r moneyonly">Match Wins</th><th class="r moneyonly">Main Bonus</th><th class="r spAh moneyonly">Side Pool A</th><th class="r spBh moneyonly">Side Pool B</th><th class="r moneyonly">Total</th></tr></thead><tbody>';
+  D.standings.forEach(x=>{
+    const r=D.rec[x.id],y=p.per[x.id],top=D.anyResult&&p.lead.includes(x.id);
+    const proj=(v,real)=>real?money(real):(v?'<span class="note" style="color:var(--gold)">proj '+money(v)+'</span>':money(0));
+    h+='<tr'+(top?' class="top"':'')+'><td class="num"><span class="ck">'+D.rank[x.id]+'</span></td><td>'+esc(x.name)+spTags(x)+'</td><td>'+recTxt(r)+'</td><td class="r moneyonly">'+money(y.win)+'</td><td class="r moneyonly">'+proj(y.projBonus,y.bonus)+'</td><td class="r moneyonly">'+(x.sp20?proj(y.projSp,y.sp):'—')+'</td><td class="r moneyonly">'+(x.sp2?proj(y.projSpB,y.spB):'—')+'</td><td class="r moneyonly"><b>'+money(y.total)+'</b></td></tr>';
+  });
+  return h+'</tbody></table></div></div>';
+}
+function viewPayouts(D){
+  const p=D.pay,rows=D.standings.filter(x=>p.per[x.id].total>0).sort((a,b)=>p.per[b.id].total-p.per[a.id].total||a.name.localeCompare(b.name));
+  const paidSum=rows.filter(x=>S.paid[x.id]).reduce((s,x)=>s+p.per[x.id].total,0);
+  let h=feeCard(D)+'<div class="card"><div class="row no-print" style="justify-content:space-between"><h2>Payouts</h2><div class="row"><button class="btn gold" data-act="print">🖨 Print payout sheet</button><button class="btn" data-act="csv">⬇ Export CSV</button></div></div>';
+  h+='<div class="printonly"><h2>'+esc(S.name)+' — Cash-out sheet</h2><p>'+new Date().toLocaleDateString()+'</p></div>';
+  h+='<div class="printonly printcred">Determined Swiss Format Tournament Generator · Format by Steve Reichelt · Built by Michael Mesich</div>';
+  h+='<p class="note no-print">If printing is blocked in this viewer, use Export CSV and print from a spreadsheet.</p>';
+  if(!p.complete)h+='<p class="warn">⚠ Not complete: Main Prize Bonus and the Side Pools are $0 until every match has a winner (they appear as projected on Standings). Amounts below are match-win payouts so far.</p>';
+  h+='<div class="tablewrap"><table><thead><tr><th>Player</th><th class="r">Match Wins</th><th class="r">Main Bonus</th><th class="r spAh">Side Pool A</th><th class="r spBh">Side Pool B</th><th class="r">Owed</th><th>Paid ✓</th></tr></thead><tbody>';
+  if(!rows.length)h+='<tr><td colspan="7" class="note">⚪ Nobody is owed money yet.</td></tr>';
+  rows.forEach(x=>{const y=p.per[x.id];h+='<tr><td>'+esc(x.name)+spTags(x)+'<span class="howtag no-print" tabindex="0" role="button" data-tip="'+esc(payWhy(D,x))+'" aria-label="How this was calculated: '+esc(payWhy(D,x))+'">ⓘ How?</span></td><td class="r">'+money(y.win)+'</td><td class="r">'+money(y.bonus)+'</td><td class="r">'+money(y.sp)+'</td><td class="r">'+money(y.spB)+'</td><td class="r"><b>'+money(y.total)+'</b></td><td><input type="checkbox" aria-label="Paid '+esc(x.name)+'" data-ch="paid" data-p="'+x.id+'"'+(S.paid[x.id]?' checked':'')+'></td></tr>';});
+  h+='</tbody></table></div></div>';
+  h+='<div class="grid kpis" style="margin-top:16px">'+kpi('Total owed',money(p.total),'')+kpi('Marked paid',money(paidSum),'')+kpi('Still to pay',money(p.total-paidSum),'')+kpi('Pool + Side Pools',money(p.pool+p.spPool),money(p.pool)+' + '+money(p.spPoolA)+' + '+money(p.spPoolB))+'</div>';
+  h+='<div class="card" style="margin-top:16px"><h3>Cash check</h3><p class="num">Total payout '+money(p.total)+' + rounding remainder '+money(p.remainder)+' = '+money(p.total+p.remainder)+' vs pools '+money(p.pool+p.spPool)+'</p>';
+  h+=p.verified?'<p class="okc"><b>✓ Verified</b> — every dollar is accounted for.</p>':'<p class="note">Verification runs when the tournament is Complete. Currently '+money(p.pool+p.spPool-p.total)+' of the pools is not yet paid out.</p>';
+  h+='<p class="note">Bonus pool '+money(p.bonusPool)+' = pool '+money(p.pool)+' − '+p.totalMatches+' matches × '+money(p.win)+(Math.abs(p.win-p.winExact)>0.004?' (win payout rounded from '+money(p.winExact)+' to the nearest '+(p.rt>1?'$5':'dollar')+')':'')+(p.lead.length?(p.lead2.length?'; one player has the best record, so 60% ('+money(p.bonusShare)+') goes to them and 40% is split '+p.lead2.length+' way'+(p.lead2.length>1?'s':'')+' at '+money(p.bonusShare2)+' each among the next-best record (rounded down).':'; split '+p.lead.length+' way'+(p.lead.length>1?'s':'')+' at '+money(p.bonusShare)+' each (rounded down).'):'.')+(p.spLead.length?' Side Pool A split '+p.spLead.length+' way(s) at '+money(p.spShare)+' each.':'')+(p.spLeadB.length?' Side Pool B split '+p.spLeadB.length+' way(s) at '+money(p.spShareB)+' each.':'')+'</p></div>';
+  return h;
+}
+function viewRules(D){
+  return '<div class="card rules"><h2>Rules &amp; Help</h2>'+
+  '<p class="note">This tournament is a <b>'+D.R+'-round</b> event. The rules below cover the 3, 4 and 5-round formats, and say which one they apply to.</p>'+
+  '<h3 style="margin-top:14px">Format</h3><ul>'+
+  '<li><b>Rounds:</b> choose 3, 4 or 5 rounds when you create a tournament, or in Settings before play starts. Every pairing is one backgammon match. Everyone plays in every round.</li>'+
+  '<li><b>Players:</b> 4 or more, each with a unique name (“BYE” is reserved). In each round half the players, rounded up, play matches. With an odd number of players, one player gets a BYE, which counts as a win and never as a loss.</li>'+
+  '<li><b>Bracket only:</b> choose “Bracket only” when you create a tournament (or tick it in Settings) to run the event with no entry fees, Club Fees, side pools or prizes. The Payouts tab and all money amounts are hidden, and the Standings rank everyone by record (wins, then fewest losses). Pairings work exactly the same.</li>'+
+  '<li><b>BYEs in the record:</b> a BYE counts as a win, both for ranking and for payouts. Tick “Show record as Wins-Losses-BYEs” (Settings or Standings) to see the record as W-L-B, where W is the wins actually played and B is the BYEs, for example “2-1-1”. Total wins are still W + B (3 in that example), so the ranking does not change.</li>'+
+  '<li><b>Which format?</b> 3 rounds suits smaller fields. 4 rounds is a good middle choice and works best with 16 or more players. 5 rounds works best with 32 or more players; smaller fields may meet the same opponent again in the last rounds (flagged “rematch”).</li>'+
+  '<li><b>Seeding:</b> players are ordered by Seed, then by ID. Use <b>🎲 Roll seeds</b> on the Players tab (also in the Dashboard quick actions) to randomize. Seeds can still be edited by hand and are saved in the tournament file. Rolling is only allowed before any winner is entered.</li></ul>'+
+  '<h3 style="margin-top:14px">Pairings</h3><ul>'+
+  '<li><b>Round 1:</b> bracket order: player 1 v 2, 3 v 4, and so on. With an odd number of players the last player gets the BYE.</li>'+
+  '<li><b>Round 2:</b> the Round 1 winners are listed first (the BYE player counts as a winner), followed by the Round 1 losers, and neighbours on that list play each other. An odd list ends with a BYE. A name appears as soon as its earlier match has a winner; until then you see “Winner of R1 M4”.</li>'+
+  '<li><b>Round 3 (both formats):</b> every Round 2 match produces a winner slot and a loser slot. Slots are ranked by how many wins they are expected to hold, then paired so that players who already met are kept apart. Slots such as W2.3 and L2.3 mean the winner and loser of Round 2 match 3, so a match becomes Ready as soon as the matches feeding it are finished.</li>'+
+  '<li><b>Rounds 4 and 5 (4-round format has Round 4; 5-round format has both):</b> the same method is repeated, using the winner and loser slots of the round before.</li>'+
+  '<li><b>Repeat opponents:</b> in the 3-round format, from 7 players up nobody meets the same opponent twice, whatever the results. Very small fields (4 to 6 players) use fixed pairings, so a rematch can be unavoidable. In the 4-round format, fields under about 15 players may have rematches in the last round, and a few sizes above that (such as 17, 18 and 34) occasionally do. In the 5-round format, fields under about 32 players (and some odd-sized fields up to about 50) may have rematches in the last rounds; the larger the field, the less likely this is. Rematches are flagged “rematch”.</li>'+
+  '<li><b>BYEs:</b> a later BYE never goes to a slot that could hold a player who already had one. Open the <b>Paths</b> sub-tab on Matches to see every possible winner and loser route.</li></ul>'+
+  '<h3 style="margin-top:14px">Payouts</h3><ul>'+
+  '<li><b>Wins and losses:</b> Wins include BYE wins. Losses are real losses only.</li>'+
+  '<li><b>Match win payout:</b> every match win pays a fixed amount: <b>Entry ÷ 2</b> in a 3-round tournament, <b>Entry ÷ 3</b> in a 4-round tournament, or <b>Entry ÷ 4</b> in a 5-round tournament. For example, a $40 entry pays $20 per win in 3 rounds, a $60 entry pays $20 per win in 4 rounds, and a $40 entry pays $10 per win in 5 rounds. Directors can also type their own amount per win in Settings.</li>'+
+  '<li><b>Bonus Pool:</b> all the entry money, minus what the matches pay out (each match pays one win payout, and each round has half the players, rounded up, in matches). Whatever is left is the Bonus Pool.</li>'+
+  '<li><b>Who wins the Bonus Pool:</b> the best record is the most wins, then the fewest losses. <b>If two or more players tie for the best record</b>, they split the pool equally. <b>If only one player has the best record</b>, that player gets 60% and the other 40% is shared equally among the players with the next-best record. Shares are rounded down to a whole dollar. This works the same in 3, 4 and 5 rounds.</li>'+
+  '<li><b>Side Pools:</b> there are two optional side pools, <b style="color:#f0d98a">Side Pool A</b> (gold) and <b style="color:#a9d8ff">Side Pool B</b> (blue), each with its own entry fee. A player can be in neither, one or both (tick them on the Players tab). Each pool is its players × its entry fee and is won only by its own players: the best record takes the whole pool, and ties split it equally, rounded down. The 60/40 rule does not apply to side pools.</li>'+
+  '<li><b>When money is paid:</b> the Bonus Pool and the Side Pools are paid only when every match has a winner (Complete). Before then, Standings shows projected amounts in gold.</li>'+
+  '<li><b>Rounding:</b> the <b>Round payouts</b> setting (New tournament dialog and Settings) is either <b>Whole dollars</b> or <b>To the nearest $5</b>. Either way, the amount paid per match win is rounded: to the nearest $5 (for example, a $35 entry in a 3-round event would pay $17.50, which becomes $20) or, with Whole dollars, to the nearest dollar ($17.50 becomes $18). With the nearest $5 setting, the Bonus Pool and side pool shares are rounded <em>down</em> to a multiple of $5 so the total paid never goes over the money collected. If rounding the win payout up would use more than the whole pool, it is rounded down instead. Any leftover dollars are shown on the Payouts tab rather than hidden, and the Cash check there confirms every dollar is accounted for. Files saved before this setting existed use whole dollars.</li></ul>'+
+  '<h3 style="margin-top:14px">What results to expect</h3><ul>'+
+  '<li><b>3 rounds:</b> three rounds produce four possible results, and with evenly matched players they occur in a fixed pattern: 12.5% of players win all three matches, 37.5% win two, 37.5% win one and 12.5% win none. On a $40 entry ($20 per win), a player who goes 2-1 gets back exactly the entry, a 1-2 player gets about half of it back, and an 0-3 player gets nothing from the main pool. In fields of 16 or more, at least two players always finish undefeated, so the Bonus Pool is shared. In the 16, 24 and 32-player fields, each undefeated player receives $60 in match wins plus $80 of bonus, which is why the best-record payout is the same $140 in all three.</li>'+
+  '<li><b>4 rounds:</b> four rounds spread players over five outcomes: about 6% win none, 25% win one, 37.5% win two, 25% win three and 6% win all four. On a $60 entry ($20 per win) a player needs three wins to get the entry back, so a 2-2 player gets $40 back and a 1-3 player $20. Winning all four pays $80 in match wins plus a share of the Bonus Pool.</li>'+
+  '<li><b>5 rounds:</b> five rounds spread players over six outcomes: about 3% win none, 16% win one, 31% win two, 31% win three, 16% win four and 3% win all five. On a $60 entry ($15 per win) a player needs four wins to get the entry back, so most players finish with a partial refund: $30 for two wins and $45 for three. The upside is large: a sole undefeated player in a 32-player field receives $507, or 8.5 times the entry, and the prize grows with the size of the field.</li>'+
+  '<li class="note">These percentages are from simulated tournaments in which every match is a coin flip, using the default entry amounts. Real results vary with player skill, BYEs and ties.</li></ul>'+
+  '<h3 style="margin-top:14px">Club Fee</h3><ul>'+
+  '<li>The Club Fee is a separate per-player amount that goes to the club, not into the prizes. Set it in Settings or in the New tournament dialog.</li>'+
+  '<li><b>Director Stipend</b> is a thank-you for the person who ran the event. It starts at $15 for each tournament and can be changed in Settings or in the New tournament dialog. It does not affect any prize money. <b>Net Club Fees</b> = Club Fee × number of players − Director Stipend. Directors play for the normal entry fee like everyone else.</li>'+
+  '<li>Tick “submitted to the Treasurer” on the Dashboard or the Payouts tab once the fee has been handed over. The card is green when submitted, amber while the tournament is still running, and red if the tournament is complete and it has not been submitted.</li></ul>'+
+  '<h3 style="margin-top:14px">What the labels mean</h3>'+glossaryHtml()+
+  '<h3 style="margin-top:14px">Winner entry</h3><p>Click a player on a Ready match. Click again or press Clear to undo. If a player does not show up for a match, simply click their opponent as the winner. If a change would invalidate later results, you are warned and those later winners are cleared.</p>'+
+  '<h3 style="margin-top:14px">Withdrawing a player</h3><ul><li>Once winners have been entered, the Players tab has a <b>⏏ Withdraw</b> button for a player who leaves the event. It can be undone.</li><li>All of that player’s remaining matches become <b>forfeits</b>: each opponent wins automatically, advances at once, and sees “Win by forfeit” on the match card, so they know before they sit down.</li><li>A forfeit win counts as a normal win and pays the usual match win amount. The withdrawn player takes a loss for each forfeit. Their entry fee is not refunded and the Club Fee is still charged. Results already entered stay as they are.</li><li>If two withdrawn players would meet, or a withdrawn player would get a BYE, that match is <b>voided</b>: nobody gets a win or a loss, and the win money that would have been paid goes into the Bonus Pool instead.</li><li>If a player only misses one match, just click their opponent as the winner. They are paired normally in the next round.</li></ul>'+
+  '<h3 style="margin-top:14px">Managing tournaments</h3><ul><li>You can keep several tournaments open at once. Use the dropdown at the top of the page, or the <b>Tournaments</b> tab, to jump between them. Each one keeps its own players, seeds, results and fees while the page stays open.</li>'+
+  '<li><b>Nothing is stored in your browser.</b> Tournaments live in this page’s memory only. If you close or reload the page, anything you have not saved to a file is gone.</li>'+
+  '<li><b>💾 Save this tournament</b> downloads one file for the open tournament. In Chrome and Edge, after the first save, pressing Save again overwrites that same file in one tap; use <b>Save as new file…</b> on the Dashboard to start a new file.</li><li><b>Save reminder:</b> after every few results (you choose 3, 5 or 10, or off, on the Dashboard) a banner reminds you to save. Nothing is saved automatically.</li>'+
+  '<li><b>📂 Open file</b> accepts either kind of file. A single tournament is added and opened; if the same tournament is already here you choose Replace or Keep both. (Older files that hold several tournaments still open: all of them are added.)</li>'+
+  '<li>An orange dot means a tournament has changes since it was last saved. The red-gold bar at the top reminds you while anything is unsaved.</li>'+
+  '<li><b>Make a copy</b> duplicates the roster, with or without results. <b>Remove</b> only takes a tournament off this page after you confirm; files you saved earlier are not touched.</li>'+
+  '<li>Randomize seeds, matches, standings, payouts, print and CSV always work on the tournament that is open.</li></ul></div>'+
+  prizeCharts()+offlineCard()+changelogCard()+'<div class="card" style="margin-top:16px"><h3>About &amp; Credits</h3><p><b>Determined Swiss Format Tournament Generator</b> — '+D.R+' rounds where winners play winners and losers play losers, with floats connecting the pools, so everyone plays every round.</p><p>Digital Implementation by <b>Michael Mesich</b> - Based on a format idea from <b>Steve Reichelt</b></p><p class="note">If you’re a Tournament Director and this tool helped your event, feel free to kick a little something back to Venmo @mmesich — thank you!</p><p><a class="btn gold sm" href="https://venmo.com/u/mmesich" target="_blank" rel="noopener noreferrer">Venmo @mmesich</a></p></div>';
+}
+function feeNoticeHtml(e,c,a,b){
+  const mm=v=>'$'+(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(Math.round(v*100)/100)?0:2,maximumFractionDigits:2});
+  e=+e||0;c=+c||0;a=+a||0;b=+b||0;
+  return '<div class="big">📢 Tell players the total: '+mm(e+c)+' per player <span style="font-weight:600;font-size:1rem">· '+mm(e+c+a+b)+' all-in with both side pools</span></div><div>= '+mm(e)+' Prize Pool entry + '+mm(c)+' Club Fee</div><ul><li><b>The Prize Pool entry does not include the Club Fee.</b> The Club Fee is collected on top, is not part of any prize, and is not shown in the payouts.</li><li>Optional side pools are extra: Side Pool A '+mm(a)+', Side Pool B '+mm(b)+'. Add '+mm(a)+' for A only, '+mm(b)+' for B only, or '+mm(a+b)+' for both.</li></ul>';
+}
+function ntFeeNote(){const o=$('nt-feenote');if(!o)return;const g=id=>parseFloat(($(id)||{}).value);o.innerHTML=feeNoticeHtml(g('nt-entry-1a7p'),g('nt-club-3c9r'),g('nt-sp-2b8q'),g('nt-sp2-4d1s'));}
+function ntWinPrev(){const o=$('nt-winprev');if(!o)return;const r=document.querySelector('input[name="nt-rounds"]:checked'),R=normR(r&&r.value),e=parseFloat(($('nt-entry-1a7p')||{}).value)||0,v=parseFloat(($('nt-winamt-5p1z')||{}).value),mx=Math.floor(e*200/R)/100;{const wf=$('nt-winamt-5p1z');if(wf&&wf.dataset.edited!=='1')wf.value=Math.round(e*winFrac(R)*100)/100;}const v2=parseFloat(($('nt-winamt-5p1z')||{}).value),a=Number.isFinite(v2)&&v2>0?Math.min(v2,mx):e*winFrac(R),pc=e>0?Math.round(a/e*1000)/10:0;const bad=Number.isFinite(v2)&&v2>mx+0.004,wf2=$('nt-winamt-5p1z');if(wf2)wf2.classList.toggle('wbad',bad);o.className=bad?'wbadtxt':'note';o.style.color='';o.textContent=bad?('⚠ Too high: the prize pool can only cover about '+money(mx)+' per win (a little less with an odd number of players), so it would be paid at or below that. The standard is '+money(e*winFrac(R))+'. Please lower it.'):'= '+pc+'% of the entry'+(Math.abs(a-e*winFrac(R))<0.004?' (standard)':'')+(Number.isFinite(v2)&&v2>mx?' — limited to the maximum':'')+'. The most the prize pool can cover is '+money(mx)+' ('+(e>0?Math.round(mx/e*1000)/10:0)+'%) with an even number of players.';if(!bad&&a>winSafe(e,R)+0.004){o.className='wbadtxt';o.style.color='#f0d98a';o.textContent+='  ⚠ Heads-up: '+money(a)+' will not work with an odd number of players (for example, 13 players would only cover '+money(Math.floor(e*13/(R*7)*100)/100)+'). To be safe for any field size, use '+money(winSafe(e,R))+' or less.';}else{o.style.color='';}}
+/* ---------- Render ---------- */
+/* ---------- Version & changelog (update APP_VERSION and add an entry at the TOP of CHANGELOG for every release) ---------- */
+const APP_VERSION='1.11.0';
+const CHANGELOG=[
+ {v:'1.11.0',date:'2026-11-25',notes:[
+  'New: Bracket only tournaments. Pick “Bracket only” when creating a tournament (or tick it in Settings) to run the event with no entry fees, Club Fees, side pools or prizes. The Payouts tab and every dollar amount are hidden, and Standings rank by record.',
+  'Standings: with the BYE display on, players with the same total wins are ranked with no-BYE records above records that include BYEs. New: “Show record as Wins-Losses-BYEs” (Settings or Standings). The record reads W-L-B, for example 2-1-1, where W is the wins actually played. A BYE still counts as a win, so total wins (W + B) decide the ranking and the payouts. It also shows in Live Standings, the shared results card and the CSV export.']},
+ {v:'1.10.0',date:'2026-11-25',notes:[
+  'New notice in New tournament and Settings: the Prize Pool entry does not include the Club Fee, with the total per player (entry + Club Fee) to announce, and the all-in amount for players in the side pools.',
+  'New: a 4-round format. Each win pays Entry ÷ 3 (a $60 entry pays $20 per win), leaving one third of the money for the Bonus Pool. It works best with 16 or more players. Choose it in New tournament or in Settings before play starts.',
+  'The New tournament dialog now puts Event settings and Club settings side by side. 4 and 5 rounds start from $60 / $30 / $15 entries. The Club Fee now starts at $5 for every format. 4-round events warn below 16 players.']},
+ {v:'1.9.0',date:'2026-11-24',notes:[
+  'Directors can now set the Return per match win in dollars when creating a tournament or in Settings. The matching percentage, the standard amount, the highest amount the prize pool can cover and the resulting Bonus Pool are shown beside it. The standard stays 50% of the entry for 3 rounds and 25% for 5 rounds.',
+  'If the amount is higher than the prize pool can cover, a red alert (in Settings, while creating a tournament, and on the Dashboard) shows what will actually be paid and what the standard is, and asks the director to change it.',
+  'The amount is capped at what the prize pool can cover and locks once play starts. A custom amount is paid exactly as entered; older files keep the standard.']},
+ {v:'1.8.1',date:'2026-11-24',notes:[
+  'New tournament and Settings now split into two clearly marked groups: Event settings (format, entry, side pools, payout rounding) and Club settings (Club name, Club Fee, Director Stipend).']},
+ {v:'1.8.0',date:'2026-11-24',notes:[
+  'Director Stipend replaces the free Director entry. Each tournament has a Director Stipend (it starts at $15 and can be changed in Settings or when creating a tournament), and it is subtracted from the Club Fees: Net Club Fees = Club Fee × players − Director Stipend. The Director tickbox on the Players tab, and the warning about it, have been removed. Directors now play for the normal entry fee. Older files open with a $15 stipend, so their Net Club Fees may change; check the Club Fees card before you submit.']},
+ {v:'1.7.2',date:'2026-11-24',notes:[
+  'Matches tab: each round now sits in its own colour-coded block (in the board’s walnut, green, blue, gold, brick and plum tones) with a numbered header showing how many of its matches are done, so it is clear where one round ends and the next begins. The Matches tab now opens on All rounds instead of Current + Next.']},
+ {v:'1.7.1',date:'2026-11-23',notes:[
+  'With Round payouts set to Whole dollars, each match win is now rounded to the nearest dollar, so match wins no longer show cents (for example, $27.50 per win becomes $28). Bonus Pool and side pool shares were already rounded down to whole dollars.']},
+ {v:'1.7.0',date:'2026-11-23',notes:[
+  'New “Round payouts” setting. Choose To the nearest $5 (the default for new tournaments) or Whole dollars. With the nearest $5 setting, each match win is paid to the nearest $5, and Bonus Pool and side pool shares are rounded down to a multiple of $5, so the total paid never goes over the money collected. Older files keep whole dollars.']},
+ {v:'1.6.2',date:'2026-11-18',notes:[
+  'Rules & Help has a new “What results to expect” section under Payouts, showing how players typically finish in the 3-round and 5-round events.']},
+ {v:'1.6.1',date:'2026-11-18',notes:[
+  'Removed “Save all tournaments”. Every tournament now saves to its own file, so a saved file can’t end up inside a combined library file. If several tournaments are unsaved, the reminder bar has a separate Save button for each. Older combined files still open.']},
+ {v:'1.6.0',date:'2026-11-18',notes:[
+  'The save reminder now starts at every 10 results (you can still choose 3, 5 or off on the Dashboard).',
+  'New: Share results. When a tournament is Complete, a 📣 Share results button (on Standings and under the Dashboard guide) opens a results card made for social media: champion banner, final standings, Side Pool winners and your club name. Pick a Square, Tall (Stories) or Wide shape, full names or first name + last initial, and how many players to list. Winnings are hidden by default.',
+  'Save the card as a picture (PNG), use Share… on phones and tablets, or copy a ready-to-paste text version.',
+  'The club name is saved with the tournament file. You can enter it when creating a tournament (the form starts with the current tournament’s club name) or any time in Settings on the Dashboard.',
+  'The next-step guide now has six steps: Submit Club Fees comes before Save the file, so the fee status is kept in the saved file. Once results are complete, a Share results button appears under the guide.',
+  'Removed the Next up, Top 5 leaderboard and Wins & payouts cards from the Dashboard.']},
+ {v:'1.5.0',date:'2026-11-18',notes:[
+  'New: Withdraw a player. Once winners have been entered, the Players tab has a ⏏ Withdraw button (with Undo). The player’s remaining matches become forfeits: each waiting opponent wins automatically, advances at once, and sees “Win by forfeit” on the match card.',
+  'Forfeit wins count as normal wins and pay the usual match win amount. Withdrawn players are not refunded and still owe the Club Fee. A “Withdrew” tag shows next to their name everywhere.',
+  'If two withdrawn players would meet, or a withdrawn player would get a BYE, the match is voided: no win or loss, and the unpaid win money goes into the Bonus Pool.',
+  'Help text now explains that a player who misses a single match is handled by clicking their opponent as the winner.'
+ ]},
+ {v:'1.4.0',date:'2026-11-18',notes:[
+  'Save reminder: after every few results (3, 5 or 10, or off — set on the Dashboard) a banner reminds you to save, with a Save now button and a Remind me later button. Nothing is saved automatically.',
+  'One-tap save: in Chrome and Edge, after the first save, Save overwrites the same file without asking again. A new “Save as new file…” button on the Dashboard starts a fresh file.'
+,
+  'Next-step guide on the Dashboard: a six-step tracker (Add players, Roll seeds, Enter results, Pay winners, Submit Club Fees, Save the file) with a plain “Next:” line and a button to the right tab. It can be hidden and shown again.',
+  'The Welcome screen now shows a 3-step description and a “Try a demo tournament” button that loads 12 pretend players to practice on.',
+  'Plain-language help: hover text on the status chips and Matches tabs, a “What do these labels mean?” panel on Matches, and a glossary on the Rules tab.',
+  'Warnings explain themselves: Rematch, Check entry and the second-BYE warning now say why they happen and what you can do.',
+  'Payouts now have a small “ⓘ How?” tag beside each player’s name. Hover over it, tap it, or tab to it to see how that payout was calculated, including the 60/40 bonus rule and side pool wins.'
+ ]},
+ {v:'1.3.2',date:'2026-11-17',notes:[
+  'The Prize charts now include the 60/40 sole-leader rule (sole leader 60%, next-best group shares 40%, and the two-way tie split).',
+  'The “Start a new tournament” card was removed from the Rules tab, since New tournament is always at the top of the screen. Its Clear all winners and Clear players & winners buttons moved to the Dashboard quick actions.',
+  'On the Matches page, the record beside each player now shows their record going into that match’s round (not their latest record), so you can check that like records meet like records.',
+  'Colour-blind-friendly refinements: the Ready, Complete and Check-entry/rematch chips now differ in lightness and shape (rematch and Check entry carry a ⚠ icon), the Club Fee card uses a solid, dashed or double edge for its three states, gold outlines are brighter, and a winner’s row is bolder with a thick gold edge.'
+ ]},
+ {v:'1.3.1',date:'2026-11-17',notes:[
+  'The Rules & Help tab was rewritten for clarity. It now explains both the 3-round and the 5-round format side by side instead of only the format of the open tournament, and covers the Club Fee, the Treasurer status and the 60/40 bonus rule.'
+ ]},
+ {v:'1.3.0',date:'2026-11-17',notes:[
+  'Sole-leader bonus split: when only one player has the best record, they receive 60% of the Bonus Pool and the other 40% is shared by the players with the next-best record. If the best record is tied, nothing changes. Applies to 3 and 5 rounds.'
+ ]},
+ {v:'1.2.0',date:'2026-11-16',notes:[
+  'Two separate side pools: Side Pool A (gold) and Side Pool B (blue), each with its own entry fee. A player can be in neither, either or both.',
+  'Each side pool has its own pool, leaders and payout. Player tags, tick boxes and cards are colour-coded gold (A) and blue (B) on the Players, Matches, Standings, Payouts and Dashboard pages.',
+  'The New tournament dialog and Settings have an entry fee for each side pool. Older saved files open with everyone in Side Pool A as before.'
+ ]},
+ {v:'1.1.0',date:'2026-11-15',notes:[
+  'New: choose a 3-round or 5-round format for each tournament (when you create it, or in Settings before play starts).',
+  '5-round tournaments pay $10 per win on a $40 entry (one quarter of the entry), leaving 37.5% of the money for the bonus pool. The 3-round format is unchanged.',
+  'Rounds 4 and 5 use the same automatic pairing method as Round 3, and the Paths view, standings and progress screens follow the chosen number of rounds.',
+  'The Rules tab now includes prize charts showing the match win and bonus pool amounts for $40, $60 and $100 entries.',
+  'New: a configurable Club Fee setting (per player) on the Dashboard, with a Club Fee report showing total Club Fees and total money collected. Club Fees are kept separate from the prizes.',
+  'The Club Fee report has a “submitted to the Treasurer” checkbox with green, amber and red shading, and warns if the fee total changes after it was marked submitted.',
+  'The New tournament dialog now shows the settings with the players: format, Prize Pool entry, Side Pool entry and Club Fee. Defaults are $40 / $20 / $5 for 3 rounds and $60 / $30 / $10 for 5 rounds.',
+  'Wider screens are used better: on large monitors the page grows (up to about 1840 pixels) and the Matches page shows three or more match cards per row next to the live results sidebar.',
+  'A “Club Fees to Treasurer” status card now appears on the Dashboard (next to Roster check) and at the top of the Payouts page, with the same green, amber and red shading and a checkbox to mark it submitted.',
+  'Match cards no longer use red and green markings (which looked like winner and loser). The two sides of a match are now marked with an ivory and a tan checker-style edge, and the card top is gold.',
+  'The Matches page now opens on “Current + Next”: it shows the round being played and the following round, so players can see who they play next and who they are waiting on. The other round tabs are still there.',
+  'Offline use: a “Download a copy for offline use” button (when opened from a website) and an “Install as an app” button, so directors can run it with no internet.',
+  'The footer now has a thank-you card for the Twin Cities Backgammon Club (left) and a card about the annual Viking Backgammon Classic (right) on either side of the credits.',
+  'Net Club Fees = Club Fee × number of players − (Entry fee × number of players marked as Director): the club covers the Director’s entry out of the Club Fees.',
+  'New tournaments are no longer named with today’s date: the suggested name is just “Backgammon Tournament” (numbered if you already have one), because saved files already carry the date in their file name.',
+  'In the New tournament dialog, “Fill with N sample players” is now “🎲 Add random players” (How many players?), and it uses 40 fun backgammon-themed names instead of Player 1, Player 2…',
+  'Tip: 5 rounds works best with 32 or more players. Smaller fields may have repeat opponents in the later rounds, which are flagged.'
+ ]},
+ {v:'1.0.0',date:'2026-11-15',notes:[
+  'First tested release. The app opens on a Welcome screen where you can start a new tournament or open a saved one.',
+  'Works with any number of players (4 or more). Round 3 pairings are worked out automatically from the Round 1 and 2 results, with no repeat opponents from 7 players up.',
+  'Create new tournaments, save them under a recognizable name, and switch between them.',
+  'Roll seeds button to randomize the seeding.',
+  'Live standings and Side Pool status in the Matches page sidebar.',
+  'Save and Open use your browser’s file picker (Chrome or Edge) and remember your last folder.',
+  'Backgammon look and feel, plus credits and Venmo link.',
+  'Side Pool replaces the old SP20 label; the SP10 and Free columns were removed.',
+  'Friendlier wording in the Rules tab.',
+  'Reload protection: pressing F5 or Ctrl+R with unsaved changes asks for confirmation first, and the browser warns before closing or refreshing the page.'
+ ]}
+];
+const vtag=()=>'v'+APP_VERSION;
+function changelogCard(){
+  return '<div class="card" id="changelog-card" style="margin-top:16px"><h3>Version &amp; Changelog</h3><p class="note">You are using <b>version '+esc(APP_VERSION)+'</b>. Saved tournament files remember which version created them. Newer versions can open older files.</p>'+
+   CHANGELOG.map(c=>'<div style="margin-top:12px"><b>Version '+esc(c.v)+'</b> <span class="note">— '+esc(c.date)+'</span><ul>'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>').join('')+'</div>';
+}
+function prizeCharts(){
+  const N=16,m=v=>'$'+(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(Math.round(v*100)/100)?0:2,maximumFractionDigits:2});
+  const pool=(n,e,R)=>n*e-R*ceil2(n)*e*winFrac(R),tie=(n,R)=>n>=Math.pow(2,R+1)-1,dash='<span class="note">—</span>';
+  const one=R=>{
+    const ents=R===4?[60,90,120]:[40,60,100];let h='<h4 style="margin:14px 0 6px">'+R+'-round format <span class="note">— each win pays '+'Entry ÷ '+(R-1)+'</span></h4><div class="tablewrap"><table><thead><tr><th>Entry</th><th class="r">Pay per win</th><th class="r">Perfect record ('+R+'-0) match wins</th><th class="r">Bonus pool ('+N+' players)</th><th class="r">Sole leader (60%)</th><th class="r">Next-best group (40%)</th><th class="r">Leaders tied, 2-way split (each)</th></tr></thead><tbody>';
+    ents.forEach(e=>{const w=e*winFrac(R),bp=pool(N,e,R);
+      h+='<tr><td><b>'+m(e)+'</b></td><td class="r">'+m(w)+'</td><td class="r">'+m(w*R)+'</td><td class="r">'+m(bp)+'</td><td class="r">'+(tie(N,R)?dash:m(Math.trunc(bp*0.6)))+'</td><td class="r">'+(tie(N,R)?dash:m(Math.trunc(bp*0.4))+' <span class="note">shared</span>')+'</td><td class="r">'+m(Math.trunc(bp/2))+'</td></tr>';});
+    return h+'</tbody></table></div>';
+  };
+  return '<div class="card" style="margin-top:16px"><h3>Prize charts</h3><p class="note">The bonus pool is what is left of the entry money after every match win is paid. If two or more players tie for the best record they split it equally. If only one player has the best record, they get 60% and the other 40% is shared equally among the players with the next-best record (all amounts rounded down to the whole dollar). The Side Pools are separate. Players also keep what they earned from their own match wins.</p><p class="note">Examples for '+N+' players. “Next-best group” is the whole 40% — each player in that group gets an equal share of it, so the more players tie for second, the smaller each share. In larger fields that group is usually several players. A dash (—) means a sole leader is impossible at that size: with 3 rounds from 15 players up (4 rounds from 31 up, and 5 rounds from 63 up) at least two players always finish undefeated, so the leaders split the bonus pool equally.</p>'+one(3)+one(4)+one(5)+'<p class="note" style="margin-top:10px">Everything scales with the entry fee, so the split between match wins and the bonus pool stays the same at any entry: 75% / 25% for 3 rounds, 66.7% / 33.3% for 4 rounds and 62.5% / 37.5% for 5 rounds. Entries that divide evenly by the number in “Entry ÷” (such as $40 for 3 rounds, $60 for 4 rounds and $60 for 5 rounds) give whole-dollar amounts per win.</p></div>';
+}
+function footerHtml(){
+  return '<footer class="credits no-print"><div class="fgrid">'+
+   '<aside class="fcard fleft"><div class="ftitle">🎲 Thank you, Twin Cities Backgammon Club</div><p>This tournament helper was inspired by the Twin Cities Backgammon Club. Thank you for the games, the community and the ideas.</p><a class="btn sm" href="https://twincitiesbackgammon.com" target="_blank" rel="noopener noreferrer">twincitiesbackgammon.com</a></aside>'+
+   '<div class="fmid"><div class="cred-title">Determined Swiss Format Tournament Generator</div><div style="margin:0 0 6px;text-align:center"><button class="linkbtn" data-act="changelog">Version '+APP_VERSION+' · What’s new</button></div>'+offlineBtns()+'<div>Digital Implementation by <b>Michael Mesich</b> - Based on a format idea from <b>Steve Reichelt</b></div><div class="cred-note">If you’re a Tournament Director and this tool helped your event, feel free to kick a little something back to Venmo @mmesich — thank you!</div><a class="btn gold sm cred-venmo" href="https://venmo.com/u/mmesich" target="_blank" rel="noopener noreferrer">Venmo @mmesich</a></div>'+
+   '<aside class="fcard fright"><div class="ftitle">🏆 Viking Backgammon Classic</div><p>Mark your calendar: the Viking Backgammon Classic is held every Labor Day weekend. Check the website for dates, details and registration.</p><a class="btn sm" href="https://vikingbackgammonclassic.com" target="_blank" rel="noopener noreferrer">vikingbackgammonclassic.com</a></aside>'+
+   '</div></footer>';
+}
+/* ---------- Offline copy & install ---------- */
+let deferredInstall=null;
+const isWeb=()=>/^https?:$/.test(location.protocol);
+function offlineBtns(){
+  let b='';
+  if(isWeb())b+='<button class="btn sm gold" data-act="dlcopy">⬇ Download a copy for offline use</button> ';
+  if(deferredInstall)b+='<button class="btn sm" data-act="installapp">📲 Install as an app</button>';
+  return b?'<div style="margin:6px 0 10px">'+b+'</div>':'';
+}
+async function downloadCopy(){
+  try{
+    const r=await fetch(location.href.split('#')[0],{cache:'no-cache'});
+    if(!r.ok)throw new Error('http '+r.status);
+    const txt=await r.text();
+    if(!/Determined Swiss/.test(txt))throw new Error('unexpected content');
+    dl('Backgammon-Determined-Swiss-v'+APP_VERSION+'.html',txt,'text/html',function(ok,how){if(ok){flash('Saved an offline copy (version '+APP_VERSION+'). Double-click the file to open it in any browser — no internet needed.');render();}});
+  }catch(e){flash('Could not download a copy from here. In your browser, use File → Save page as (Ctrl+S) instead.');render();}
+}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;render();});
+window.addEventListener('appinstalled',function(){deferredInstall=null;flash('Installed! You can now open it from your desktop, Start menu or home screen, even offline.');render();});
+if('serviceWorker' in navigator&&isWeb()){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+function offlineCard(){
+  return '<div class="card" style="margin-top:16px"><h3>Offline use &amp; installing</h3><ul>'+
+   '<li><b>Download a copy:</b> when you open this page from a website, use the <b>⬇ Download a copy for offline use</b> button at the bottom of the page. It saves one file you can double-click to open in any browser, with no internet.</li>'+
+   '<li><b>Install as an app:</b> in Chrome or Edge on a computer or Android phone, use the <b>📲 Install as an app</b> button (or the install icon in the address bar). On an iPhone or iPad, open the page in Safari, tap Share, then <b>Add to Home Screen</b>. Installed copies keep working with no internet and update themselves when you are online.</li>'+
+   '<li><b>Your tournaments:</b> they are saved as separate files, so they work the same online or offline. Nothing is stored on the website.</li></ul></div>';
+}
+const TABS=[['dashboard','Dashboard'],['players','Players'],['matches','Matches'],['standings','Standings'],['payouts','Payouts'],['tournaments','Tournaments'],['rules','Rules']];
+function renderWelcome(){
+  document.title='Backgammon Determined Swiss Tournament Manager';
+  $('hdr').innerHTML='<div class="titlerow"><div class="brand"><span class="logo">🎲⚪⚫</span><div><h1>Backgammon Determined Swiss</h1><small>Determined Swiss Format Tournament Generator · <button class="linkbtn" data-act="changelog" title="See what’s new">'+vtag()+'</button></small></div></div></div>';
+  let h=modalHtml();
+  if(ui.msg)h+='<div class="flash no-print">'+esc(ui.msg)+' <button class="btn sm" data-act="dismissmsg">OK</button></div>';
+  h+='<main><div class="card" style="max-width:640px;margin:40px auto;text-align:center;padding:32px 22px"><div style="font-size:2.4rem">🎲</div><h2 style="margin:8px 0">Welcome</h2><ol class="welcomesteps"><li><b>1. Add players</b><br><span class="note">Type or paste names, 4 or more.</span></li><li><b>2. Enter winners</b><br><span class="note">Pairings build themselves each round.</span></li><li><b>3. Pay out &amp; save</b><br><span class="note">See who is owed what, then save the file.</span></li></ol><p class="note" style="margin-bottom:22px">Start a new tournament, or pick up where you left off by opening a tournament file you saved earlier.</p><div class="row" style="justify-content:center;gap:14px"><button class="btn gold" style="font-size:1.1rem;padding:14px 22px" data-act="tnew">➕ New tournament</button><button class="btn" style="font-size:1.1rem;padding:14px 22px" data-act="open">📂 Open saved tournament</button></div><p style="margin-top:16px"><button class="btn" data-act="demo">🎓 Try a demo tournament</button><br><span class="note">12 pretend players to practice on. Nothing real is affected.</span></p><p class="note" style="margin-top:20px">Nothing is saved automatically, so remember to save your tournament file.</p></div>'+(ui.showLog?'<div style="max-width:640px;margin:0 auto 24px">'+changelogCard()+'<div style="text-align:center;margin-top:10px"><button class="btn sm" data-act="changelog">Hide changelog</button></div></div>':'')+'</main>';
+  h+=footerHtml();
+  $('app').innerHTML=h;window.scrollTo(0,0);
+}
+function render(){
+  if(ui.welcome){renderWelcome();return;}
+  if(S.free&&ui.tab==='payouts')ui.tab='dashboard';
+  document.body.classList.toggle('free',!!S.free);
+  const y=window.scrollY;
+  let D;
+  try{D=derive();}catch(e){D=null;$('app').innerHTML='<div class="card warn">Internal error: '+esc(e.message)+'</div>';return;}
+  ui.D=D;document.title=S.name+' – Backgammon Determined Swiss Tournament Manager';
+  $('hdr').innerHTML='<div class="titlerow"><div class="brand"><span class="logo">🎲⚪⚫</span><div><h1>'+esc(S.name)+'</h1><small>Determined Swiss Format Tournament Generator · <button class="linkbtn" data-act="changelog" title="See what’s new">'+vtag()+'</button></small></div></div>'+
+   '<div class="hbtns">'+switcher(D)+'<button class="btn" data-act="tnew">➕ New tournament</button><button class="btn gold" data-act="save">💾 Save this tournament'+(S.dirty?' <span class="dot" title="Unsaved changes"></span>':'')+'</button><button class="btn" data-act="open">📂 Open file</button></div></div>'+hdrNote()+
+   '<nav class="tabs" aria-label="Sections">'+TABS.filter(t=>!(S.free&&t[0]==='payouts')).map(t=>'<button data-act="tab" data-v="'+t[0]+'" class="'+(ui.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</nav>';
+  let h='';
+  h+=shareHtml(D);h+=modalHtml();if(ui.confirm)h+='<div class="confirm no-print" role="alertdialog"><b>Please confirm</b><p style="margin:6px 0">'+esc(ui.confirm.msg)+'</p><div class="row"><button class="btn danger" data-act="doconfirm">'+esc(ui.confirm.okLabel)+'</button><button class="btn" data-act="cancelconfirm">Cancel</button></div></div>';
+  if(ui.msg)h+='<div class="flash no-print">'+esc(ui.msg)+' <button class="btn sm" data-act="dismissmsg">OK</button></div>';
+  if(ui.seedToast&&!playBegun()&&S.players.length){const pr=pairUp(orderedPlayers(S.players)).map(x=>esc(x[0].name)+' v '+(x[1].t==='bye'?'BYE':esc(x[1].name)));h+='<div class="flash no-print" role="status"><b>🎲 Seeds rolled.</b> New Round 1 pairings:<div class="note" style="margin:6px 0">'+pr.slice(0,12).join(' · ')+(pr.length>12?' · … +'+(pr.length-12)+' more':'')+'</div><div class="row"><button class="btn sm" data-act="seedundo">Undo</button><button class="btn sm gold" data-act="seedagain">Roll again</button><button class="btn sm" data-act="seedclose" aria-label="Dismiss">✕</button></div></div>';}
+  if(ui.banner)h+='<div class="banner no-print"><span>💡 <b>Heads up:</b> nothing is saved automatically. '+(S.dirty?'This tournament has unsaved changes — ':'')+'Please save your tournaments before closing this page.</span><span class="row"><button class="btn sm gold" data-act="save">Save now</button><button class="btn sm" data-act="dismissbanner" aria-label="Dismiss reminder">✕</button></span></div>';
+  h+=remindHtml();
+  h+='<main>';
+  const v={dashboard:viewDashboard,players:viewPlayers,matches:viewMatches,standings:viewStandings,payouts:viewPayouts,rules:viewRules,tournaments:viewTournaments}[ui.tab];
+  h+=v(D)+'</main><p class="note no-print" style="margin-top:24px;text-align:center">Everything is computed live from the roster and winner entries. Not saved between reloads.</p>';
+  h+=footerHtml();
+  $('app').innerHTML=h;
+  window.scrollTo(0,y);
+}
+/* ---------- Tournament library ---------- */
+function ymd(iso){const d=new Date(iso),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function hhmm(iso){const d=new Date(iso),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes());}
+function defaultName(){const base='Backgammon Tournament';let n=base,i=2;while(LIB.some(x=>x.name===n))n=base+' '+(i++);return n;}
+const NOVELTY_NAMES=['Lucky Lucy','Double Trouble','Snake Eyes Sam','Boxcars Betty','Pip Count Percy','Gammon Gary','Backgammon Barb','Dice Dynamo','Cube Master Cathy','Doubling Dave','Midnight Roller','Blot Boss Bobby','Prime Time Pete','Anchor Annie','Bear-Off Bruce','Checker Chad','Hit and Run Hannah','Captain Cube','Dicey Dana','Roll Model Rhonda','Tavli Tom','The Gammon Goblin','Bar Point Barry','Holding Game Holly','Sir Rolls-a-Lot','Mighty Mouse Mike','Race Car Rita','Triple Six Trixie','Lady Luck Linda','Dr. Doubles','Backgammon Bandit','Contact Connie','Blitz Billy','Crawford Carl','Pointing Penny','Slot Machine Stan','Opening Roll Ollie','Blockade Bonnie','Cube Turner Terry','The Late Roller'];
+function randomNames(n){
+  const pool=NOVELTY_NAMES.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=pool[i];pool[i]=pool[j];pool[j]=t;}
+  const out=[];for(let i=0;i<n;i++){const base=pool[i%pool.length],round=Math.floor(i/pool.length);out.push(round?base+' '+(round+1):base);}
+  return out;
+}
+function slugOf(s){return String(s||'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'tournament';}
+function summarize(T){
+  const keep=S;S=T;
+  try{const D=derive(),ms=D.t.matches;return {status:D.status,n:D.n,done:ms.filter(m=>m.winner!=null).length,total:ms.length,R:D.R,rounds:D.t.rounds.map((x,i)=>i).filter(i=>D.t.rounds[i].length&&D.t.rounds[i].every(m=>m.winner!=null)).length};}
+  catch(e){return {status:'Not Started',n:T.players.length,done:0,total:0,rounds:0};}
+  finally{S=keep;}
+}
+function switchTo(id){const T=LIB.find(x=>x.id===id);if(!T)return;S=T;ui.seedToast=null;ui.confirm=null;ui.modal=null;ui.msg='';ui.newName='';ui.paste='';ui.mRound='all';ui.mFilter='all';ui.mSearch='';ui.hl=null;render();}
+function switcher(D){return '<select id="tsw-5n2j" aria-label="Switch tournament" style="max-width:280px">'+LIB.map(T=>'<option value="'+esc(T.id)+'"'+(T===S?' selected':'')+'>'+(T.dirty?'● ':'')+esc(T.name)+' — '+esc(summarize(T).status)+'</option>').join('')+'</select>'+stBadge(D.status);}
+function remindHtml(){
+  const n=ui.remindEvery;if(!n||ui.welcome)return '';
+  const c=S.sinceSave||0,next=S.nextRemind||n;
+  if(c<next)return '';
+  return '<div class="banner no-print" role="status"><span>⏰ <b>'+c+' result'+(c===1?'':'s')+' entered since your last save.</b> Save now so nothing is lost if this page closes.</span><span class="row"><button class="btn sm gold" data-act="save">💾 Save now</button><button class="btn sm" data-act="remindlater">Remind me later</button></span></div>';
+}
+function hdrNote(){
+  const un=LIB.filter(x=>x.dirty);let h='';
+  if(un.length)h+='<div class="banner" role="status"><span>⚠ <b>You have unsaved tournaments — save before closing</b></span><span class="row">'+un.map(x=>'<button class="btn sm gold" data-act="tsave" data-id="'+esc(x.id)+'">💾 Save “'+esc(x.name)+'”</button>').join('')+'</span></div>';
+  return h+'<div class="note" style="margin-top:6px">'+(S.savedAt?'Last saved '+hhmm(S.savedAt)+' · ':'')+'Tournaments are kept in this page’s memory only — save files to keep them.</div>';
+}
+function fromData(x){
+  let o;try{o=loadData(x,{});}catch(e){throw new Error(e.message==='Not a tournament file.'?'it is not a tournament file':'the player list or results look damaged');}
+  const ok=v=>typeof v==='string'&&!isNaN(new Date(v));
+  return mkT({id:typeof x.id==='string'&&x.id?x.id:undefined,name:o.name,created:ok(x.created)?x.created:undefined,updated:ok(x.updated)?x.updated:undefined,entry:o.entry,sp20Entry:o.sp20Entry,sp2Entry:o.sp2Entry,clubFee:o.clubFee,directorStipend:o.directorStipend,feesSubmitted:o.feesSubmitted,feesSubmittedAt:o.feesSubmittedAt,feesSubmittedAmt:o.feesSubmittedAmt,players:o.players,winners:o.winners,paid:o.paid,nextId:o.nextId,seedsRandomized:o.seedsRandomized,numRounds:o.numRounds,roundTo:o.roundTo,winAmt:o.winAmt,clubName:o.clubName,free:o.free,showByes:o.showByes,dirty:false,savedAt:null});
+}
+function importData(d,fn){
+  if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('this does not look like a tournament file.');
+  if(d.app&&d.app!=='determined-swiss-manager')throw new Error('this file was made by a different app.');
+  if(Array.isArray(d.tournaments)){
+    if(!d.tournaments.length)throw new Error('the library file has no tournaments in it.');
+    const list=d.tournaments.map((x,i)=>{try{return fromData(x);}catch(e){throw new Error('tournament #'+(i+1)+' in the library is not valid ('+e.message+').');}});
+    let dup=0;
+    dropPlaceholder();
+    list.forEach(T=>{if(LIB.some(x=>x.id===T.id)){T.id=newId();T.name+=' (imported)';dup++;}LIB.push(T);});
+    S=LIB[LIB.length-list.length];ui.seedToast=null;ui.confirm=null;ui.modal=null;
+    flash('Merged '+list.length+' tournament'+(list.length===1?'':'s')+' from “'+fn+'”.'+(dup?' '+dup+' already existed here, so they were kept as separate copies.':''));
+    return;
+  }
+  let T;try{T=fromData(d);}catch(e){throw new Error(e.message+'.');}
+  if(LIB.some(x=>x.id===T.id)){ui.modal={type:'replace',T,fn};return;}
+  dropPlaceholder();LIB.push(T);switchTo(T.id);flash('Opened “'+T.name+'” from “'+fn+'”.');
+}
+/* ---------- Share results (v1.6.0) ---------- */
+function shortName(n){const p=String(n).trim().split(/\s+/);return p.length<2?String(n).trim():p[0]+' '+p[p.length-1][0].toUpperCase()+'.';}
+function shareOpts(){if(!ui.share)ui.share={fmt:'square',amt:false,nm:'full',top:5};if(S.free)ui.share.amt=false;return ui.share;}
+function shareSize(o){return ({square:[1080,1080],tall:[1080,1920],wide:[1200,630]})[o.fmt]||[1080,1080];}
+function shareData(D,o){
+  const p=D.pay,nm=x=>o.nm==='short'?shortName(x.name):x.name,byId={};D.standings.forEach(x=>byId[x.id]=x);
+  const cap=o.fmt==='tall'?14:o.fmt==='wide'?5:7,want=o.top==='all'?999:+o.top||5,n=Math.min(want,cap,D.standings.length);
+  const champs=(p.lead||[]).map(id=>byId[id]).filter(Boolean);
+  const rows=D.standings.slice(0,n).map(x=>({rank:D.rank[x.id],name:nm(x),rec:(S.showByes?recTxt(D.rec[x.id]).replace(/-/g,'–'):D.rec[x.id].w+'–'+D.rec[x.id].l),amt:p.per[x.id].total,a:(p.spLead||[]).includes(x.id),b:(p.spLeadB||[]).includes(x.id)}));
+  const side=(ids,pool,share)=>ids&&ids.length?{names:ids.map(id=>byId[id]).filter(Boolean).map(nm),each:share,n:ids.length}:null;
+  const c0=champs[0];
+  return {club:(S.clubName||'').trim(),title:S.name,
+    sub:dateLabel(new Date())+' · '+S.players.length+' players · '+S.numRounds+' rounds',
+    champs:champs.map(nm),champRec:c0?(S.showByes?recTxt(D.rec[c0.id]).replace(/-/g,'–'):D.rec[c0.id].w+'–'+D.rec[c0.id].l):'',champAmt:c0?p.per[c0.id].total:0,
+    rows:rows,more:D.standings.length-n,
+    sideA:(!S.free&&D.standings.some(x=>x.sp20))?side(p.spLead,p.spPoolA,p.spShare):null,
+    sideB:(!S.free&&D.standings.some(x=>x.sp2))?side(p.spLeadB,p.spPoolB,p.spShareB):null};
+}
+function shareText(D,o){
+  const d=shareData(D,o),L=[];
+  L.push('🏆 '+d.title+(d.club?' — '+d.club:''));L.push(d.sub);L.push('');
+  if(d.champs.length)L.push((d.champs.length>1?'Co-champions: ':'Champion: ')+d.champs.join(' & ')+' ('+d.champRec+')'+(o.amt&&d.champAmt?' – '+money(d.champAmt):''));
+  L.push('');d.rows.forEach(r=>L.push(r.rank+'. '+r.name+' '+r.rec+(r.a?' [A]':'')+(r.b?' [B]':'')+(o.amt?' '+money(r.amt):'')));
+  if(d.more>0)L.push('…and '+d.more+' more');
+  const sd=(k,s)=>{if(s)L.push('Side Pool '+k+': '+s.names.join(', ')+(o.amt?' ('+money(s.each)+(s.n>1?' each':'')+')':''));};
+  if(d.sideA||d.sideB){L.push('');sd('A',d.sideA);sd('B',d.sideB);}
+  L.push('');L.push('Determined Swiss format · Backgammon Tournament Manager');
+  return L.join('\n');
+}
+function shareSvg(D,o){
+  const d=shareData(D,o),sz=shareSize(o),W=sz[0],H=sz[1],tall=o.fmt==='tall',wide=o.fmt==='wide';
+  const G='#d9b44a',GL='#f0d98a',B='#6bb3ee',C='#f6f1de',M='#d3c1a3',DK='#24150c';
+  const fit=(t,base,maxW,k)=>{const w=String(t).length*base*(k||.56);return w>maxW?Math.max(14,Math.floor(base*maxW/w)):base;};
+  const clip=(t,fs,maxW,k)=>{t=String(t);const mx=Math.floor(maxW/(fs*(k||.56)));return t.length>mx?t.slice(0,Math.max(1,mx-1))+'…':t;};
+  const T=(x,y,t,fs,fill,anc,wt)=>'<text x="'+x+'" y="'+y+'" font-size="'+fs+'" fill="'+fill+'" text-anchor="'+(anc||'start')+'" font-weight="'+(wt||400)+'">'+esc(t)+'</text>';
+  const die=(x,y,s,f)=>{const pp={1:[[.5,.5]],2:[[.28,.28],[.72,.72]],3:[[.28,.28],[.5,.5],[.72,.72]],4:[[.28,.28],[.72,.28],[.28,.72],[.72,.72]],5:[[.28,.28],[.72,.28],[.5,.5],[.28,.72],[.72,.72]],6:[[.28,.25],[.72,.25],[.28,.5],[.72,.5],[.28,.75],[.72,.75]]}[f];
+    return '<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" rx="'+(s*.2)+'" fill="'+C+'" stroke="'+G+'" stroke-width="2"/>'+pp.map(q=>'<circle cx="'+(x+q[0]*s)+'" cy="'+(y+q[1]*s)+'" r="'+(s*.075)+'" fill="'+DK+'"/>').join('');};
+  let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" font-family="\'Segoe UI\',Helvetica,Arial,sans-serif">';
+  s+='<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a22"/><stop offset="0.45" stop-color="#3b2416"/><stop offset="1" stop-color="#24150c"/></linearGradient></defs>';
+  s+='<rect width="'+W+'" height="'+H+'" fill="url(#bg)"/><rect x="16" y="16" width="'+(W-32)+'" height="'+(H-32)+'" rx="26" fill="none" stroke="'+G+'" stroke-width="4"/><rect x="30" y="30" width="'+(W-60)+'" height="'+(H-60)+'" rx="18" fill="none" stroke="'+G+'" stroke-opacity=".35" stroke-width="1.5"/>';
+  const mx=wide?60:60,cx=W/2;
+  const table=(x0,x1,y0,rowH,fs,mkA,mkB,amtW)=>{
+    let t='';const xr=x1-24-(o.amt?amtW:0),nameX=x0+(wide?66:80),maxW=xr-mkA-20-nameX;
+    d.rows.forEach((r,i)=>{const y=y0+i*rowH,h=rowH-8,my=y+h/2+fs*.35;
+      t+='<rect x="'+x0+'" y="'+y+'" width="'+(x1-x0)+'" height="'+h+'" rx="12" fill="#fff" fill-opacity="'+(r.rank===1?.14:i%2?.04:.08)+'"'+(r.rank===1?' stroke="'+G+'" stroke-width="2"':'')+'/>';
+      t+='<circle cx="'+(x0+(wide?30:38))+'" cy="'+(y+h/2)+'" r="'+(h*.36)+'" fill="'+(r.rank===1?G:'#6b4428')+'"/>'+T(x0+(wide?30:38),my,r.rank,fs*.85,r.rank===1?DK:C,'middle',700);
+      const fn=fit(r.name,fs,maxW,r.rank===1?.62:.57);t+=T(nameX,my,clip(r.name,fn,maxW,r.rank===1?.62:.57),fn,C,'start',r.rank===1?700:500);
+      if(r.a)t+='<circle cx="'+(xr-mkA)+'" cy="'+(y+h/2)+'" r="'+(fs*.52)+'" fill="'+G+'"/>'+T(xr-mkA,my,'A',fs*.7,DK,'middle',800);
+      if(r.b)t+='<circle cx="'+(xr-mkB)+'" cy="'+(y+h/2)+'" r="'+(fs*.52)+'" fill="'+B+'"/>'+T(xr-mkB,my,'B',fs*.7,DK,'middle',800);
+      t+=T(xr,my,r.rec,fs,M,'end',600);
+      if(o.amt)t+=T(x1-24,my,money(r.amt),fs,GL,'end',700);
+    });return t;};
+  const sides=(x,y,maxW,fs,gap)=>{let t='',yy=y;
+    [['A',d.sideA,G],['B',d.sideB,B]].forEach(a=>{const sd=a[1];if(!sd)return;
+      const txt='Side Pool '+a[0]+': '+sd.names.join(', ')+(o.amt?' · '+money(sd.each)+(sd.n>1?(wide?' ea.':' each'):''):'');
+      t+='<circle cx="'+(x+fs*.55)+'" cy="'+(yy-fs*.3)+'" r="'+(fs*.58)+'" fill="'+a[2]+'"/>'+T(x+fs*.55,yy-fs*.3+fs*.27,a[0],fs*.78,DK,'middle',800)+
+         T(x+fs*1.5,yy,clip(txt,fs,maxW-fs*1.5),fs,C,'start',500);yy+=gap;});return t;};
+  const box=(x,y,w,h,cxx)=>{
+    const co=d.champs.length>1,names=d.champs.length>3?d.champs.slice(0,3).join(' · ')+' +'+(d.champs.length-3):d.champs.join(co?' · ':'');
+    let t='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="20" fill="'+G+'" fill-opacity=".16" stroke="'+G+'" stroke-width="3"/>';
+    if(!d.champs.length)return t+T(cxx,y+h/2,'Final results',44,GL,'middle',700);
+    const k=h/170;
+    t+=T(cxx,y+44*k,'★  '+(co?'CO-CHAMPIONS':'CHAMPION')+'  ★',26*Math.max(k,.9),G,'middle',700);
+    const fnm=fit(names,(co?54:68)*Math.max(k,.85),w-60,.64);t+=T(cxx,y+105*k,clip(names,fnm,w-60,.64),fnm,C,'middle',700);
+    t+=T(cxx,y+150*k,d.champRec+(o.amt&&d.champAmt?'  ·  '+money(d.champAmt):''),32*Math.max(k,.9),GL,'middle',600);
+    return t;};
+  const foot=(y,fs)=>T(cx,y,'Determined Swiss format · Backgammon Tournament Manager',fs,M,'middle',400);
+  const head=(yc,yt,ys,fc,ft,fsub,anc,x)=>{let t='';
+    const cl=d.club.toUpperCase(),fcc=fit(cl,fc,W-2*mx-160,.66),ftt=fit(d.title,ft,W-2*mx-20-(wide?120:0),.63);
+    if(d.club)t+=T(x,yc,clip(cl,fcc,W-2*mx-160,.66),fcc,G,anc,700);
+    t+=T(x,yt,clip(d.title,ftt,W-2*mx-20-(wide?120:0),.63),ftt,C,anc,700);t+=T(x,ys,d.sub,fsub,M,anc,400);return t;};
+  if(wide){
+    s+=die(mx,40,40,5)+die(mx+52,40,40,2);
+    s+=head(70,128,162,26,50,22,'start',mx+120);
+    s+=box(60,190,480,200,300);
+    s+=sides(60,450,480,20,42);
+    s+=table(570,W-60,190,70,26,124,88,120);
+    if(d.more>0)s+=T(570,555,'…and '+d.more+' more player'+(d.more>1?'s':''),18,M,'start',400);
+    s+=foot(H-34,18);
+  }else{
+    const rowH=(tall?80:54),y0=tall?640:446,ds=tall?56:42,dy=tall?70:42;
+    s+=die(cx-ds-8,dy,ds,5)+die(cx+8,dy,ds,2);
+    const yc=tall?190:134,yt=tall?290:204,ys=tall?340:244;
+    s+=head(yc,yt,ys,tall?34:30,tall?66:60,tall?30:26,'middle',cx);
+    s+=box(60,tall?390:268,W-120,tall?214:160,cx);
+    s+=table(60,W-60,y0,rowH,tall?32:28,150,112,tall?190:170);
+    let ye=y0+d.rows.length*rowH;
+    if(d.more>0){s+=T(cx,ye+22,'…and '+d.more+' more player'+(d.more>1?'s':''),tall?24:20,M,'middle',400);ye+=34;}
+    s+=sides(60,ye+(tall?50:44),W-120,tall?28:24,tall?48:40);
+    s+=foot(H-(tall?46:44),tall?24:20);
+  }
+  return s+'</svg>';
+}
+function shareHtml(D){
+  if(!ui.shareOpen||!D||D.status!=='Complete')return '';
+  const o=shareOpts(),sz=shareSize(o),svg=shareSvg(D,o),club=S.clubName||'';
+  const rd=(k,v,lab)=>'<label class="f"><input type="radio" name="sh-'+k+'" data-sh="'+k+'" value="'+v+'"'+(String(o[k])===String(v)?' checked':'')+'> '+lab+'</label>';
+  const maxH=o.fmt==='tall'?'70vh':'60vh';
+  return '<div class="shareov no-print" role="dialog" aria-label="Share results"><div class="sharebox"><div class="row" style="justify-content:space-between;align-items:center;margin:0"><h2>📣 Share results</h2><button class="btn" data-act="shareclose">Close ✕</button></div>'+
+   '<p class="note" style="margin:6px 0 12px">Make a results card for Facebook, Instagram, X or a club group chat. Check it over, then save the picture or copy the text.</p>'+
+   '<div class="sharegrid"><div class="sharepv"><div class="sharepic" style="max-height:'+maxH+';aspect-ratio:'+sz[0]+'/'+sz[1]+'">'+svg+'</div></div>'+
+   '<div class="shareopts"><label class="f" for="sh-club-5k2m">Club name (shown on the card)</label><input type="text" id="sh-club-5k2m" data-sh="club" maxlength="60" value="'+esc(club)+'" placeholder="e.g. Your club or group name"><p class="note" style="margin:2px 0 10px">Saved with this tournament.</p>'+
+   '<b>Shape</b><div>'+rd('fmt','square','Square (most feeds)')+rd('fmt','tall','Tall (Stories)')+rd('fmt','wide','Wide (Facebook, X)')+'</div>'+
+   '<b style="display:block;margin-top:10px">Names</b><div>'+rd('nm','full','Full names')+rd('nm','short','First name + last initial')+'</div>'+
+   '<label class="f" for="sh-top-7w3q" style="margin-top:10px"><b>Players listed</b></label><select id="sh-top-7w3q" data-sh="top">'+['3','5','10','all'].map(v=>'<option value="'+v+'"'+(String(o.top)===v?' selected':'')+'>'+(v==='all'?'Everyone (as many as fit)':'Top '+v)+'</option>').join('')+'</select>'+
+   '<label class="f moneyonly" style="margin-top:10px"><input type="checkbox" data-sh="amt"'+(o.amt?' checked':'')+'> Show winnings (dollar amounts)</label><p class="note" style="margin:2px 0 10px">Off by default, so money stays private.</p>'+
+   '<div class="row"><button class="btn gold" data-act="sharepng">⬇ Save picture</button>'+(navigator.share?'<button class="btn" data-act="sharenative">📤 Share…</button>':'')+'<button class="btn" data-act="sharecopy">📋 Copy text</button></div>'+
+   (ui.shareMsg?'<p class="flash" style="margin:8px 0">'+esc(ui.shareMsg)+'</p>':'')+
+   '<label class="f" for="sh-txt-9c4v" style="margin-top:10px">Text version</label><textarea id="sh-txt-9c4v" readonly rows="8">'+esc(shareText(D,o))+'</textarea></div></div></div></div>';
+}
+function shareToPng(D,cb){
+  const o=shareOpts(),sz=shareSize(o),svg=shareSvg(D,o),img=new Image();
+  img.onload=()=>{try{const c=document.createElement('canvas');c.width=sz[0];c.height=sz[1];c.getContext('2d').drawImage(img,0,0,sz[0],sz[1]);c.toBlob(b=>cb(b),'image/png');}catch(e){cb(null);}};
+  img.onerror=()=>cb(null);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function sharePng(D,native){
+  shareToPng(D,blob=>{
+    if(!blob){ui.shareMsg='Sorry, the picture could not be made in this browser. Use Copy text instead.';render();return;}
+    const name=slug()+'-results.png';
+    if(native&&navigator.canShare){try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare({files:[f]})){ui.shared=true;navigator.share({files:[f],title:S.name,text:shareText(D,shareOpts())}).catch(()=>{});return;}}catch(e){}}
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);ui.shareMsg='Picture saved as '+name+' (check your Downloads folder).';ui.shared=true;}
+    catch(e){ui.shareMsg='Could not save the picture here. Try opening the app in your regular browser, or use Copy text.';}
+    render();
+  });
+}
+function shareCopy(D){
+  const txt=shareText(D,shareOpts());
+  const done=ok=>{if(ok)ui.shared=true;ui.shareMsg=ok?'Text copied. Paste it into your post.':'Could not copy automatically. Select the text below and copy it.';render();};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));
+  else{try{const t=$('sh-txt-9c4v');t.select();done(document.execCommand('copy'));}catch(e){done(false);}}
+}
+function modalHtml(){
+  const m=ui.modal;if(!m)return '';
+  const wrap=(t,b)=>'<div class="confirm gold no-print" role="dialog"><b>'+t+'</b>'+b+'</div>';
+  const btns=(act,lab)=>'<div class="row"><button class="btn gold" data-act="'+act+'">'+lab+'</button><button class="btn" data-act="mclose">Cancel</button></div>';
+  if(m.type==='new'){
+    return wrap('➕ New tournament','<label class="f" for="nt-name-3c7v" style="margin-top:8px">Name</label><input type="text" id="nt-name-3c7v" value="'+esc(defaultName())+'">'+
+    '<div style="margin:8px 0"><b>Type</b><label class="f"><input type="radio" name="nt-type" value="money" checked> Money tournament (entry fees, side pools, prizes)</label><label class="f"><input type="radio" name="nt-type" value="free"> Bracket only (no entry fees, Club Fees or prizes; rankings by record)</label></div>'+
+    '<div class="feenote moneyonly" id="nt-feenote">'+feeNoticeHtml(40,5,20,10)+'</div>'+
+    '<div class="ntcols">'+
+    '<div class="setgrp event"><h4>🎲 Event settings <span class="note">— these change for each tournament and affect the prize money</span></h4>'+
+    '<div style="margin:4px 0"><b>Format</b><label class="f"><input type="radio" name="nt-rounds" value="3" checked> 3 rounds</label><label class="f"><input type="radio" name="nt-rounds" value="4"> 4 rounds</label><label class="f"><input type="radio" name="nt-rounds" value="5"> 5 rounds</label></div>'+
+    '<div class="row moneyonly"><div><label class="f" for="nt-entry-1a7p">Prize Pool entry ($)</label><input type="number" min="0" step="1" id="nt-entry-1a7p" class="ntfee" value="40" style="width:110px"></div>'+
+    '<div><label class="f" for="nt-sp-2b8q"><span class="sp20">A</span> Side Pool A entry ($)</label><input type="number" min="0" step="1" id="nt-sp-2b8q" class="ntfee" value="20" style="width:110px"></div>'+
+    '<div><label class="f" for="nt-sp2-4d1s"><span class="sp2">B</span> Side Pool B entry ($)</label><input type="number" min="0" step="1" id="nt-sp2-4d1s" class="ntfee" value="10" style="width:110px"></div></div>'+
+    '<div class="moneyonly" style="margin:8px 0"><label class="f" for="nt-round-7k3p">Round payouts</label><select id="nt-round-7k3p"><option value="5" selected>To the nearest $5</option><option value="1">Whole dollars</option></select><span class="note"> Makes payments easier when the entry isn’t evenly divisible.</span></div>'+
+    '<div class="moneyonly" style="margin:8px 0"><label class="f" for="nt-winamt-5p1z">Return per match win ($)</label><input type="number" min="1" step="1" id="nt-winamt-5p1z" class="ntfee" value="20" style="width:90px"> <span class="note" id="nt-winprev">= 50% of the entry (standard). The most the prize pool can cover is $26.66.</span></div>'+
+    '<p class="note moneyonly">Suggested amounts: 3 rounds = $40 entry and $20 / $10 side pools A / B; 4 or 5 rounds = $60 entry and $30 / $15 side pools. They fill in automatically when you pick the format (unless you have typed your own) and can be changed later in Settings. 4 rounds works best with 16 or more players and 5 rounds with 32 or more; smaller fields may have repeat opponents in the later rounds (flagged).</p></div>'+
+    '<div class="setgrp club moneyonly"><h4>🏛 Club settings <span class="note">— set by your club; they decide what goes to the club, not the prizes</span></h4>'+
+    '<label class="f" for="nt-clubname-6h2j">Club name <span class="note">(optional, shown on the shared results card)</span></label><input type="text" id="nt-clubname-6h2j" maxlength="60" value="'+esc(S.clubName||'')+'" placeholder="e.g. Your club or group name">'+
+    '<div class="row" style="margin-top:8px"><div><label class="f" for="nt-club-3c9r">Club Fee per player ($)</label><input type="number" min="0" step="0.01" id="nt-club-3c9r" class="ntfee" value="5" style="width:110px"></div>'+
+    '<div><label class="f" for="nt-stipend-8m2w">Director Stipend ($)</label><input type="number" min="0" step="1" id="nt-stipend-8m2w" value="15" style="width:110px"></div></div>'+
+    '<p class="note">Suggested Club Fee: $5 for any number of rounds. Net Club Fees = Club Fee × players − Director Stipend. Neither changes any payout.</p></div>'+
+    '</div>'+
+    '<fieldset class="ntset"><legend>Players</legend>'+
+    '<div style="margin:4px 0"><label class="f"><input type="radio" name="nt-mode" value="blank" checked> Blank roster (add players afterwards)</label>'+
+    '<label class="f"><input type="radio" name="nt-mode" value="copy"> Copy the players (no results) from <select id="nt-src-9d2k">'+LIB.map(T=>'<option value="'+esc(T.id)+'"'+(T===S?' selected':'')+'>'+esc(T.name)+' ('+T.players.length+' players)</option>').join('')+'</select></label>'+
+    '<label class="f"><input type="radio" name="nt-mode" value="paste"> Paste names (one per line, 4 or more players)</label><textarea id="nt-paste-6p4w" placeholder="Alice&#10;Bob&#10;Carol"></textarea><div class="row" style="margin-top:6px"><label class="f" for="nt-n-4h8z" style="margin:0">How many players?</label><input type="number" id="nt-n-4h8z" min="4" max="5000" value="16" style="width:100px"><button class="btn sm" type="button" data-act="ntsample">🎲 Add random players</button></div><p class="note" style="margin:6px 0 0">Fills the list above with fun made-up names. Handy for a practice run. You can edit the names afterwards.</p></div></fieldset>'+
+    btns('tcreate','Create tournament'));
+  }
+  if(m.type==='rename'){const T=LIB.find(x=>x.id===m.id);if(!T)return '';return wrap('Rename tournament','<label class="f" for="rn-name-8b1q" style="margin-top:8px">New name</label><input type="text" id="rn-name-8b1q" value="'+esc(T.name)+'"><div style="height:10px"></div>'+btns('trename','Save name'));}
+  if(m.type==='copy'){const T=LIB.find(x=>x.id===m.id);if(!T)return '';return wrap('Make a copy of “'+esc(T.name)+'”','<label class="f" for="cp-name-2x8r" style="margin-top:8px">Name for the copy</label><input type="text" id="cp-name-2x8r" value="'+esc(T.name+' (copy)')+'"><div style="margin:10px 0"><label class="f"><input type="radio" name="cp-mode" value="roster" checked> Roster only (no results)</label><label class="f"><input type="radio" name="cp-mode" value="results"> Roster with results</label></div>'+btns('tcopy','Make copy'));}
+  if(m.type==='replace'){const ex=LIB.find(x=>x.id===m.T.id);return wrap('Tournament already here','<p style="margin:6px 0">“'+esc(ex?ex.name:m.T.name)+'” is already in this page. Replace it with the version in “'+esc(m.fn)+'”, or keep both?</p><div class="row"><button class="btn danger" data-act="mreplace">Replace</button><button class="btn gold" data-act="mkeep">Keep both</button><button class="btn" data-act="mclose">Cancel</button></div>');}
+  return '';
+}
+function viewTournaments(){
+  let h='<div class="card"><div class="row" style="justify-content:space-between"><h2>Tournaments</h2><div class="row"><button class="btn gold" data-act="tnew">➕ New tournament</button><button class="btn" data-act="open">📂 Open file</button></div></div><p class="note"><b>Important:</b> this app does not use browser storage. Your tournaments live in this page’s memory only while it stays open, and are kept long-term only by saving files. Closing or reloading the page loses anything you have not saved.</p></div>';
+  h+='<div class="mgrid" style="margin-top:16px">';
+  LIB.forEach(T=>{
+    const s=summarize(T),act=T===S,pct=s.total?Math.round(s.done/s.total*100):0,id=esc(T.id);
+    h+='<div class="mcard" style="'+(act?'border-color:var(--gold)':'')+'"><div class="hd"><span class="mid">'+esc(T.name)+(T.dirty?' <span class="dot" title="Unsaved changes"></span>':'')+'</span>'+(act?'<span class="tag">open now</span>':'')+'</div>'+
+    '<div style="margin-bottom:8px">'+stBadge(s.status)+'</div>'+
+    '<div class="note">Created '+esc(dateLabel(new Date(T.created)))+' · Updated '+esc(dateLabel(new Date(T.updated)))+' '+hhmm(T.updated)+'</div>'+
+    '<div class="note">'+s.n+' player'+(s.n===1?'':'s')+' · '+s.rounds+' of '+(s.R||3)+' rounds finished</div>'+
+    '<div class="bar" style="margin:8px 0" role="img" aria-label="'+pct+'% of matches decided"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="note num">'+s.done+' / '+s.total+' matches decided</div>'+
+    '<div class="note'+(T.dirty?' warn':'')+'" style="margin:4px 0 8px">'+(T.dirty?'Unsaved changes':T.savedAt?'Saved at '+hhmm(T.savedAt):'Not saved to a file yet')+'</div>'+
+    '<div class="row"><button class="btn sm gold" data-act="topen" data-id="'+id+'">Open</button><button class="btn sm" data-act="trenameopen" data-id="'+id+'">Rename</button><button class="btn sm" data-act="tcopyopen" data-id="'+id+'">Make a copy</button><button class="btn sm" data-act="tsave" data-id="'+id+'">Save to file</button><button class="btn sm danger" data-act="tremove" data-id="'+id+'">Remove</button></div></div>';
+  });
+  return h+'</div>';
+}
+let allowUnload=false;
+window.addEventListener('beforeunload',function(e){if(!allowUnload&&LIB.some(t=>t.dirty)){e.preventDefault();e.returnValue='';return '';}});
+/* F5 / Ctrl+R / Cmd+R: show our own confirmation first (the browser's refresh button itself can only show the browser's generic warning above) */
+document.addEventListener('keydown',function(e){
+  const k=(e.key||'').toLowerCase();
+  if(!(k==='f5'||((e.ctrlKey||e.metaKey)&&k==='r')))return;
+  const n=LIB.filter(t=>t.dirty).length;if(!n||ui.welcome)return;
+  e.preventDefault();
+  askConfirm('Reloading will wipe out unsaved changes in '+n+' tournament'+(n===1?'':'s')+'. Choose Cancel, then use Save this tournament for each one first.','Reload anyway',function(){allowUnload=true;location.reload();});
+});
+/* ---------- Actions ---------- */
+function setWinner(mid,pid){
+  const nw=Object.assign({},S.winners);
+  if(pid==null)delete nw[mid];else nw[mid]=pid;
+  const c=cleanWinners(S.players,nw,S.numRounds);
+  const apply=()=>commit(()=>{S.winners=c.winners;if(pid!=null)S.sinceSave=(S.sinceSave||0)+1;});
+  if(c.removed.length){
+    askConfirm('This change invalidates '+c.removed.length+' later winner entr'+(c.removed.length>1?'ies':'y')+' (match '+c.removed.join(', ')+'). They will be cleared. Continue?','Change & clear later winners',apply);
+  }else apply();
+}
+document.addEventListener('click',function(e){
+  const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+  const a=el.dataset.act,D=ui.D;
+  switch(a){
+    case 'dlcopy':downloadCopy();break;
+    case 'installapp':if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null;render();});}break;
+    case 'changelog':if(ui.welcome){ui.showLog=!ui.showLog;render();setTimeout(()=>{const c=$('changelog-card');if(c)c.scrollIntoView({behavior:'smooth'});},50);break;}ui.tab='rules';render();setTimeout(()=>{const c=$('changelog-card');if(c)c.scrollIntoView({behavior:'smooth'});},50);break;
+    case 'tab':ui.tab=el.dataset.v;render();window.scrollTo(0,0);break;
+    case 'mr':ui.mRound=el.dataset.v;render();break;
+    case 'mf':ui.mFilter=el.dataset.v;render();break;
+    case 'hl':{const id=+el.dataset.p;ui.hl=ui.hl===id?null:id;render();break;}
+    case 'sbpay':ui.sbPay=!ui.sbPay;render();break;
+    case 'sbopen':ui.sbOpen=!ui.sbOpen;render();break;
+    case 'gomatch':ui.tab='matches';ui.mRound=el.dataset.r;render();window.scrollTo(0,0);break;
+    case 'gopay':ui.tab=S.free?'dashboard':'payouts';render();window.scrollTo(0,0);break;
+    case 'win':{const m=el.dataset.m,pid=+el.dataset.p;setWinner(m,S.winners[m]===pid?null:pid);break;}
+    case 'clearw':setWinner(el.dataset.m,null);break;
+    case 'save':saveT(S);break;
+    case 'demo':makeDemo();break;
+    case 'hideguide':ui.hideGuide=true;render();break;
+    case 'showguide':ui.hideGuide=false;render();break;
+    case 'saveas':saveT(S,true);break;
+    case 'remindlater':S.nextRemind=(S.sinceSave||0)+(ui.remindEvery||10);render();break;
+    case 'tnew':ui.modal={type:'new'};render();window.scrollTo(0,0);break;
+    case 'topen':ui.tab='dashboard';switchTo(el.dataset.id);window.scrollTo(0,0);break;
+    case 'tsave':{const T=LIB.find(x=>x.id===el.dataset.id);if(T)saveT(T);break;}
+    case 'trenameopen':ui.modal={type:'rename',id:el.dataset.id};render();window.scrollTo(0,0);break;
+    case 'tcopyopen':ui.modal={type:'copy',id:el.dataset.id};render();window.scrollTo(0,0);break;
+    case 'mclose':ui.modal=null;render();break;
+    case 'tremove':{const T=LIB.find(x=>x.id===el.dataset.id);if(!T)break;askConfirm('Remove “'+T.name+'” from this page? '+(T.dirty?'It has unsaved changes that will be lost. ':'')+'Files you saved earlier are not deleted.','Remove tournament',()=>{const i=LIB.indexOf(T);LIB.splice(i,1);if(!LIB.length){const ph=mkT({name:'New tournament',entry:T.entry,sp20Entry:T.sp20Entry});ph.placeholder=true;LIB.push(ph);ui.welcome=true;ui.tab='dashboard';}if(S===T){S=LIB[Math.min(i,LIB.length-1)];ui.seedToast=null;}flash('Removed “'+T.name+'”.');render();});break;}
+    case 'tcreate':{
+      const nm=($('nt-name-3c7v').value||'').trim()||defaultName();
+      const mode=(document.querySelector('input[name="nt-mode"]:checked')||{}).value;
+      let ps=[],nid=1;
+      if(mode==='copy'){const src=LIB.find(x=>x.id===$('nt-src-9d2k').value);if(src){ps=JSON.parse(JSON.stringify(src.players));nid=src.nextId;}}
+      else if(mode==='paste'){const names=$('nt-paste-6p4w').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);ps=names.map((x,i)=>({id:i+1,name:x,sp20:false,seed:Math.random()}));nid=names.length+1;}
+      const nr=normR((document.querySelector('input[name="nt-rounds"]:checked')||{}).value);
+      const fv=(id,d)=>{const v=parseFloat(($(id)||{}).value);return Number.isFinite(v)&&v>=0?v:d;};
+      const fr=((document.querySelector('input[name="nt-type"]:checked')||{}).value==='free');
+      const T=mkT({name:nm,free:fr,entry:fr?0:fv('nt-entry-1a7p',nr>=4?60:40),sp20Entry:fr?0:fv('nt-sp-2b8q',nr>=4?30:20),sp2Entry:fr?0:fv('nt-sp2-4d1s',nr>=4?15:10),clubFee:fr?0:fv('nt-club-3c9r',5),directorStipend:fr?0:fv('nt-stipend-8m2w',15),players:ps,nextId:nid,numRounds:nr,roundTo:(($('nt-round-7k3p')||{}).value==='1'?1:5),winAmt:fr?null:(function(){const v=parseFloat(($('nt-winamt-5p1z')||{}).value),e=fv('nt-entry-1a7p',nr>=4?60:40);return (Number.isFinite(v)&&v>0&&Math.abs(v-e*winFrac(nr))>0.004)?v:null;})(),clubName:(($('nt-clubname-6h2j')||{}).value||'').trim().slice(0,60),dirty:true});
+      dropPlaceholder();LIB.push(T);ui.tab='players';switchTo(T.id);flash('Created “'+T.name+'” with '+ps.length+' player'+(ps.length===1?'':'s')+'. Remember to save it to a file.');render();window.scrollTo(0,0);break;
+    }
+    case 'trename':{const T=LIB.find(x=>x.id===ui.modal.id),nm=($('rn-name-8b1q').value||'').trim();if(!nm){flash('Enter a name first.');render();break;}if(T){T.name=nm;T.dirty=true;T.updated=nowIso();}ui.modal=null;render();break;}
+    case 'tcopy':{
+      const src=LIB.find(x=>x.id===ui.modal.id);if(!src){ui.modal=null;render();break;}
+      const nm=($('cp-name-2x8r').value||'').trim()||(src.name+' (copy)');
+      const res=(document.querySelector('input[name="cp-mode"]:checked')||{}).value==='results';
+      const c=JSON.parse(JSON.stringify(src));
+      const T=mkT({name:nm,entry:c.entry,sp20Entry:c.sp20Entry,sp2Entry:c.sp2Entry,clubFee:c.clubFee,directorStipend:c.directorStipend,players:(res?c.players:c.players.map(p=>Object.assign({},p,{withdrawn:false}))),winners:res?c.winners:{},paid:res?c.paid:{},nextId:c.nextId,seedsRandomized:c.seedsRandomized,numRounds:c.numRounds,roundTo:c.roundTo,winAmt:c.winAmt,clubName:c.clubName,free:c.free,showByes:c.showByes,dirty:true});
+      LIB.push(T);ui.modal=null;flash('Added “'+T.name+'” ('+(res?'roster with results':'roster only')+'). Remember to save it to a file.');render();break;
+    }
+    case 'mreplace':{const m=ui.modal,i=LIB.findIndex(x=>x.id===m.T.id);if(i>=0)LIB[i]=m.T;else LIB.push(m.T);switchTo(m.T.id);flash('Replaced the tournament with the version from “'+m.fn+'”.');render();break;}
+    case 'mkeep':{const m=ui.modal;m.T.id=newId();m.T.name+=' (imported)';LIB.push(m.T);switchTo(m.T.id);flash('Kept both: the file’s version was added as “'+m.T.name+'”.');render();break;}
+    case 'ntsample':{const n=Math.max(1,Math.min(5000,parseInt($('nt-n-4h8z').value,10)||0));$('nt-paste-6p4w').value=randomNames(n).join('\n');const rb=document.querySelector('input[name="nt-mode"][value="paste"]');if(rb)rb.checked=true;break;}
+    case 'open':openPicker();break;
+    case 'share':ui.shareOpen=true;ui.shareMsg='';render();break;
+    case 'shareclose':ui.shareOpen=false;ui.shareMsg='';render();break;
+    case 'sharepng':sharePng(D,false);break;
+    case 'sharenative':sharePng(D,true);break;
+    case 'sharecopy':shareCopy(D);break;
+    case 'csv':dl(slug()+'-standings-payouts.csv',csvStandings(D),'text/csv');break;
+    case 'print':document.title=S.name+' – Cash-out sheet';try{window.print();document.title=S.name+' – Backgammon Determined Swiss Tournament Manager';}catch(err){flash('Printing is blocked in this viewer. Use Export CSV instead.');render();}break;
+    case 'printpaths':try{window.print();}catch(err){flash('Printing is blocked in this viewer.');render();}break;
+    case 'dismissbanner':ui.banner=false;render();break;
+    case 'dismissmsg':ui.msg='';render();break;
+    case 'cancelconfirm':ui.confirm=null;render();break;
+    case 'doconfirm':{const f=ui.confirm&&ui.confirm.fn;ui.confirm=null;if(f)f();else render();break;}
+    case 'shuffle':if(!playBegun())commit(()=>{S.players.forEach(p=>p.seed=Math.random());});break;
+    case 'randseeds':randomizeSeeds();break;
+    case 'seedagain':if(!playBegun())doRandomize(true);break;
+    case 'seedundo':undoSeeds();break;
+    case 'seedclose':ui.seedToast=null;render();break;
+    case 'sortseed':commit(()=>{S.players.sort((a,b)=>a.seed-b.seed||a.id-b.id);});break;
+    case 'add':{const inp=$('add-name-5h8e');const nm=(inp.value||'').trim();if(!nm){flash('Enter a name first.');render();break;}commit(()=>{S.players.push({id:S.nextId++,name:nm,sp20:false,seed:Math.random()});ui.newName='';});break;}
+    case 'paste':{const names=$('paste-box-1r6t').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!names.length)break;commit(()=>{names.forEach(nm=>S.players.push({id:S.nextId++,name:nm,sp20:false,seed:Math.random()}));ui.paste='';});break;}
+    case 'withdraw':{const id=+el.dataset.p,pl=S.players.find(p=>p.id===id);if(!pl)break;askConfirm('Withdraw '+pl.name+'? All of their remaining matches become forfeits, and each waiting opponent gets an automatic win. Their entry fee and the Club Fee are not refunded. You can undo this later.','Withdraw '+pl.name,()=>commit(()=>{pl.withdrawn=true;}));break;}
+    case 'unwithdraw':{const id=+el.dataset.p,pl=S.players.find(p=>p.id===id);if(!pl)break;
+      const test=S.players.map(p=>p.id===id?Object.assign({},p,{withdrawn:false}):p),c=cleanWinners(test,S.winners,S.numRounds);
+      const go=()=>commit(()=>{pl.withdrawn=false;S.winners=c.winners;});
+      if(c.removed.length)askConfirm('Undoing this withdrawal changes later matches, so '+c.removed.length+' winner entr'+(c.removed.length>1?'ies':'y')+' (match '+c.removed.join(', ')+') will be cleared. Continue?','Undo withdrawal',go);else go();break;}
+    case 'del':{const id=+el.dataset.p;if(!playBegun())commit(()=>{S.players=S.players.filter(p=>p.id!==id);delete S.paid[id];});break;}
+    case 'clrwin':askConfirm('Clear ALL winner entries? Players stay. Save the file first if you need this tournament.','Clear all winners',()=>commit(()=>{S.winners={};S.paid={};}));break;
+    case 'clrall':askConfirm('Remove ALL players and winners? Save the tournament file first — nothing is archived automatically.','Clear players & winners',()=>commit(()=>{S.players=[];S.winners={};S.paid={};S.nextId=1;}));break;
+  }
+});
+document.addEventListener('change',function(e){
+  const shk=e.target.dataset&&e.target.dataset.sh;
+  if(shk){const o=shareOpts();if(shk==='club'){commit(()=>{S.clubName=e.target.value.trim().slice(0,60);});}else if(shk==='amt'){o.amt=e.target.checked;render();}else{o[shk]=shk==='top'&&e.target.value!=='all'?+e.target.value:e.target.value;render();}return;}
+  if(e.target.name==='nt-type'){const c=document.querySelector('.confirm.gold');if(c)c.classList.toggle('ntfree',e.target.value==='free');return;}
+  if(e.target.name==='nt-rounds'){const five=+e.target.value>=4,d=[['nt-entry-1a7p',five?60:40],['nt-sp-2b8q',five?30:20],['nt-sp2-4d1s',five?15:10],['nt-winamt-5p1z',five?15:20]];d.forEach(x=>{const f=$(x[0]);if(f&&f.dataset.edited!=='1')f.value=x[1];});ntWinPrev();ntFeeNote();return;}
+  if(e.target.id==='remind-7x3k'){ui.remindEvery=+e.target.value;LIB.forEach(T=>{T.nextRemind=(T.sinceSave||0)+ui.remindEvery;});render();return;}
+  if(e.target.id==='tsw-5n2j'){switchTo(e.target.value);return;}if(e.target.id==='path-pl-7q2m'){ui.pathPid=+e.target.value;render();return;}const el=e.target.closest('[data-ch]');if(!el)return;
+  const k=el.dataset.ch,pid=+el.dataset.p,pl=S.players.find(p=>p.id===pid);
+  if(k==='pname'&&pl)commit(()=>{pl.name=el.value.trim();});
+  else if(k==='pflag'&&pl)commit(()=>{pl[el.dataset.f]=el.checked;});
+  else if(k==='pseed'&&pl){const v=parseFloat(el.value);if(Number.isFinite(v)&&!playBegun())commit(()=>{pl.seed=v;});else render();}
+  else if(k==='feesub')commit(()=>{S.feesSubmitted=el.checked;S.feesSubmittedAt=el.checked?nowIso():null;S.feesSubmittedAmt=el.checked?feeTotal():0;});
+  else if(k==='paid')commit(()=>{if(el.checked)S.paid[pid]=true;else delete S.paid[pid];});
+  else if(k==='set'){
+    const f=el.dataset.k;
+    if(f==='name')commit(()=>{S.name=el.value.trim()||'Determined Swiss';});
+    else if(f==='free'){commit(()=>{S.free=el.checked;});}
+    else if(f==='showByes'){commit(()=>{S.showByes=el.checked;});}
+    else if(f==='clubName')commit(()=>{S.clubName=el.value.trim().slice(0,60);});
+    else if(f==='winAmt'){const v=parseFloat(el.value);if(Number.isFinite(v)&&v>0&&!playBegun())commit(()=>{S.winAmt=(Math.abs(v-winAmtDef(S))<0.004)?null:v;});else render();}
+    else if(f==='roundTo'){commit(()=>{S.roundTo=+el.value===5?5:1;});}
+    else if(f==='numRounds'){if(!playBegun())commit(()=>{S.numRounds=normR(el.value);});else render();}
+    else{const v=parseFloat(el.value);if(Number.isFinite(v)&&v>=0)commit(()=>{S[f]=v;});else render();}
+  }
+});
+document.addEventListener('input',function(e){
+  if(e.target.classList&&e.target.classList.contains('ntfee'))e.target.dataset.edited='1';
+  if(e.target.id&&/^nt-(entry-1a7p|club-3c9r|sp-2b8q|sp2-4d1s)$/.test(e.target.id))ntFeeNote();
+  if(e.target.id&&/^nt-(entry-1a7p|winamt-5p1z)$|^nt-rounds$/.test(e.target.id)||e.target.name==='nt-rounds')ntWinPrev();
+  if(e.target.id==='paste-box-1r6t')ui.paste=e.target.value;
+  if(e.target.id==='add-name-5h8e')ui.newName=e.target.value;
+  if(e.target.id==='msearch-3k9p'){ui.mSearch=e.target.value;const pos=e.target.selectionStart;render();const n=$('msearch-3k9p');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(err){}}}
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.id==='add-name-5h8e'){e.preventDefault();const b=document.querySelector('[data-act="add"]');if(b)b.click();}
+});
+function readTextFile(f){
+  const rd=new FileReader();
+  rd.onload=function(){
+    try{importData(JSON.parse(String(rd.result)),f.name);}
+    catch(err){flash('Could not open “'+f.name+'”: '+(err instanceof SyntaxError?'it is not a valid tournament file (the contents could not be read).':err.message));}
+    render();
+  };
+  rd.onerror=function(){flash('Could not read that file.');render();};
+  rd.readAsText(f);
+}
+/* Uses the browser's file picker (remembers the last folder) where supported; otherwise the standard file chooser. */
+async function openPicker(){
+  if(window.showOpenFilePicker&&window.top===window.self){
+    try{
+      const hs=await window.showOpenFilePicker({id:'ds-tournaments',multiple:false,types:[{description:'Tournament file',accept:{'application/json':['.json']}}]});
+      if(hs&&hs[0])readTextFile(await hs[0].getFile());
+      return;
+    }catch(e){if(e&&e.name==='AbortError')return;}
+  }
+  $('openfile-7k2d').click();
+}
+
+/* Tooltip for “ⓘ How?” tags: hover, keyboard focus, or tap */
+(function(){
+  let box=null,cur=null;
+  const hide=()=>{if(box){box.remove();box=null;}cur=null;};
+  const show=el=>{
+    if(cur===el)return;hide();cur=el;
+    box=document.createElement('div');box.id='tipbox-4v8n';box.setAttribute('role','tooltip');box.textContent=el.getAttribute('data-tip')||'';
+    document.body.appendChild(box);
+    const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();
+    let x=Math.min(Math.max(8,r.left),window.innerWidth-b.width-8),y=r.bottom+6;
+    if(y+b.height>window.innerHeight-8)y=Math.max(8,r.top-b.height-6);
+    box.style.left=x+'px';box.style.top=y+'px';
+  };
+  const tagOf=e=>e.target&&e.target.closest?e.target.closest('.howtag'):null;
+  document.addEventListener('mouseover',e=>{const t=tagOf(e);if(t)show(t);});
+  document.addEventListener('mouseout',e=>{if(tagOf(e))hide();});
+  document.addEventListener('focusin',e=>{const t=tagOf(e);if(t)show(t);});
+  document.addEventListener('focusout',e=>{if(tagOf(e))hide();});
+  document.addEventListener('click',e=>{const t=tagOf(e);if(t){if(cur===t&&box&&e.detail===0)hide();else show(t);}else hide();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+  window.addEventListener('scroll',hide,true);
+})();
+$('openfile-7k2d').addEventListener('change',function(e){
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=function(){
+    try{importData(JSON.parse(String(rd.result)),f.name);}
+    catch(err){flash('Could not open “'+f.name+'”: '+(err instanceof SyntaxError?'it is not a valid tournament file (the contents could not be read).':err.message));}
+    e.target.value='';render();
+  };
+  rd.onerror=function(){flash('Could not read that file.');render();};
+  rd.readAsText(f);
+});
+render();
+})();
+</script></body></html>
