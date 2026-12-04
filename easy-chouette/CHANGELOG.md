@@ -8,6 +8,24 @@ Versioning: MAJOR.MINOR.PATCH
 Every release: update APP_VERSION and the CHANGELOG list in index.html (newest at the top),
 add the same entry here, and save a copy of the release in the releases folder.
 
+## 1.5.0 – 2026-12-04
+- Start screen for the plain site address: new session, continue last, recent sessions.
+- "How it works" guide: shown on first visit, always available from the ❓ header button.
+
+## 1.4.3 – 2026-12-04
+- Brand-new sessions start with Player1 and Player2.
+
+## 1.4.2 – 2026-12-04
+- Positive scores show a + sign once you leave the box; typing + also works.
+
+## 1.4.1 – 2026-12-04
+- Pop-ups close when you click outside them; sticky ✕ close button in each pop-up.
+
+## 1.4.0 – 2026-12-04
+- New "$" checkbox column: tick to mark an accounting row (lightly shaded).
+- Positive totals show a + sign.
+- Colour-blind-friendly colours: balanced = blue ✅, unbalanced = orange ⚠ Off by, negatives bold.
+
 ## 1.3.0 – 2026-12-04
 - Renamed to Easy Chouette.
 - New owl icon for the browser tab and page header.
