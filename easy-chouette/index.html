@@ -37,6 +37,9 @@ td.check.bad{background:var(--badbg);color:var(--bad);font-weight:700}
 input.cell{width:64px;height:38px;border:0;background:transparent;color:var(--ink);font-size:1rem;text-align:center}
 input.cell:focus{outline:2px solid var(--accent);background:var(--bg)}
 .neg{color:var(--bad)}
+th.outcol,td.outcol{background:repeating-linear-gradient(135deg,rgba(128,128,128,.18) 0 6px,rgba(128,128,128,.08) 6px 12px)!important;color:var(--muted)!important;opacity:.75}
+td.outcol input.cell{color:var(--muted)}
+.outtag{font-size:.65rem;font-weight:800;letter-spacing:.08em}
 .foot{padding:0 14px 20px;font-size:.75rem;color:var(--muted)}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:420px}
 dialog li{margin:6px 0}
@@ -99,8 +102,15 @@ const firebaseConfig = {
 
 /* ---------- Version & changelog ----------
    For every release: update APP_VERSION and add an entry at the TOP of CHANGELOG. */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const CHANGELOG = [
+ {v:'1.2.0', date:'2026-12-04', notes:[
+  'Players with scores can only leave once their balance is 0, so all of their accounting is settled.',
+  'A player who leaves is marked OUT: their column is grayed out, locked and moved to the far right, and their past scores are kept. Tap ↩ to bring them back.',
+  'Players with no scores yet can still be removed completely. New players are added before any OUT players. New sessions start with only the active players.']},
+ {v:'1.1.1', date:'2026-12-04', notes:[
+  'Fix: online saving works even before the updated database rules are published (the session name is then kept on this device only).',
+  'The status at the top now says why a save failed (for example, blocked by database rules or no connection).']},
  {v:'1.1.0', date:'2026-12-04', notes:[
   'Sessions now have friendly names like “Dec 4, 2026 Session 1”, numbered per day. Tap the name to rename it; the name is shared with everyone on the link.',
   'Session history (was Recent): every session opened on this device, with Open, Share and Remove buttons.',
@@ -123,19 +133,22 @@ const uuid = () => (crypto.randomUUID ? crypto.randomUUID() :
   "10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
 const isId = s => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s||"");
 
-let sid, state, db = null, docRef = null, fs = null, pushTimer = null, lastPushed = "";
+let lastErr = "", sid, state, db = null, docRef = null, fs = null, pushTimer = null, lastPushed = "";
 
-function blank(){ return { name:"", players:[...DEFAULT_PLAYERS], rows:Array.from({length:START_ROWS},()=>Array(DEFAULT_PLAYERS.length).fill("")), updated:0 }; }
+function blank(){ return { name:"", players:[...DEFAULT_PLAYERS], out:DEFAULT_PLAYERS.map(()=>false), rows:Array.from({length:START_ROWS},()=>Array(DEFAULT_PLAYERS.length).fill("")), updated:0 }; }
 function norm(s){
   if(!s||!Array.isArray(s.players)||!Array.isArray(s.rows)) return blank();
-  s.players=s.players.slice(0,MAX_PLAYERS).map(String);
+  const raw=s.players.slice(0,MAX_PLAYERS);
+  // A player can be a plain name, or {n:name, out:true} for a player who has left the game.
+  s.players=raw.map(p=>p&&typeof p==="object"?String(p.n||""):String(p));
+  s.out=raw.map((p,i)=>!!((p&&typeof p==="object"&&p.out)||(Array.isArray(s.out)&&s.out[i])));
   s.rows=s.rows.slice(0,MAX_ROWS).map(r=>{const a=Array.isArray(r)?r:Object.values(r||{});return s.players.map((_,i)=>a[i]===undefined||a[i]===null?"":a[i]);});
   if(!s.rows.length) s.rows.push(Array(s.players.length).fill(""));
   s.name = typeof s.name==="string" ? s.name.slice(0,80) : "";
   return s;
 }
 // Firestore can't store nested arrays, so rows are stored as objects.
-const toCloud = s => ({ name:s.name||"", players:s.players, rows:s.rows.map(r=>({v:r.map(x=>x===""?null:Number(x))})), updated:s.updated });
+const toCloud = s => ({ name:s.name||"", players:s.players.map((n,i)=>s.out[i]?{n,out:true}:n), rows:s.rows.map(r=>({v:r.map(x=>x===""?null:Number(x))})), updated:s.updated });
 const fromCloud = d => norm({ name:d.name||"", players:d.players, rows:(d.rows||[]).map(r=>(r.v||[]).map(x=>x===null||x===undefined?"":x)), updated:d.updated||0 });
 
 /* ---------- session id ---------- */
@@ -163,7 +176,7 @@ function defaultName(){
 function remember(){
   const old = getHist(), prev = old.find(x=>x.id===sid);
   const list = old.filter(x=>x.id!==sid);
-  list.unshift({id:sid, name:state.name, created:(prev&&prev.created)||Date.now(), at:Date.now(), players:state.players.join(", ")});
+  list.unshift({id:sid, name:state.name, created:(prev&&prev.created)||Date.now(), at:Date.now(), players:state.players.filter((_,i)=>!state.out[i]).join(", ")});
   setHist(list);
 }
 const linkFor = id => { const u=new URL(location.href); u.search=""; u.hash=""; u.searchParams.set("s",id); return u.toString(); };
@@ -176,14 +189,22 @@ function save(){
   if(docRef){ clearTimeout(pushTimer); setStatus("pending"); pushTimer = setTimeout(push, 600); }
 }
 async function push(){
-  try{ const data=toCloud(state); lastPushed=JSON.stringify(data.rows)+JSON.stringify(data.players)+data.name;
-       await fs.setDoc(docRef, data); setStatus("online"); }
-  catch(e){ console.warn(e); setStatus("offline"); }
+  const data=toCloud(state); lastPushed=JSON.stringify(data.rows)+JSON.stringify(data.players)+data.name;
+  try{ await fs.setDoc(docRef, data); lastErr=""; setStatus("online"); }
+  catch(e){
+    console.warn(e);
+    // Older database rules don't allow the session name yet: save the scores without it.
+    if(e && e.code==="permission-denied"){
+      try{ const {name, ...rest}=data; await fs.setDoc(docRef, rest); lastErr="The session name isn't saved online until the new database rules are published."; setStatus("online"); return; }
+      catch(e2){ e=e2; }
+    }
+    lastErr = (e && (e.code||e.message)) || "unknown"; setStatus("offline");
+  }
 }
 function setStatus(m){
   const d=$("dot"), t=$("statusText");
   d.className="dot"+(m==="online"?" on":m==="offline"||m==="pending"?" off":"");
-  t.textContent = m==="online"?"Saved online":m==="pending"?"Saving…":m==="offline"?"Offline – saved on this device, will sync":"Saved on this device";
+  t.title = lastErr; t.textContent = (m==="online"&&lastErr)?"Saved online (name not synced yet)":m==="offline"&&lastErr?"Offline – "+(lastErr==="permission-denied"?"database rules blocked the save":lastErr==="unavailable"?"no connection":lastErr)+"; saved on this device":m==="online"?"Saved online":m==="pending"?"Saving…":m==="offline"?"Offline – saved on this device, will sync":"Saved on this device";
 }
 
 async function connectCloud(){
@@ -209,8 +230,8 @@ async function connectCloud(){
       setStatus("online");
       if(key===lastPushed) return;
       { const nm=state.name; state = fromCloud(d); if(!state.name) state.name=nm; } localStorage.setItem("chouette_"+sid, JSON.stringify(state)); render(true);
-    }, ()=>setStatus("offline"));
-  }catch(e){ console.warn(e); setStatus("offline"); }
+    }, e=>{ lastErr=(e&&(e.code||e.message))||"unknown"; setStatus("offline"); });
+  }catch(e){ console.warn(e); lastErr="could not load the database code ("+(e&&e.message||e)+")"; setStatus("offline"); }
 }
 
 /* ---------- math (same as the NoInterlockTest sheet) ---------- */
@@ -226,13 +247,15 @@ function render(keepFocus){
   const f=document.activeElement, fk=f&&f.dataset&&f.dataset.k, pos=f&&f.selectionStart;
   const P=state.players, t=$("grid");
   let h='<thead><tr><th class="check">✅</th>';
-  P.forEach((p,i)=>{ h+=`<th><input class="pname" data-k="p${i}" data-p="${i}" value="${esc(p)}" aria-label="Player name"><button class="x" data-del="${i}" title="Remove player">✕</button></th>`; });
+  P.forEach((p,i)=>{ h+= state.out[i]
+    ? `<th class="outcol" title="${esc(p)} has left this session"><input class="pname" value="${esc(p)}" disabled aria-label="Player name (out)"><button class="x" data-back="${i}" title="Bring ${esc(p)} back into the game">↩</button><div class="outtag">OUT</div></th>`
+    : `<th><input class="pname" data-k="p${i}" data-p="${i}" value="${esc(p)}" aria-label="Player name"><button class="x" data-del="${i}" title="Remove player">✕</button></th>`; });
   h+='</tr><tr class="totals"><th class="check">Totals</th>';
-  P.forEach((_,i)=>{ const v=colTotal(i); h+=`<th class="${v<0?'neg':''}" id="tot${i}">${v===""?"":v}</th>`; });
+  P.forEach((_,i)=>{ const v=colTotal(i); h+=`<th class="${v<0?'neg':''}${state.out[i]?' outcol':''}" id="tot${i}">${v===""?"":v}</th>`; });
   h+='</tr></thead><tbody>';
   state.rows.forEach((r,ri)=>{
     h+=`<tr><td class="check" id="chk${ri}"></td>`;
-    r.forEach((v,ci)=>{ h+=`<td><input class="cell${Number(v)<0?' neg':''}" data-k="c${ri}_${ci}" data-r="${ri}" data-c="${ci}" inputmode="text" enterkeyhint="next" value="${v===""?"":esc(v)}"></td>`; });
+    r.forEach((v,ci)=>{ h+=`<td${state.out[ci]?' class="outcol"':''}><input class="cell${Number(v)<0?' neg':''}"${state.out[ci]?' disabled':''} data-k="c${ri}_${ci}" data-r="${ri}" data-c="${ci}" inputmode="text" enterkeyhint="next" value="${v===""?"":esc(v)}"></td>`; });
     h+='</tr>';
   });
   t.innerHTML=h+'</tbody>';
@@ -243,6 +266,13 @@ function paintCheck(ri){
   const c=$("chk"+ri), v=rowCheck(state.rows[ri]);
   c.className="check"+(v===""?"":v===0?" ok":" bad");
   c.textContent = v===""?"":v===0?"✅ 0":"Off by "+fmt(v);
+}
+const hasScores = i => state.rows.some(r=>r[i]!==""&&r[i]!==null&&!isNaN(Number(r[i])));
+const firstOut = () => { const k=state.out.indexOf(true); return k<0?state.players.length:k; };
+// Move player column `from` to position `to` (names, out flags and every row's cell).
+function moveCol(from,to){
+  const mv=a=>{ const [x]=a.splice(from,1); a.splice(to,0,x); };
+  mv(state.players); mv(state.out); state.rows.forEach(mv);
 }
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
 
@@ -257,25 +287,37 @@ $("grid").addEventListener("input", e=>{
   state.rows[ri][ci] = (v===""||v==="-")?"":Number(v);
   el.classList.toggle("neg", Number(v)<0);
   paintCheck(ri);
-  const tv=colTotal(ci), th=$("tot"+ci); th.textContent=tv===""?"":tv; th.className=tv<0?"neg":"";
+  const tv=colTotal(ci), th=$("tot"+ci); th.textContent=tv===""?"":tv; th.className=(tv<0?"neg":"")+(state.out[ci]?" outcol":"");
   save();
 });
 $("grid").addEventListener("click", e=>{
-  const d=e.target.dataset&&e.target.dataset.del; if(d===undefined) return;
-  const i=+d, name=state.players[i]||"this player";
-  if(!confirm(`Remove ${name} and all of their scores?`)) return;
-  state.players.splice(i,1); state.rows.forEach(r=>r.splice(i,1)); save(); render();
+  const ds=e.target.dataset||{};
+  if(ds.back!==undefined){
+    const i=+ds.back, name=state.players[i];
+    if(!confirm(`Bring ${name} back into the game?`)) return;
+    state.out[i]=false; moveCol(i, firstOut()); save(); render(); return;
+  }
+  if(ds.del===undefined) return;
+  const i=+ds.del, name=state.players[i]||"this player";
+  if(!hasScores(i)){
+    if(!confirm(`Remove ${name}? They have no scores in this session.`)) return;
+    state.players.splice(i,1); state.out.splice(i,1); state.rows.forEach(r=>r.splice(i,1)); save(); render(); return;
+  }
+  const bal=colTotal(i);
+  if(bal!==0){ alert(`${name} can't leave yet: their balance is ${fmt(bal)}.\n\nSettle up first so their total is 0, then try again.`); return; }
+  if(!confirm(`${name} is settled up (balance 0).\n\nMark ${name} as out? Their column will be grayed out and moved to the far right, and their past scores are kept.`)) return;
+  state.out[i]=true; moveCol(i, state.players.length-1); save(); render();
 });
 $("grid").addEventListener("keydown", e=>{
   if(e.key!=="Enter"||e.target.dataset.r===undefined) return;
   e.preventDefault(); const ri=+e.target.dataset.r, ci=+e.target.dataset.c;
-  let n=$("grid").querySelector(`[data-r="${ri}"][data-c="${ci+1}"]`)||$("grid").querySelector(`[data-r="${ri+1}"][data-c="0"]`);
+  const nx=Array.from($("grid").querySelectorAll("input.cell:not([disabled])")); const n=nx[nx.indexOf(e.target)+1];
   if(n) n.focus();
 });
 $("addRow").onclick=()=>{ if(state.rows.length>=MAX_ROWS) return alert("Maximum of 98 rows."); state.rows.push(Array(state.players.length).fill("")); save(); render(); $("grid").querySelector(`[data-r="${state.rows.length-1}"][data-c="0"]`)?.focus(); };
-$("addPlayer").onclick=()=>{ if(state.players.length>=MAX_PLAYERS) return alert("Maximum of 16 players."); const n=prompt("Player name:"); if(!n) return; state.players.push(n.trim()); state.rows.forEach(r=>r.push("")); save(); render(); };
+$("addPlayer").onclick=()=>{ if(state.players.length>=MAX_PLAYERS) return alert("Maximum of 16 players."); const n=prompt("Player name:"); if(!n) return; const at=firstOut(); state.players.splice(at,0,n.trim()); state.out.splice(at,0,false); state.rows.forEach(r=>r.splice(at,0,"")); save(); render(); };
 $("clearAll").onclick=()=>{ if(!confirm("Clear all scores in this session? Player names are kept.")) return; state.rows=Array.from({length:START_ROWS},()=>Array(state.players.length).fill("")); save(); render(); };
-$("newSession").onclick=()=>{ if(!confirm("Start a new session? This one stays saved under History.")) return; const players=[...state.players]; sid=uuid(); localStorage.setItem("chouette_"+sid, JSON.stringify({...blank(),name:defaultName(),players,rows:Array.from({length:START_ROWS},()=>Array(players.length).fill(""))})); localStorage.setItem("chouette_last",sid); setUrl(); location.reload(); };
+$("newSession").onclick=()=>{ if(!confirm("Start a new session? This one stays saved under History.")) return; const players=state.players.filter((_,i)=>!state.out[i]); sid=uuid(); localStorage.setItem("chouette_"+sid, JSON.stringify({...blank(),name:defaultName(),players,out:players.map(()=>false),rows:Array.from({length:START_ROWS},()=>Array(players.length).fill(""))})); localStorage.setItem("chouette_last",sid); setUrl(); location.reload(); };
 let shareTarget = null;
 function openShare(id, name){
   shareTarget = {id, name, url:linkFor(id)};

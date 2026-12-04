@@ -8,6 +8,15 @@ Versioning: MAJOR.MINOR.PATCH
 Every release: update APP_VERSION and the CHANGELOG list in index.html (newest at the top),
 add the same entry here, and save a copy of the release in the releases folder.
 
+## 1.2.0 – 2026-12-04
+- Players with scores can only leave when their balance is 0.
+- Leaving marks the player OUT: column grayed out, locked and moved to the far right; past scores kept; ↩ brings them back.
+- Players with no scores can still be removed. New players go before OUT players. New sessions carry over active players only.
+
+## 1.1.1 – 2026-12-04
+- Fix: online saving works even before the updated database rules are published (name stays on the device until then).
+- Status line now explains why a save failed.
+
 ## 1.1.0 – 2026-12-04
 - Friendly session names like "Dec 4, 2026 Session 1" (numbered per day); tap to rename; name syncs online.
 - Session history (was Recent) with Open, Share and Remove for each session on this device.
