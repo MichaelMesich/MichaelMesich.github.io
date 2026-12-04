@@ -95,7 +95,7 @@ body:not(.home) #start{display:none}
 
 <div class="bar">
   <button class="primary" id="addRow">➕ Row</button>
-  <button id="addPlayer">👤 Player</button>
+  <button id="addPlayer">👤 Add Player</button>
     <button id="newSession">📝 New session</button>
   <button id="recent">🕘 History</button>
   <button id="exportBtn">💾 Save file</button>
@@ -112,7 +112,7 @@ body:not(.home) #start{display:none}
 <li><b>Every row should add up to 0.</b> The ✅ column shows <b>✅ 0</b> when a row balances and <b>⚠ Off by</b> and the amount when it doesn't.</li>
 <li><b>Totals</b> at the top show each player's running balance.</li>
 <li><b>$ column:</b> tick it for an accounting (money settling) row rather than a game; the row is lightly shaded.</li>
-<li><b>Players:</b> rename by typing over the name, add with <b>👤 Player</b>. A player with scores can leave only when their total is 0; they are then grayed out and moved to the right (↩ brings them back).</li>
+<li><b>Players:</b> rename by typing over the name, add with <b>👤 Add Player</b>. A player with scores can leave only when their total is 0; they are then grayed out and moved to the right (↩ brings them back).</li>
 <li><b>Sharing:</b> tap <b>📤 Share</b> to send the session link. Anyone with the link can view and enter scores live, with no sign-in.</li>
 <li><b>Saving is automatic</b>, on this device and online, so a refresh or crash won't lose anything. <b>🕘 History</b> lists sessions opened on this device.</li>
 <li><b>📝 New session</b> starts a fresh scorecard with the same active players.</li>
@@ -141,8 +141,12 @@ const firebaseConfig = {
 
 /* ---------- Version & changelog ----------
    For every release: update APP_VERSION and add an entry at the TOP of CHANGELOG. */
-const APP_VERSION = '1.5.1';
+const APP_VERSION = '1.5.3';
 const CHANGELOG = [
+ {v:'1.5.3', date:'2026-12-04', notes:[
+  'The add-player button now reads "👤 Add Player".']},
+ {v:'1.5.2', date:'2026-12-04', notes:[
+  'The add-player button now reads "👤 New player" so its purpose is clear.']},
  {v:'1.5.1', date:'2026-12-04', notes:[
   'Icons added to the action buttons: ➕ Row, 👤 Player, 📝 New session, 🕘 History, 💾 Save file, 📂 Load file.',
   'Removed the Clear scores button so recorded scores cannot be wiped by accident; use 📝 New session to start fresh.']},

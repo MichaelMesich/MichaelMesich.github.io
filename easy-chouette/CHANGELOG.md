@@ -8,6 +8,12 @@ Versioning: MAJOR.MINOR.PATCH
 Every release: update APP_VERSION and the CHANGELOG list in index.html (newest at the top),
 add the same entry here, and save a copy of the release in the releases folder.
 
+## 1.5.3 – 2026-12-04
+- Add-player button renamed to "👤 Add Player".
+
+## 1.5.2 – 2026-12-04
+- Add-player button renamed to "👤 New player".
+
 ## 1.5.1 – 2026-12-04
 - Icons on the action buttons (➕ Row, 👤 Player, 📝 New session, 🕘 History, 💾 Save file, 📂 Load file).
 - Removed Clear scores to protect recorded scores; use New session instead.
