@@ -143,7 +143,7 @@ const firebaseConfig = {
 
 /* ---------- Version & changelog ----------
    For every release: update APP_VERSION and add an entry at the TOP of CHANGELOG. */
-const APP_VERSION = '1.5.8';
+const APP_VERSION = '1.5.9';
 const CHANGELOG = [
  {v:"1.5", date:'2026-12-04', notes:[
   "Start screen for the plain site address: start a new session, continue the last one, or open a recent session.",
@@ -152,7 +152,8 @@ const CHANGELOG = [
   "Clear scores button removed so recorded scores cannot be wiped by accident; use 📝 New session to start fresh.",
   "Gray check column (clearly not editable) and a slate-gray Totals row with a double underline.",
   "Version history grouped by release (1.5, 1.4, …) instead of every small fix.",
-  "How it works now notes that player rotation is tracked at the table (tiles, Jenga blocks or paper), not on the scoresheet."]},
+  "How it works now notes that player rotation is tracked at the table (tiles, Jenga blocks or paper), not on the scoresheet.",
+  "Fix: a player brought back with ↩ now rejoins the active players instead of landing among the OUT players."]},
  {v:"1.4", date:'2026-12-04', notes:[
   "\"$\" checkbox column: tick it to mark an accounting (money settling) row; the row is lightly shaded.",
   "Positive scores and totals show a + sign.",
@@ -347,7 +348,7 @@ $("grid").addEventListener("click", e=>{
   if(ds.back!==undefined){
     const i=+ds.back, name=state.players[i];
     if(!confirm(`Bring ${name} back into the game?`)) return;
-    state.out[i]=false; moveCol(i, firstOut()); save(); render(); return;
+    const to=firstOut(); state.out[i]=false; moveCol(i, to); save(); render(); return;
   }
   if(ds.del===undefined) return;
   const i=+ds.del, name=state.players[i]||"this player";

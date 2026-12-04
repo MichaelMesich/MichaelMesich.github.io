@@ -17,6 +17,7 @@ add the same entry here, and save a copy of the release in the releases folder.
 - Gray check column (clearly not editable) and a slate-gray Totals row with a double underline.
 - Version history grouped by release (1.5, 1.4, …) instead of every small fix.
 - How it works notes that player rotation is tracked at the table (tiles, Jenga blocks or paper), not on the scoresheet.
+- Fix: a player brought back with ↩ rejoins the active players instead of landing among the OUT players.
 
 ## 1.4 – 2026-12-04
 - "$" checkbox column: tick it to mark an accounting (money settling) row; the row is lightly shaded.
