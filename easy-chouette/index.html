@@ -102,8 +102,10 @@ const firebaseConfig = {
 
 /* ---------- Version & changelog ----------
    For every release: update APP_VERSION and add an entry at the TOP of CHANGELOG. */
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 const CHANGELOG = [
+ {v:'1.2.1', date:'2026-12-04', notes:[
+  'Fix: New session now always opens a fresh session with only the active players, including when the page is opened as a file on a computer.']},
  {v:'1.2.0', date:'2026-12-04', notes:[
   'Players with scores can only leave once their balance is 0, so all of their accounting is settled.',
   'A player who leaves is marked OUT: their column is grayed out, locked and moved to the far right, and their past scores are kept. Tap ↩ to bring them back.',
@@ -163,7 +165,7 @@ function startSession(){
   if(!state.name){ const h=getHist().find(x=>x.id===sid); state.name = (h&&h.name) || defaultName(); localStorage.setItem("chouette_"+sid, JSON.stringify(state)); }
   remember();
 }
-function setUrl(){ const u=new URL(location.href); u.searchParams.set("s",sid); history.replaceState(null,"",u); }
+function setUrl(){ try{ const u=new URL(location.href); u.searchParams.set("s",sid); history.replaceState(null,"",u); }catch(e){ /* some browsers block this for files opened from the computer */ } }
 const getHist = () => { try{ return JSON.parse(localStorage.getItem("chouette_sessions")||"[]"); }catch(e){ return []; } };
 const setHist = l => localStorage.setItem("chouette_sessions", JSON.stringify(l.slice(0,100)));
 const dayLabel = d => new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
@@ -317,7 +319,7 @@ $("grid").addEventListener("keydown", e=>{
 $("addRow").onclick=()=>{ if(state.rows.length>=MAX_ROWS) return alert("Maximum of 98 rows."); state.rows.push(Array(state.players.length).fill("")); save(); render(); $("grid").querySelector(`[data-r="${state.rows.length-1}"][data-c="0"]`)?.focus(); };
 $("addPlayer").onclick=()=>{ if(state.players.length>=MAX_PLAYERS) return alert("Maximum of 16 players."); const n=prompt("Player name:"); if(!n) return; const at=firstOut(); state.players.splice(at,0,n.trim()); state.out.splice(at,0,false); state.rows.forEach(r=>r.splice(at,0,"")); save(); render(); };
 $("clearAll").onclick=()=>{ if(!confirm("Clear all scores in this session? Player names are kept.")) return; state.rows=Array.from({length:START_ROWS},()=>Array(state.players.length).fill("")); save(); render(); };
-$("newSession").onclick=()=>{ if(!confirm("Start a new session? This one stays saved under History.")) return; const players=state.players.filter((_,i)=>!state.out[i]); sid=uuid(); localStorage.setItem("chouette_"+sid, JSON.stringify({...blank(),name:defaultName(),players,out:players.map(()=>false),rows:Array.from({length:START_ROWS},()=>Array(players.length).fill(""))})); localStorage.setItem("chouette_last",sid); setUrl(); location.reload(); };
+$("newSession").onclick=()=>{ if(!confirm("Start a new session? This one stays saved under History.")) return; const players=state.players.filter((_,i)=>!state.out[i]); const nid=uuid(); localStorage.setItem("chouette_"+nid, JSON.stringify({...blank(),name:defaultName(),players,out:players.map(()=>false),rows:Array.from({length:START_ROWS},()=>Array(players.length).fill(""))})); localStorage.setItem("chouette_last",nid); location.href=linkFor(nid); };
 let shareTarget = null;
 function openShare(id, name){
   shareTarget = {id, name, url:linkFor(id)};

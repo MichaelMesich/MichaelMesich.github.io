@@ -8,6 +8,9 @@ Versioning: MAJOR.MINOR.PATCH
 Every release: update APP_VERSION and the CHANGELOG list in index.html (newest at the top),
 add the same entry here, and save a copy of the release in the releases folder.
 
+## 1.2.1 – 2026-12-04
+- Fix: New session always opens a fresh session with only active players, including when the page is opened as a local file.
+
 ## 1.2.0 – 2026-12-04
 - Players with scores can only leave when their balance is 0.
 - Leaving marks the player OUT: column grayed out, locked and moved to the far right; past scores kept; ↩ brings them back.
