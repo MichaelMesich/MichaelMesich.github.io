@@ -1,0 +1,20 @@
+# Chouette Score Tracker – Version history
+
+Versioning: MAJOR.MINOR.PATCH
+- MAJOR: big changes, or saved files from older versions may not load the same way.
+- MINOR: new features.
+- PATCH: fixes and small wording or layout tweaks.
+
+Every release: update APP_VERSION and the CHANGELOG list in index.html (newest at the top),
+add the same entry here, and save a copy of the release in the releases folder.
+
+## 1.0.1 – 2026-12-04
+- Online saving switched on: connected to the Easy Chouette Firebase database.
+
+## 1.0.0 – 2026-12-04
+- First release, based on the NoInterlockTest sheet of the Chouette workbook.
+- Score grid for up to 16 players and 98 rows, with player totals at the top.
+- Row check: green when a row adds up to 0, red with the amount it is off by when it does not.
+- Automatic saving on the device, so a refresh or browser crash loses nothing.
+- Optional Firebase online saving and live sharing; each session has its own random ID in the link, no sign-in.
+- New session, Share link, Recent sessions, Save file / Load file backups.

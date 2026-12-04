@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each Chouette session is one document whose name is a random session ID.
+    // Anyone who knows the ID can read and edit it; nobody can list or delete sessions.
+    match /sessions/{sessionId} {
+      allow get: if sessionId.matches('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+      allow create, update: if sessionId.matches('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+        && request.resource.data.keys().hasOnly(['players', 'rows', 'updated'])
+        && request.resource.data.players is list
+        && request.resource.data.players.size() <= 16
+        && request.resource.data.rows is list
+        && request.resource.data.rows.size() <= 98;
+      allow list, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
