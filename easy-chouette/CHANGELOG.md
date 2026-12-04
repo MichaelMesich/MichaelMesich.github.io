@@ -16,6 +16,7 @@ add the same entry here, and save a copy of the release in the releases folder.
 - Clear scores button removed so recorded scores cannot be wiped by accident; use 📝 New session to start fresh.
 - Gray check column (clearly not editable) and a slate-gray Totals row with a double underline.
 - Version history grouped by release (1.5, 1.4, …) instead of every small fix.
+- How it works notes that player rotation is tracked at the table (tiles, Jenga blocks or paper), not on the scoresheet.
 
 ## 1.4 – 2026-12-04
 - "$" checkbox column: tick it to mark an accounting (money settling) row; the row is lightly shaded.

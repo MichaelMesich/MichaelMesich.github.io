@@ -108,6 +108,7 @@ body:not(.home) #start{display:none}
 <div class="wrap"><table id="grid"></table></div>
 <div class="foot"><button class="linkbtn" id="verBtn"></button><br>Every change saves automatically on this device<span id="cloudNote"></span>. Anyone with this session's link can view and edit it.</div>
 <dialog id="helpDlg"><h3>How Easy Chouette works</h3>
+<p class="hint" style="font-size:.9rem;border-inline-start:4px solid var(--accent);padding:6px 10px;background:var(--bg);border-radius:6px"><b>Note:</b> this scoresheet only records scores. It does not track player rotation (who is in the box, captain, or next up). Keep track of the rotation at the table with tiles, Jenga blocks or scraps of paper next to the board.</p>
 <ol>
 <li><b>One scorecard per session.</b> Each column is a player; each row is one game. Type a score in each player's box (+ for winnings, − for losses).</li>
 <li><b>Every row should add up to 0.</b> The ✅ column shows <b>✅ 0</b> when a row balances and <b>⚠ Off by</b> and the amount when it doesn't.</li>
@@ -142,7 +143,7 @@ const firebaseConfig = {
 
 /* ---------- Version & changelog ----------
    For every release: update APP_VERSION and add an entry at the TOP of CHANGELOG. */
-const APP_VERSION = '1.5.7';
+const APP_VERSION = '1.5.8';
 const CHANGELOG = [
  {v:"1.5", date:'2026-12-04', notes:[
   "Start screen for the plain site address: start a new session, continue the last one, or open a recent session.",
@@ -150,7 +151,8 @@ const CHANGELOG = [
   "Icons on the action buttons: ➕ Row, 👤 Add Player, 📝 New session, 🕘 History, 💾 Save file, 📂 Load file.",
   "Clear scores button removed so recorded scores cannot be wiped by accident; use 📝 New session to start fresh.",
   "Gray check column (clearly not editable) and a slate-gray Totals row with a double underline.",
-  "Version history grouped by release (1.5, 1.4, …) instead of every small fix."]},
+  "Version history grouped by release (1.5, 1.4, …) instead of every small fix.",
+  "How it works now notes that player rotation is tracked at the table (tiles, Jenga blocks or paper), not on the scoresheet."]},
  {v:"1.4", date:'2026-12-04', notes:[
   "\"$\" checkbox column: tick it to mark an accounting (money settling) row; the row is lightly shaded.",
   "Positive scores and totals show a + sign.",
