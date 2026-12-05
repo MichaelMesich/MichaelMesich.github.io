@@ -126,7 +126,7 @@ body.ro [data-act=win]{pointer-events:none;cursor:default}body.ro [data-ch],body
 .ps.won{font-weight:800}.ps.lost{opacity:.55;text-decoration:line-through}.ps.tbd{font-style:italic;opacity:.6}.ps.me,tr.me td{background:#ffe9a8;color:#3a2a00;border-radius:4px;padding:0 3px}
 .pst{font-size:.75rem;padding:2px 8px;border-radius:999px;white-space:nowrap}.pst.done{background:#d6f0de;color:#145c2e}.pst.play{background:#fff1c7;color:#6b4a00}.pst.wait{background:#eee;color:#555}
 .pvst{width:100%;border-collapse:collapse}.pvst th,.pvst td{padding:8px 6px;border-bottom:1px solid var(--line,#ddd);text-align:left}.pvst td.num{font-variant-numeric:tabular-nums;white-space:nowrap}tr.wd td{opacity:.55}
-body.ro footer{display:none}
+body.ro footer{display:none}body.ro [data-act=sbpay],body.ro .sbtoggle{display:none!important}body.ro .pv{max-width:1400px}
 .livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2e9d5b;margin-left:2px;vertical-align:middle}
 body.free .moneyonly,.confirm.ntfree .moneyonly,body.free .sp20,body.free .sp2{display:none!important}
 .feenote{background:rgba(217,180,74,.14);border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin:10px 0}.feenote .big{font-size:1.25rem;font-weight:800;color:var(--cream)}.feenote ul{margin:6px 0 0 18px;padding:0}
@@ -1384,13 +1384,12 @@ document.addEventListener('keydown',function(e){
 /* ---------- Player view (view-only live link) ---------- */
 function pvStatus(D,m){if(m.winner!=null)return '<span class="pst done">✓</span>';const ok=s=>s.bye||s.pid!=null;return ok(m.a)&&ok(m.b)?'<span class="pst play">Playing</span>':'<span class="pst wait">Waiting</span>';}
 function pvSide(D,m,s){const nm=sideName(D,s),known=s.bye||s.pid!=null,won=m.winner!=null&&s.pid!=null&&m.winner===s.pid,lost=m.winner!=null&&!won;
-  const q=(ui.mSearch||'').trim().toLowerCase(),me=q&&known&&nm.toLowerCase().includes(q);
+  const q=(ui.mSearch||'').trim().toLowerCase(),me=(q&&known&&nm.toLowerCase().includes(q))||(ui.hl!=null&&s.pid===ui.hl);
   return '<span class="ps'+(won?' won':'')+(lost?' lost':'')+(known?'':' tbd')+(me?' me':'')+'">'+(won?'🏆 ':'')+esc(nm)+'</span>';}
 function renderPlayer(){
   const T=S;document.body.classList.toggle('free',!!T.free);
-  if(ui.tab!=='ps')ui.tab='pm';
-  $('hdr').innerHTML='<div class="pvh"><div class="pvt">🎲 '+esc(T.name)+'</div><div class="note sync-st">'+esc(syncTxt())+'</div></div>'+
-    '<nav class="tabs pvtabs"><button data-act="tab" data-v="pm" class="'+(ui.tab==='pm'?'on':'')+'">🎲 Matches</button><button data-act="tab" data-v="ps" class="'+(ui.tab==='ps'?'on':'')+'">🏆 Standings</button></nav>';
+  ui.tab='pm';ui.sbOpen=true;ui.sbPay=false;
+  $('hdr').innerHTML='<div class="pvh"><div class="pvt">🎲 '+esc(T.name)+'</div><div class="note sync-st">'+esc(syncTxt())+'</div></div>';
   if(T.loading||!T.players.length){$('app').innerHTML='<main><div class="card pvc"><p>'+(CL.state==='err'?'⚠ '+esc(syncTxt()):'Connecting to the live results…')+'</p></div></main>';return;}
   let D;try{D=derive();}catch(e){$('app').innerHTML='<div class="card warn">Could not show the results.</div>';return;}
   ui.D=D;document.title=T.name+' – Live';
@@ -1400,8 +1399,8 @@ function renderPlayer(){
   h+='<div class="pvsearch"><input type="search" id="msearch-3k9p" placeholder="🔎 Find your name" value="'+esc(ui.mSearch||'')+'" autocomplete="off"></div>';
   if(ui.tab==='pm'){
     const q=(ui.mSearch||'').trim().toLowerCase();
-    const order=[];for(let r=Math.min(cur,D.R);r>=1;r--)order.push(r);
-    if(!done&&cur<D.R)order.unshift(cur+1);
+    const order=[Math.min(cur,D.R)];if(!done&&cur<D.R)order.push(cur+1);for(let r=Math.min(cur,D.R)-1;r>=1;r--)order.push(r);
+    h+='<div class="mlayout"><div class="mmain">';
     order.forEach(r=>{
       const all=D.t.rounds[r-1]||[];if(!all.length)return;
       let ms=all.filter(m=>!q||sideName(D,m.a).toLowerCase().includes(q)||sideName(D,m.b).toLowerCase().includes(q));
@@ -1410,6 +1409,7 @@ function renderPlayer(){
       h+=ms.length?ms.map(m=>'<div class="pm"><span class="pmid">'+esc(m.id)+'</span><div class="pmn">'+pvSide(D,m,m.a)+'<span class="vs">vs</span>'+pvSide(D,m,m.b)+'</div>'+pvStatus(D,m)+'</div>').join(''):'<p class="note">No matches for that name in this round.</p>';
       h+='</section>';
     });
+    h+='</div>'+sidebar(D)+'</div>';
   }else{
     const q=(ui.mSearch||'').trim().toLowerCase();
     h+='<div class="card pvc"><table class="pvst"><thead><tr><th>#</th><th>Player</th><th>'+(T.showByes?'W-L-B':'W-L')+'</th></tr></thead><tbody>';
