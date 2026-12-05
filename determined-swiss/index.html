@@ -118,6 +118,15 @@ h2::after{content:'';display:block;height:10px;margin-top:6px;background:var(--p
 .setgrp.display{border-left-color:#34718f;background:rgba(52,113,143,.12)}
 body.ro button[data-act]:not([data-act=tab]):not([data-act=mr]):not([data-act=mf]):not([data-act=hl]):not([data-act=sbpay]):not([data-act=sbopen]):not([data-act=gomatch]):not([data-act=gopay]):not([data-act=changelog]):not([data-act=dismissmsg]):not([data-act=csv]):not([data-act=print]):not([data-act=printpaths]):not([data-act=share]):not([data-act=shareclose]):not([data-act=sharecopy]):not([data-act=sharenative]):not([data-act=sharepng]):not([data-act=showguide]):not([data-act=hideguide]):not([data-act=win]){display:none!important}
 body.ro [data-act=win]{pointer-events:none;cursor:default}body.ro [data-ch],body.ro .setgrp,body.ro .ro-hide{display:none!important}
+.pvh{padding:4px 2px}.pvt{font-size:1.35rem;font-weight:800}.pvtabs button{flex:1;font-size:1.05rem}
+.pv{max-width:640px;margin:0 auto}.pvsum{margin:8px 2px}.pvsearch input{width:100%;font-size:1rem;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#ccc);margin:4px 0 10px}
+.pvr{margin:0 0 14px}.pvr h3{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:1.05rem}.pvr h3 small{font-weight:400;opacity:.75}.pvr .pvc2{margin-left:auto;font-weight:400;font-size:.85rem;opacity:.7}
+.pvr.next{opacity:.8}.pm{display:flex;align-items:center;gap:8px;padding:9px 10px;margin:5px 0;border-radius:10px;background:var(--card,#fff);border:1px solid var(--line,#ddd)}
+.pmid{font-size:.75rem;opacity:.6;min-width:34px}.pmn{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.vs{font-size:.75rem;opacity:.55}
+.ps.won{font-weight:800}.ps.lost{opacity:.55;text-decoration:line-through}.ps.tbd{font-style:italic;opacity:.6}.ps.me,tr.me td{background:#ffe9a8;color:#3a2a00;border-radius:4px;padding:0 3px}
+.pst{font-size:.75rem;padding:2px 8px;border-radius:999px;white-space:nowrap}.pst.done{background:#d6f0de;color:#145c2e}.pst.play{background:#fff1c7;color:#6b4a00}.pst.wait{background:#eee;color:#555}
+.pvst{width:100%;border-collapse:collapse}.pvst th,.pvst td{padding:8px 6px;border-bottom:1px solid var(--line,#ddd);text-align:left}.pvst td.num{font-variant-numeric:tabular-nums;white-space:nowrap}tr.wd td{opacity:.55}
+body.ro footer{display:none}
 .livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2e9d5b;margin-left:2px;vertical-align:middle}
 body.free .moneyonly,.confirm.ntfree .moneyonly,body.free .sp20,body.free .sp2{display:none!important}
 .feenote{background:rgba(217,180,74,.14);border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin:10px 0}.feenote .big{font-size:1.25rem;font-weight:800;color:var(--cream)}.feenote ul{margin:6px 0 0 18px;padding:0}
@@ -939,6 +948,8 @@ const CHANGELOG=[
  {v:'1.12.0',date:'2026-12-05',notes:[
   'New: tournaments now save automatically on this device. A refresh, a closed tab or a crash no longer loses anything, and your tournaments are back when you reopen the page. Saving a file is still a good backup.',
   'New: 📡 Live sharing. Put a tournament online and it syncs between your devices. You get a view-only Player link (standings, matches and payouts update live for players and spectators) and a private Director link that can enter results from another phone or computer.',
+  'New tournaments (and copies) go live automatically, so they sync online from the start. Older tournaments can be put online with 📡 Live > Go live.',
+  'The Player link opens a simple phone-friendly view with just two pages: the match list (current round first, winners marked, a Find your name search that highlights your matches) and live standings.',
   'Works offline: results entered without a connection are kept and sync when you are back online.']},
  {v:'1.11.0',date:'2026-11-25',notes:[
   'New: Bracket only tournaments. Pick “Bracket only” when creating a tournament (or tick it in Settings) to run the event with no entry fees, Club Fees, side pools or prizes. The Payouts tab and every dollar amount are hidden, and Standings rank by record.',
@@ -1098,6 +1109,7 @@ function renderWelcome(){
   $('app').innerHTML=h;window.scrollTo(0,0);
 }
 function render(){
+  if(ui.ro){renderPlayer();return;}
   if(ui.welcome){renderWelcome();return;}
   if(S.free&&ui.tab==='payouts')ui.tab='dashboard';if(ui.ro&&(ui.tab==='players'||ui.tab==='tournaments'))ui.tab='standings';
   document.body.classList.toggle('free',!!S.free);
@@ -1368,6 +1380,46 @@ document.addEventListener('keydown',function(e){
   e.preventDefault();
   askConfirm('Reloading will wipe out unsaved changes in '+n+' tournament'+(n===1?'':'s')+'. Choose Cancel, then use Save this tournament for each one first.','Reload anyway',function(){allowUnload=true;location.reload();});
 });
+
+/* ---------- Player view (view-only live link) ---------- */
+function pvStatus(D,m){if(m.winner!=null)return '<span class="pst done">✓</span>';const ok=s=>s.bye||s.pid!=null;return ok(m.a)&&ok(m.b)?'<span class="pst play">Playing</span>':'<span class="pst wait">Waiting</span>';}
+function pvSide(D,m,s){const nm=sideName(D,s),known=s.bye||s.pid!=null,won=m.winner!=null&&s.pid!=null&&m.winner===s.pid,lost=m.winner!=null&&!won;
+  const q=(ui.mSearch||'').trim().toLowerCase(),me=q&&known&&nm.toLowerCase().includes(q);
+  return '<span class="ps'+(won?' won':'')+(lost?' lost':'')+(known?'':' tbd')+(me?' me':'')+'">'+(won?'🏆 ':'')+esc(nm)+'</span>';}
+function renderPlayer(){
+  const T=S;document.body.classList.toggle('free',!!T.free);
+  if(ui.tab!=='ps')ui.tab='pm';
+  $('hdr').innerHTML='<div class="pvh"><div class="pvt">🎲 '+esc(T.name)+'</div><div class="note sync-st">'+esc(syncTxt())+'</div></div>'+
+    '<nav class="tabs pvtabs"><button data-act="tab" data-v="pm" class="'+(ui.tab==='pm'?'on':'')+'">🎲 Matches</button><button data-act="tab" data-v="ps" class="'+(ui.tab==='ps'?'on':'')+'">🏆 Standings</button></nav>';
+  if(T.loading||!T.players.length){$('app').innerHTML='<main><div class="card pvc"><p>'+(CL.state==='err'?'⚠ '+esc(syncTxt()):'Connecting to the live results…')+'</p></div></main>';return;}
+  let D;try{D=derive();}catch(e){$('app').innerHTML='<div class="card warn">Could not show the results.</div>';return;}
+  ui.D=D;document.title=T.name+' – Live';
+  const y=window.scrollY;let h='<main class="pv">';
+  const cur=+curRound(D),done=D.status==='Complete';
+  h+='<div class="pvsum note">'+D.n+' players · '+(done?'🏁 Tournament complete':'Round '+cur+' of '+D.R+' in play')+'</div>';
+  h+='<div class="pvsearch"><input type="search" id="msearch-3k9p" placeholder="🔎 Find your name" value="'+esc(ui.mSearch||'')+'" autocomplete="off"></div>';
+  if(ui.tab==='pm'){
+    const q=(ui.mSearch||'').trim().toLowerCase();
+    const order=[];for(let r=Math.min(cur,D.R);r>=1;r--)order.push(r);
+    if(!done&&cur<D.R)order.unshift(cur+1);
+    order.forEach(r=>{
+      const all=D.t.rounds[r-1]||[];if(!all.length)return;
+      let ms=all.filter(m=>!q||sideName(D,m.a).toLowerCase().includes(q)||sideName(D,m.b).toLowerCase().includes(q));
+      const dn=all.filter(m=>m.winner!=null).length,lbl=r===cur&&!done?'in play':r>cur?'up next':dn===all.length?'finished':'';
+      h+='<section class="pvr r'+r+(r>cur?' next':'')+'"><h3><span class="rn">'+r+'</span> Round '+r+(lbl?' <small>· '+lbl+'</small>':'')+'<span class="pvc2">'+dn+'/'+all.length+'</span></h3>';
+      h+=ms.length?ms.map(m=>'<div class="pm"><span class="pmid">'+esc(m.id)+'</span><div class="pmn">'+pvSide(D,m,m.a)+'<span class="vs">vs</span>'+pvSide(D,m,m.b)+'</div>'+pvStatus(D,m)+'</div>').join(''):'<p class="note">No matches for that name in this round.</p>';
+      h+='</section>';
+    });
+  }else{
+    const q=(ui.mSearch||'').trim().toLowerCase();
+    h+='<div class="card pvc"><table class="pvst"><thead><tr><th>#</th><th>Player</th><th>'+(T.showByes?'W-L-B':'W-L')+'</th></tr></thead><tbody>';
+    D.standings.forEach(x=>{const r=D.rec[x.id],me=q&&x.name.toLowerCase().includes(q);
+      h+='<tr class="'+(me?'me':'')+(x.withdrawn?' wd':'')+'"><td>'+D.rank[x.id]+'</td><td>'+esc(x.name)+(x.withdrawn?' <small class="note">(withdrew)</small>':'')+'</td><td class="num">'+recTxt(r)+'</td></tr>';});
+    h+='</tbody></table><p class="note" style="margin-top:8px">Ranked by total wins (a BYE counts as a win).</p></div>';
+  }
+  h+='<p class="note" style="text-align:center;margin:18px 0">Updates live · view only · v'+APP_VERSION+'</p></main>';
+  $('app').innerHTML=h;window.scrollTo(0,y);
+}
 /* ---------- Saving on this device + live online sync (v1.12.0) ----------
    FIREBASE SETTINGS: paste the values from your Firebase project (see README.txt).
    Leave apiKey empty to run in "this device only" mode. */
@@ -1446,13 +1498,13 @@ async function watch(T){
     paintSync();
   },e=>{CL.err=errTxt(e);CL.state='err';paintSync();});
 }
-async function goLive(T){
-  if(!CL.on){flash('Online sharing isn’t set up yet (see README).');render();return;}
-  ui.liveBusy=true;render();
+async function goLive(T,quiet){
+  if(!CL.on){if(!quiet){flash('Online sharing isn’t set up yet (see README).');render();}return;}
+  if(T.cid)return;ui.liveBusy=true;render();
   try{const uid=await cloudAuth(),f=CL.fs,cid=uuid4(),ek=(uuid4()+uuid4()).replace(/-/g,'');
     const b=f.writeBatch(CL.db);b.set(docT(cid),payload(T));b.set(f.doc(CL.db,'s',cid),{k:ek});b.set(f.doc(CL.db,'t',cid,'ed',uid),{k:ek});
-    await b.commit();T.cid=cid;T.ek=ek;T._pushed=T.updated;CL.state='ok';CL.err='';persistLocal();watch(T);flash('“'+T.name+'” is live. Share the links below.');
-  }catch(e){CL.err=errTxt(e);flash('Could not go live: '+CL.err+'.');}
+    await b.commit();T.cid=cid;T.ek=ek;T._pushed=T.updated;CL.state='ok';CL.err='';persistLocal();watch(T);if(!quiet)flash('“'+T.name+'” is live. Share the links below.');
+  }catch(e){CL.err=errTxt(e);CL.state='err';flash((quiet?'“'+T.name+'” is saved on this device but couldn’t go live yet: ':'Could not go live: ')+CL.err+'. Tap 📡 Live to try again.');}
   ui.liveBusy=false;render();
 }
 async function joinEdit(cid,ek){
@@ -1465,7 +1517,7 @@ async function joinEdit(cid,ek){
   }catch(e){CL.err=errTxt(e);flash('Could not open the director link: '+CL.err+'.');render();}
 }
 function startViewer(cid){
-  ui.ro=true;ui.welcome=false;ui.tab='standings';document.body.classList.add('ro');
+  ui.ro=true;ui.welcome=false;ui.tab='pm';document.body.classList.add('ro');
   LIB.length=0;const T=mkT({name:'Loading live results…',entry:0,sp20Entry:0,players:[],winners:{},paid:{},nextId:1});T.cid=cid;T.updated=new Date(0).toISOString();T.loading=true;LIB.push(T);S=T;
   CL.on&&watch(T);
 }
@@ -1546,7 +1598,7 @@ document.addEventListener('click',function(e){
       const fv=(id,d)=>{const v=parseFloat(($(id)||{}).value);return Number.isFinite(v)&&v>=0?v:d;};
       const fr=((document.querySelector('input[name="nt-type"]:checked')||{}).value==='free');
       const T=mkT({name:nm,free:fr,entry:fr?0:fv('nt-entry-1a7p',nr>=4?60:40),sp20Entry:fr?0:fv('nt-sp-2b8q',nr>=4?30:20),sp2Entry:fr?0:fv('nt-sp2-4d1s',nr>=4?15:10),clubFee:fr?0:fv('nt-club-3c9r',5),directorStipend:fr?0:fv('nt-stipend-8m2w',15),players:ps,nextId:nid,numRounds:nr,roundTo:(($('nt-round-7k3p')||{}).value==='1'?1:5),winAmt:fr?null:(function(){const v=parseFloat(($('nt-winamt-5p1z')||{}).value),e=fv('nt-entry-1a7p',nr>=4?60:40);return (Number.isFinite(v)&&v>0&&Math.abs(v-e*winFrac(nr))>0.004)?v:null;})(),clubName:(($('nt-clubname-6h2j')||{}).value||'').trim().slice(0,60),dirty:true});
-      dropPlaceholder();LIB.push(T);ui.tab='players';switchTo(T.id);flash('Created “'+T.name+'” with '+ps.length+' player'+(ps.length===1?'':'s')+'. Remember to save it to a file.');render();window.scrollTo(0,0);break;
+      dropPlaceholder();LIB.push(T);ui.tab='players';switchTo(T.id);flash('Created “'+T.name+'” with '+ps.length+' player'+(ps.length===1?'':'s')+'.'+(CL.on?' It is live: tap 📡 Live for the player link.':LOCAL_OK?'':' Remember to save it to a file.'));render();window.scrollTo(0,0);goLive(T,true);break;
     }
     case 'trename':{const T=LIB.find(x=>x.id===ui.modal.id),nm=($('rn-name-8b1q').value||'').trim();if(!nm){flash('Enter a name first.');render();break;}if(T){T.name=nm;T.dirty=true;T.updated=nowIso();}ui.modal=null;render();break;}
     case 'tcopy':{
@@ -1555,7 +1607,7 @@ document.addEventListener('click',function(e){
       const res=(document.querySelector('input[name="cp-mode"]:checked')||{}).value==='results';
       const c=JSON.parse(JSON.stringify(src));
       const T=mkT({name:nm,entry:c.entry,sp20Entry:c.sp20Entry,sp2Entry:c.sp2Entry,clubFee:c.clubFee,directorStipend:c.directorStipend,players:(res?c.players:c.players.map(p=>Object.assign({},p,{withdrawn:false}))),winners:res?c.winners:{},paid:res?c.paid:{},nextId:c.nextId,seedsRandomized:c.seedsRandomized,numRounds:c.numRounds,roundTo:c.roundTo,winAmt:c.winAmt,clubName:c.clubName,free:c.free,showByes:c.showByes,dirty:true});
-      LIB.push(T);ui.modal=null;flash('Added “'+T.name+'” ('+(res?'roster with results':'roster only')+'). Remember to save it to a file.');render();break;
+      LIB.push(T);ui.modal=null;flash('Added “'+T.name+'” ('+(res?'roster with results':'roster only')+').'+(LOCAL_OK?'':' Remember to save it to a file.'));render();goLive(T,true);break;
     }
     case 'mreplace':{const m=ui.modal,i=LIB.findIndex(x=>x.id===m.T.id);if(i>=0)LIB[i]=m.T;else LIB.push(m.T);switchTo(m.T.id);flash('Replaced the tournament with the version from “'+m.fn+'”.');render();break;}
     case 'mkeep':{const m=ui.modal;m.T.id=newId();m.T.name+=' (imported)';LIB.push(m.T);switchTo(m.T.id);flash('Kept both: the file’s version was added as “'+m.T.name+'”.');render();break;}
