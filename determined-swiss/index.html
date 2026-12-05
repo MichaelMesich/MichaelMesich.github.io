@@ -116,6 +116,9 @@ h2::after{content:'';display:block;height:10px;margin-top:6px;background:var(--p
 .setgrp h4{margin:0 0 8px;font-size:1rem;color:var(--cream)}.setgrp h4 .note{font-weight:400;font-size:.8rem}
 .setgrp.event{border-left-color:#2e7d5a;background:rgba(46,125,90,.10)}
 .setgrp.display{border-left-color:#34718f;background:rgba(52,113,143,.12)}
+body.ro button[data-act]:not([data-act=tab]):not([data-act=mr]):not([data-act=mf]):not([data-act=hl]):not([data-act=sbpay]):not([data-act=sbopen]):not([data-act=gomatch]):not([data-act=gopay]):not([data-act=changelog]):not([data-act=dismissmsg]):not([data-act=csv]):not([data-act=print]):not([data-act=printpaths]):not([data-act=share]):not([data-act=shareclose]):not([data-act=sharecopy]):not([data-act=sharenative]):not([data-act=sharepng]):not([data-act=showguide]):not([data-act=hideguide]):not([data-act=win]){display:none!important}
+body.ro [data-act=win]{pointer-events:none;cursor:default}body.ro [data-ch],body.ro .setgrp,body.ro .ro-hide{display:none!important}
+.livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2e9d5b;margin-left:2px;vertical-align:middle}
 body.free .moneyonly,.confirm.ntfree .moneyonly,body.free .sp20,body.free .sp2{display:none!important}
 .feenote{background:rgba(217,180,74,.14);border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin:10px 0}.feenote .big{font-size:1.25rem;font-weight:800;color:var(--cream)}.feenote ul{margin:6px 0 0 18px;padding:0}
 .ntcols{display:grid;grid-template-columns:1fr;gap:0 14px;align-items:start}.ntcols .setgrp{margin:10px 0}
@@ -727,7 +730,7 @@ function makeDemo(){
 const mo=h=>S.free?'':h;
 function viewDashboard(D){
   const p=D.pay,t=D.t;
-  let h=nextSteps(D)+'<div class="grid kpis">'+
+  let h=(ui.ro?'':nextSteps(D))+'<div class="grid kpis">'+
    kpi('Players',D.n,S.players.some(p=>p.withdrawn)?S.players.filter(p=>p.withdrawn).length+' withdrawn':'4 or more players')+
    mo(kpi('Prize Pool',money(p.pool),D.n+' × '+money(S.entry)))+
    mo(kpiC('Side Pool A',money(p.spPoolA),S.players.filter(x=>x.sp20).length+' × '+money(S.sp20Entry),'spAk'))+
@@ -765,7 +768,7 @@ function viewDashboard(D){
    '<p class="note">Win payout per match win = '+money(D.pay.win)+(Math.abs(D.pay.win-D.pay.winExact)>0.004?' (standard '+stdPct(S.numRounds)+'% of entry = '+money(D.pay.winExact)+', rounded to the nearest '+(D.pay.rt>1?'$5':'dollar')+')':(S.winAmt!=null?' (custom amount)':' ('+stdPct(S.numRounds)+'% of entry)'))+'. A BYE counts as a win and is paid.'+(D.pay.rt>1?' Bonus Pool and side pool shares are rounded down to a multiple of $5; any small remainder is shown on the Payouts tab.':'')+'</p></div>'+
 
    '<div class="setgrp club moneyonly"><h4>🏛 Club settings <span class="note">— set by your club; they decide what goes to the club, not the prizes</span></h4><div class="row"><div><label class="f" for="set-club-name-3k8d">Club name (shown on the shared results card)</label><input type="text" id="set-club-name-3k8d" maxlength="60" data-ch="set" data-k="clubName" value="'+esc(S.clubName||'')+'" placeholder="e.g. Your club or group name"></div><div><label class="f" for="set-club-6c1f">Club Fee per player ($)</label><input type="number" min="0" step="0.01" id="set-club-6c1f" data-ch="set" data-k="clubFee" value="'+(S.clubFee||0)+'" style="width:130px"></div><div><label class="f" for="set-stipend-4t7y">Director Stipend ($)</label><input type="number" min="0" step="1" id="set-stipend-4t7y" data-ch="set" data-k="directorStipend" value="'+(S.directorStipend==null?15:S.directorStipend)+'" style="width:130px"></div></div><p class="note">Net Club Fees = Club Fee × players − Director Stipend. Neither changes any payout.</p></div></div>';
-  h+='<div class="card"><h3>Quick actions</h3><div class="row" style="margin-top:10px"><button class="btn gold" data-act="save">💾 Save this tournament</button><button class="btn" data-act="open">📂 Open file</button><button class="btn" data-act="randseeds"'+(playBegun()?' disabled':'')+'>🎲 Roll seeds</button><button class="btn moneyonly" data-act="gopay">🖨 Payout sheet</button><button class="btn" data-act="csv">⬇ Export CSV</button>'+(ui.hideGuide?'<button class="btn" data-act="showguide">🧭 Show next-step guide</button>':'')+'<button class="btn" data-act="saveas" title="Save to a new file instead of overwriting the last one">💾 Save as new file…</button></div><div class="row" style="margin-top:10px"><label class="f" for="remind-7x3k" style="margin:0">⏰ Save reminder</label><select id="remind-7x3k" style="max-width:220px">'+[[3,'every 3 results'],[5,'every 5 results'],[10,'every 10 results'],[0,'off']].map(o=>'<option value="'+o[0]+'"'+(ui.remindEvery===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div><div class="row" style="margin-top:10px"><button class="btn danger" data-act="clrwin">Clear all winners</button><button class="btn danger" data-act="clrall">Clear players &amp; winners</button></div><p class="note" style="margin-top:10px">This page remembers nothing between reloads. Save the file to keep your work.</p>'+(playBegun()?'<p class="note">Clear all winners first to re-randomize</p>':'')+'</div>';
+  h+='<div class="card ro-hide"><h3>Quick actions</h3><div class="row" style="margin-top:10px"><button class="btn gold" data-act="save">💾 Save this tournament</button><button class="btn" data-act="open">📂 Open file</button><button class="btn" data-act="randseeds"'+(playBegun()?' disabled':'')+'>🎲 Roll seeds</button><button class="btn moneyonly" data-act="gopay">🖨 Payout sheet</button><button class="btn" data-act="csv">⬇ Export CSV</button>'+(ui.hideGuide?'<button class="btn" data-act="showguide">🧭 Show next-step guide</button>':'')+'<button class="btn" data-act="saveas" title="Save to a new file instead of overwriting the last one">💾 Save as new file…</button></div><div class="row" style="margin-top:10px"><label class="f" for="remind-7x3k" style="margin:0">⏰ Save reminder</label><select id="remind-7x3k" style="max-width:220px">'+[[3,'every 3 results'],[5,'every 5 results'],[10,'every 10 results'],[0,'off']].map(o=>'<option value="'+o[0]+'"'+(ui.remindEvery===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div><div class="row" style="margin-top:10px"><button class="btn danger" data-act="clrwin">Clear all winners</button><button class="btn danger" data-act="clrall">Clear players &amp; winners</button></div><p class="note" style="margin-top:10px">This page remembers nothing between reloads. Save the file to keep your work.</p>'+(playBegun()?'<p class="note">Clear all winners first to re-randomize</p>':'')+'</div>';
   return h+'</div>';
 }
 function viewPlayers(D){
@@ -881,6 +884,7 @@ function viewRules(D){
   '<h3 style="margin-top:14px">Format</h3><ul>'+
   '<li><b>Rounds:</b> choose 3, 4 or 5 rounds when you create a tournament, or in Settings before play starts. Every pairing is one backgammon match. Everyone plays in every round.</li>'+
   '<li><b>Players:</b> 4 or more, each with a unique name (“BYE” is reserved). In each round half the players, rounded up, play matches. With an odd number of players, one player gets a BYE, which counts as a win and never as a loss.</li>'+
+  '<li><b>Saving &amp; live sharing:</b> everything saves automatically on this device. Use 📡 Live to put a tournament online: it then syncs between your devices, and you get a view-only <b>Player link</b> for players and spectators and a private <b>Director link</b> that can enter results. Results entered offline sync when the connection comes back. Saving a file now and then keeps a backup.</li>'+
   '<li><b>Bracket only:</b> choose “Bracket only” when you create a tournament (or tick it in Settings) to run the event with no entry fees, Club Fees, side pools or prizes. The Payouts tab and all money amounts are hidden, and the Standings rank everyone by record (wins, then fewest losses). Pairings work exactly the same.</li>'+
   '<li><b>BYEs in the record:</b> a BYE counts as a win, both for ranking and for payouts. Tick “Show record as Wins-Losses-BYEs” (Settings or Standings) to see the record as W-L-B, where W is the wins actually played and B is the BYEs, for example “2-1-1”. Total wins are still W + B (3 in that example), so the ranking does not change.</li>'+
   '<li><b>Which format?</b> 3 rounds suits smaller fields. 4 rounds is a good middle choice and works best with 16 or more players. 5 rounds works best with 32 or more players; smaller fields may meet the same opponent again in the last rounds (flagged “rematch”).</li>'+
@@ -930,8 +934,12 @@ function ntFeeNote(){const o=$('nt-feenote');if(!o)return;const g=id=>parseFloat
 function ntWinPrev(){const o=$('nt-winprev');if(!o)return;const r=document.querySelector('input[name="nt-rounds"]:checked'),R=normR(r&&r.value),e=parseFloat(($('nt-entry-1a7p')||{}).value)||0,v=parseFloat(($('nt-winamt-5p1z')||{}).value),mx=Math.floor(e*200/R)/100;{const wf=$('nt-winamt-5p1z');if(wf&&wf.dataset.edited!=='1')wf.value=Math.round(e*winFrac(R)*100)/100;}const v2=parseFloat(($('nt-winamt-5p1z')||{}).value),a=Number.isFinite(v2)&&v2>0?Math.min(v2,mx):e*winFrac(R),pc=e>0?Math.round(a/e*1000)/10:0;const bad=Number.isFinite(v2)&&v2>mx+0.004,wf2=$('nt-winamt-5p1z');if(wf2)wf2.classList.toggle('wbad',bad);o.className=bad?'wbadtxt':'note';o.style.color='';o.textContent=bad?('⚠ Too high: the prize pool can only cover about '+money(mx)+' per win (a little less with an odd number of players), so it would be paid at or below that. The standard is '+money(e*winFrac(R))+'. Please lower it.'):'= '+pc+'% of the entry'+(Math.abs(a-e*winFrac(R))<0.004?' (standard)':'')+(Number.isFinite(v2)&&v2>mx?' — limited to the maximum':'')+'. The most the prize pool can cover is '+money(mx)+' ('+(e>0?Math.round(mx/e*1000)/10:0)+'%) with an even number of players.';if(!bad&&a>winSafe(e,R)+0.004){o.className='wbadtxt';o.style.color='#f0d98a';o.textContent+='  ⚠ Heads-up: '+money(a)+' will not work with an odd number of players (for example, 13 players would only cover '+money(Math.floor(e*13/(R*7)*100)/100)+'). To be safe for any field size, use '+money(winSafe(e,R))+' or less.';}else{o.style.color='';}}
 /* ---------- Render ---------- */
 /* ---------- Version & changelog (update APP_VERSION and add an entry at the TOP of CHANGELOG for every release) ---------- */
-const APP_VERSION='1.11.0';
+const APP_VERSION='1.12.0';
 const CHANGELOG=[
+ {v:'1.12.0',date:'2026-12-05',notes:[
+  'New: tournaments now save automatically on this device. A refresh, a closed tab or a crash no longer loses anything, and your tournaments are back when you reopen the page. Saving a file is still a good backup.',
+  'New: 📡 Live sharing. Put a tournament online and it syncs between your devices. You get a view-only Player link (standings, matches and payouts update live for players and spectators) and a private Director link that can enter results from another phone or computer.',
+  'Works offline: results entered without a connection are kept and sync when you are back online.']},
  {v:'1.11.0',date:'2026-11-25',notes:[
   'New: Bracket only tournaments. Pick “Bracket only” when creating a tournament (or tick it in Settings) to run the event with no entry fees, Club Fees, side pools or prizes. The Payouts tab and every dollar amount are hidden, and Standings rank by record.',
   'Standings: with the BYE display on, players with the same total wins are ranked with no-BYE records above records that include BYEs. New: “Show record as Wins-Losses-BYEs” (Settings or Standings). The record reads W-L-B, for example 2-1-1, where W is the wins actually played. A BYE still counts as a win, so total wins (W + B) decide the ranking and the payouts. It also shows in Live Standings, the shared results card and the CSV export.']},
@@ -1091,15 +1099,15 @@ function renderWelcome(){
 }
 function render(){
   if(ui.welcome){renderWelcome();return;}
-  if(S.free&&ui.tab==='payouts')ui.tab='dashboard';
+  if(S.free&&ui.tab==='payouts')ui.tab='dashboard';if(ui.ro&&(ui.tab==='players'||ui.tab==='tournaments'))ui.tab='standings';
   document.body.classList.toggle('free',!!S.free);
   const y=window.scrollY;
   let D;
   try{D=derive();}catch(e){D=null;$('app').innerHTML='<div class="card warn">Internal error: '+esc(e.message)+'</div>';return;}
   ui.D=D;document.title=S.name+' – Backgammon Determined Swiss Tournament Manager';
   $('hdr').innerHTML='<div class="titlerow"><div class="brand"><span class="logo">🎲⚪⚫</span><div><h1>'+esc(S.name)+'</h1><small>Determined Swiss Format Tournament Generator · <button class="linkbtn" data-act="changelog" title="See what’s new">'+vtag()+'</button></small></div></div>'+
-   '<div class="hbtns">'+switcher(D)+'<button class="btn" data-act="tnew">➕ New tournament</button><button class="btn gold" data-act="save">💾 Save this tournament'+(S.dirty?' <span class="dot" title="Unsaved changes"></span>':'')+'</button><button class="btn" data-act="open">📂 Open file</button></div></div>'+hdrNote()+
-   '<nav class="tabs" aria-label="Sections">'+TABS.filter(t=>!(S.free&&t[0]==='payouts')).map(t=>'<button data-act="tab" data-v="'+t[0]+'" class="'+(ui.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</nav>';
+   (ui.ro?'<div class="hbtns"><span class="tag">👀 View only · live</span></div></div>':'<div class="hbtns">'+switcher(D)+'<button class="btn" data-act="live" title="Share live links and sync online">📡 Live'+(S.cid?' <span class="livedot"></span>':'')+'</button><button class="btn" data-act="tnew">➕ New tournament</button><button class="btn gold" data-act="save">💾 Save this tournament'+(S.dirty?' <span class="dot" title="Unsaved changes"></span>':'')+'</button><button class="btn" data-act="open">📂 Open file</button></div></div>')+hdrNote()+
+   '<nav class="tabs" aria-label="Sections">'+TABS.filter(t=>!(S.free&&t[0]==='payouts')&&!(ui.ro&&(t[0]==='players'||t[0]==='tournaments'))).map(t=>'<button data-act="tab" data-v="'+t[0]+'" class="'+(ui.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</nav>';
   let h='';
   h+=shareHtml(D);h+=modalHtml();if(ui.confirm)h+='<div class="confirm no-print" role="alertdialog"><b>Please confirm</b><p style="margin:6px 0">'+esc(ui.confirm.msg)+'</p><div class="row"><button class="btn danger" data-act="doconfirm">'+esc(ui.confirm.okLabel)+'</button><button class="btn" data-act="cancelconfirm">Cancel</button></div></div>';
   if(ui.msg)h+='<div class="flash no-print">'+esc(ui.msg)+' <button class="btn sm" data-act="dismissmsg">OK</button></div>';
@@ -1108,10 +1116,11 @@ function render(){
   h+=remindHtml();
   h+='<main>';
   const v={dashboard:viewDashboard,players:viewPlayers,matches:viewMatches,standings:viewStandings,payouts:viewPayouts,rules:viewRules,tournaments:viewTournaments}[ui.tab];
-  h+=v(D)+'</main><p class="note no-print" style="margin-top:24px;text-align:center">Everything is computed live from the roster and winner entries. Not saved between reloads.</p>';
+  h+=v(D)+'</main><p class="note no-print" style="margin-top:24px;text-align:center">Everything is computed live from the roster and winner entries. '+(ui.ro?'This is a view-only live copy.':LOCAL_OK?'Saved automatically on this device'+(S.cid?' and online':'')+'.':'Not saved between reloads.')+'</p>';
   h+=footerHtml();
   $('app').innerHTML=h;
   window.scrollTo(0,y);
+  scheduleSync();
 }
 /* ---------- Tournament library ---------- */
 function ymd(iso){const d=new Date(iso),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
@@ -1133,12 +1142,14 @@ function summarize(T){
 function switchTo(id){const T=LIB.find(x=>x.id===id);if(!T)return;S=T;ui.seedToast=null;ui.confirm=null;ui.modal=null;ui.msg='';ui.newName='';ui.paste='';ui.mRound='all';ui.mFilter='all';ui.mSearch='';ui.hl=null;render();}
 function switcher(D){return '<select id="tsw-5n2j" aria-label="Switch tournament" style="max-width:280px">'+LIB.map(T=>'<option value="'+esc(T.id)+'"'+(T===S?' selected':'')+'>'+(T.dirty?'● ':'')+esc(T.name)+' — '+esc(summarize(T).status)+'</option>').join('')+'</select>'+stBadge(D.status);}
 function remindHtml(){
+  if(LOCAL_OK||ui.ro)return '';
   const n=ui.remindEvery;if(!n||ui.welcome)return '';
   const c=S.sinceSave||0,next=S.nextRemind||n;
   if(c<next)return '';
   return '<div class="banner no-print" role="status"><span>⏰ <b>'+c+' result'+(c===1?'':'s')+' entered since your last save.</b> Save now so nothing is lost if this page closes.</span><span class="row"><button class="btn sm gold" data-act="save">💾 Save now</button><button class="btn sm" data-act="remindlater">Remind me later</button></span></div>';
 }
 function hdrNote(){
+  if(ui.ro||LOCAL_OK)return '<div class="note" style="margin-top:6px"><span class="sync-st">'+esc(syncTxt())+'</span>'+(ui.ro?'':(S.savedAt?' · Backup file saved '+hhmm(S.savedAt):'')+' · Save a file now and then as a backup.')+'</div>';
   const un=LIB.filter(x=>x.dirty);let h='';
   if(un.length)h+='<div class="banner" role="status"><span>⚠ <b>You have unsaved tournaments — save before closing</b></span><span class="row">'+un.map(x=>'<button class="btn sm gold" data-act="tsave" data-id="'+esc(x.id)+'">💾 Save “'+esc(x.name)+'”</button>').join('')+'</span></div>';
   return h+'<div class="note" style="margin-top:6px">'+(S.savedAt?'Last saved '+hhmm(S.savedAt)+' · ':'')+'Tournaments are kept in this page’s memory only — save files to keep them.</div>';
@@ -1325,6 +1336,7 @@ function modalHtml(){
     '<label class="f"><input type="radio" name="nt-mode" value="paste"> Paste names (one per line, 4 or more players)</label><textarea id="nt-paste-6p4w" placeholder="Alice&#10;Bob&#10;Carol"></textarea><div class="row" style="margin-top:6px"><label class="f" for="nt-n-4h8z" style="margin:0">How many players?</label><input type="number" id="nt-n-4h8z" min="4" max="5000" value="16" style="width:100px"><button class="btn sm" type="button" data-act="ntsample">🎲 Add random players</button></div><p class="note" style="margin:6px 0 0">Fills the list above with fun made-up names. Handy for a practice run. You can edit the names afterwards.</p></div></fieldset>'+
     btns('tcreate','Create tournament'));
   }
+  if(m.type==='live')return wrap('📡 Live sharing · “'+esc(S.name)+'”',liveHtml()+'<div class="row" style="margin-top:8px"><button class="btn" data-act="mclose">Close</button></div>');
   if(m.type==='rename'){const T=LIB.find(x=>x.id===m.id);if(!T)return '';return wrap('Rename tournament','<label class="f" for="rn-name-8b1q" style="margin-top:8px">New name</label><input type="text" id="rn-name-8b1q" value="'+esc(T.name)+'"><div style="height:10px"></div>'+btns('trename','Save name'));}
   if(m.type==='copy'){const T=LIB.find(x=>x.id===m.id);if(!T)return '';return wrap('Make a copy of “'+esc(T.name)+'”','<label class="f" for="cp-name-2x8r" style="margin-top:8px">Name for the copy</label><input type="text" id="cp-name-2x8r" value="'+esc(T.name+' (copy)')+'"><div style="margin:10px 0"><label class="f"><input type="radio" name="cp-mode" value="roster" checked> Roster only (no results)</label><label class="f"><input type="radio" name="cp-mode" value="results"> Roster with results</label></div>'+btns('tcopy','Make copy'));}
   if(m.type==='replace'){const ex=LIB.find(x=>x.id===m.T.id);return wrap('Tournament already here','<p style="margin:6px 0">“'+esc(ex?ex.name:m.T.name)+'” is already in this page. Replace it with the version in “'+esc(m.fn)+'”, or keep both?</p><div class="row"><button class="btn danger" data-act="mreplace">Replace</button><button class="btn gold" data-act="mkeep">Keep both</button><button class="btn" data-act="mclose">Cancel</button></div>');}
@@ -1347,15 +1359,138 @@ function viewTournaments(){
   return h+'</div>';
 }
 let allowUnload=false;
-window.addEventListener('beforeunload',function(e){if(!allowUnload&&LIB.some(t=>t.dirty)){e.preventDefault();e.returnValue='';return '';}});
+window.addEventListener('beforeunload',function(e){if(!allowUnload&&!LOCAL_OK&&!ui.ro&&LIB.some(t=>t.dirty)){e.preventDefault();e.returnValue='';return '';}});
 /* F5 / Ctrl+R / Cmd+R: show our own confirmation first (the browser's refresh button itself can only show the browser's generic warning above) */
 document.addEventListener('keydown',function(e){
   const k=(e.key||'').toLowerCase();
   if(!(k==='f5'||((e.ctrlKey||e.metaKey)&&k==='r')))return;
-  const n=LIB.filter(t=>t.dirty).length;if(!n||ui.welcome)return;
+  const n=LIB.filter(t=>t.dirty).length;if(!n||ui.welcome||LOCAL_OK||ui.ro)return;
   e.preventDefault();
   askConfirm('Reloading will wipe out unsaved changes in '+n+' tournament'+(n===1?'':'s')+'. Choose Cancel, then use Save this tournament for each one first.','Reload anyway',function(){allowUnload=true;location.reload();});
 });
+/* ---------- Saving on this device + live online sync (v1.12.0) ----------
+   FIREBASE SETTINGS: paste the values from your Firebase project (see README.txt).
+   Leave apiKey empty to run in "this device only" mode. */
+const FIREBASE_CONFIG={apiKey:'AIzaSyA-LFZcnRgfAw0xlAlpNRadZnwHxxdaaqg',authDomain:'determined-swiss.firebaseapp.com',projectId:'determined-swiss',storageBucket:'determined-swiss.firebasestorage.app',messagingSenderId:'708791846849',appId:'1:708791846849:web:da7759abd768e8a388d140'};
+/* Hosted address used for live links when the page is opened from a file, e.g. 'https://you.github.io/determined-swiss/' */
+const SITE_URL='';
+const LS_KEY='ds-swiss-lib-v1',FBV='10.12.2',FBB='https://www.gstatic.com/firebasejs/'+FBV+'/';
+let LOCAL_OK=false;try{localStorage.setItem('ds-swiss-t','1');localStorage.removeItem('ds-swiss-t');LOCAL_OK=true;}catch(e){}
+const CL={on:!!FIREBASE_CONFIG.apiKey,ready:null,fs:null,db:null,uid:null,err:'',state:'',subs:{},timers:{}};
+const uuid4=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+const isUuid=s=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s||'');
+const errTxt=e=>{const c=e&&(e.code||e.message)||'unknown';return /permission/.test(c)?'the database rules blocked it (check that the rules are published and Anonymous sign-in is turned on)':/unavailable|network/.test(c)?'no connection':/admin-restricted|operation-not-allowed/.test(c)?'Anonymous sign-in is not turned on in Firebase':c;};
+let persistTimer=null;
+function persistLocal(){
+  if(!LOCAL_OK||ui.ro)return;
+  try{const list=LIB.filter(T=>!T.placeholder).map(T=>({d:tData(T),m:{cid:T.cid||null,ek:T.ek||null,dirty:!!T.dirty,savedAt:T.savedAt||null}}));
+    localStorage.setItem(LS_KEY,JSON.stringify({cur:S&&S.id,list}));}catch(e){}
+}
+function restoreLocal(){
+  if(!LOCAL_OK)return false;let o;try{o=JSON.parse(localStorage.getItem(LS_KEY)||'null');}catch(e){return false;}
+  if(!o||!Array.isArray(o.list)||!o.list.length)return false;
+  const ts=[];o.list.forEach(x=>{try{const T=fromData(x.d),m=x.m||{};T.cid=isUuid(m.cid)?m.cid:null;T.ek=typeof m.ek==='string'?m.ek:null;T.dirty=!!m.dirty;T.savedAt=m.savedAt||null;T._pushed=T.updated;ts.push(T);}catch(e){}});
+  if(!ts.length)return false;
+  LIB.length=0;ts.forEach(T=>LIB.push(T));S=LIB.find(T=>T.id===o.cur)||LIB[0];ui.welcome=false;return true;
+}
+async function cloudReady(){
+  if(!CL.on)throw new Error('not set up');
+  if(!CL.ready)CL.ready=(async()=>{const appM=await import(FBB+'firebase-app.js');CL.fs=await import(FBB+'firebase-firestore.js');const app=appM.initializeApp(FIREBASE_CONFIG);
+    try{CL.db=CL.fs.initializeFirestore(app,{localCache:CL.fs.persistentLocalCache()});}catch(e){CL.db=CL.fs.getFirestore(app);}return true;})().catch(e=>{CL.ready=null;throw e;});
+  return CL.ready;
+}
+async function cloudAuth(){
+  await cloudReady();if(CL.uid)return CL.uid;
+  const A=await import(FBB+'firebase-auth.js'),auth=A.getAuth();
+  if(auth.authStateReady)await auth.authStateReady();
+  CL.uid=auth.currentUser?auth.currentUser.uid:(await A.signInAnonymously(auth)).user.uid;return CL.uid;
+}
+const docT=cid=>CL.fs.doc(CL.db,'t',cid);
+const payload=T=>({name:String(T.name||'Tournament').slice(0,120),data:JSON.stringify(tData(T)),updated:Date.parse(T.updated)||Date.now(),v:1});
+function siteBase(){if(isWeb())return location.origin+location.pathname;return SITE_URL||'';}
+const viewLink=T=>siteBase()?siteBase()+'?v='+T.cid:'';
+const editLink=T=>siteBase()?siteBase()+'?t='+T.cid+'&k='+T.ek:'';
+function syncTxt(T){
+  T=T||S;
+  if(ui.ro)return S.loading&&CL.state!=='err'?'Connecting to the live results…':CL.state==='err'?'⚠ Can’t reach the live results ('+CL.err+')':CL.state==='cache'?'⚠ Offline – showing the last results received':'🟢 Live – updates automatically';
+  const loc=LOCAL_OK?'Saved on this device':'Not saved on this device (this viewer blocks it) – save a file';
+  if(!T||!T.cid)return loc;
+  return loc+' · '+(CL.state==='err'?'⚠ Not synced online: '+CL.err:CL.state==='pending'?'Syncing…':CL.state==='cache'?'Offline – will sync when connected':'🟢 Live online');
+}
+function paintSync(){document.querySelectorAll('.sync-st').forEach(el=>{el.textContent=syncTxt();});}
+function push(T){
+  if(!CL.on||!T.cid||!T.ek||ui.ro)return;
+  clearTimeout(CL.timers[T.id]);CL.state='pending';paintSync();
+  CL.timers[T.id]=setTimeout(async()=>{
+    try{await cloudAuth();const p=payload(T);T._pushed=T.updated;
+      CL.fs.setDoc(docT(T.cid),p).then(()=>{CL.state='ok';CL.err='';paintSync();}).catch(e=>{CL.err=errTxt(e);CL.state='err';T._pushed=null;paintSync();});
+    }catch(e){CL.err=errTxt(e);CL.state='err';paintSync();}
+  },700);
+}
+function applyRemote(T,d){
+  let x;try{x=JSON.parse(d.data);loadData(x,T);}catch(e){return false;}
+  T.updated=new Date(d.updated||Date.now()).toISOString();T._pushed=T.updated;T.loading=false;
+  if(T===S){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=='msearch-3k9p'&&!ui.ro){ui.remotePending=true;}else render();}
+  else render();
+  return true;
+}
+async function watch(T){
+  if(!CL.on||!T.cid||CL.subs[T.cid])return;CL.subs[T.cid]='…';
+  try{await cloudReady();}catch(e){CL.subs[T.cid]=null;CL.err=errTxt(e);CL.state='err';paintSync();return;}
+  CL.subs[T.cid]=CL.fs.onSnapshot(docT(T.cid),{includeMetadataChanges:true},snap=>{
+    if(snap.metadata.hasPendingWrites)return;
+    CL.state=snap.metadata.fromCache?'cache':'ok';
+    if(!snap.exists()){if(ui.ro){CL.state='err';CL.err='this tournament was not found';}paintSync();return;}
+    const d=snap.data(),ru=+d.updated||0,lu=Date.parse(T.updated)||0;
+    if(ru>lu)applyRemote(T,d);else if(lu>ru&&T.ek&&!ui.ro){T._pushed=null;push(T);}
+    paintSync();
+  },e=>{CL.err=errTxt(e);CL.state='err';paintSync();});
+}
+async function goLive(T){
+  if(!CL.on){flash('Online sharing isn’t set up yet (see README).');render();return;}
+  ui.liveBusy=true;render();
+  try{const uid=await cloudAuth(),f=CL.fs,cid=uuid4(),ek=(uuid4()+uuid4()).replace(/-/g,'');
+    const b=f.writeBatch(CL.db);b.set(docT(cid),payload(T));b.set(f.doc(CL.db,'s',cid),{k:ek});b.set(f.doc(CL.db,'t',cid,'ed',uid),{k:ek});
+    await b.commit();T.cid=cid;T.ek=ek;T._pushed=T.updated;CL.state='ok';CL.err='';persistLocal();watch(T);flash('“'+T.name+'” is live. Share the links below.');
+  }catch(e){CL.err=errTxt(e);flash('Could not go live: '+CL.err+'.');}
+  ui.liveBusy=false;render();
+}
+async function joinEdit(cid,ek){
+  try{const uid=await cloudAuth(),f=CL.fs;await f.setDoc(f.doc(CL.db,'t',cid,'ed',uid),{k:ek});
+    const snap=await f.getDoc(docT(cid));if(!snap.exists())throw {code:'not-found',message:'that tournament was not found'};
+    const d=snap.data();let T=LIB.find(x=>x.cid===cid);
+    if(T){if((+d.updated||0)>(Date.parse(T.updated)||0))applyRemote(T,d);T.ek=ek;}
+    else{T=fromData(JSON.parse(d.data));if(LIB.some(x=>x.id===T.id))T.id=newId();T.cid=cid;T.ek=ek;T.updated=new Date(d.updated||Date.now()).toISOString();T._pushed=T.updated;T.dirty=false;dropPlaceholder();LIB.push(T);}
+    CL.state='ok';watch(T);switchTo(T.id);flash('Opened “'+T.name+'” as a director. Results you enter are shared live.');render();
+  }catch(e){CL.err=errTxt(e);flash('Could not open the director link: '+CL.err+'.');render();}
+}
+function startViewer(cid){
+  ui.ro=true;ui.welcome=false;ui.tab='standings';document.body.classList.add('ro');
+  LIB.length=0;const T=mkT({name:'Loading live results…',entry:0,sp20Entry:0,players:[],winners:{},paid:{},nextId:1});T.cid=cid;T.updated=new Date(0).toISOString();T.loading=true;LIB.push(T);S=T;
+  CL.on&&watch(T);
+}
+function scheduleSync(){
+  if(ui.ro)return;
+  clearTimeout(persistTimer);persistTimer=setTimeout(persistLocal,250);
+  if(!CL.on)return;
+  LIB.forEach(T=>{if(T.cid&&T.ek){if(!CL.subs[T.cid])watch(T);if(T.updated!==T._pushed)push(T);}});
+}
+function liveHtml(){
+  const T=S;let b='';
+  if(!CL.on)return '<p style="margin:6px 0">Online sharing isn’t set up yet. Once the Firebase settings are added to the page (see the README in the web hosting files), you can share live links. Everything still saves on this device.</p>';
+  if(!T.cid){
+    b+='<p style="margin:6px 0">Put this tournament online so it syncs between your devices and players can follow along live. You get two links:</p><ul style="margin:4px 0 8px 18px"><li><b>Player link</b> – view only: standings, matches and payouts, updating live.</li><li><b>Director link</b> – can enter results. Share it only with people helping you run the event.</li></ul>';
+    b+='<button class="btn gold" data-act="golive"'+(ui.liveBusy?' disabled':'')+'>'+(ui.liveBusy?'Going live…':'📡 Go live')+'</button>';
+    return b;
+  }
+  const row=(lbl,note,url,k)=>'<div style="margin:10px 0"><b>'+lbl+'</b><div class="note">'+note+'</div>'+(url?'<input type="text" readonly value="'+esc(url)+'" style="width:100%;margin:4px 0" onclick="this.select()"><div class="row"><button class="btn sm gold" data-act="livecopy" data-v="'+k+'">📋 Copy</button>'+(navigator.share?'<button class="btn sm" data-act="liveshare" data-v="'+k+'">📤 Share…</button>':'')+'<a class="btn sm" href="sms:?&body='+encodeURIComponent(liveMsg(k))+'">💬 Text</a><a class="btn sm" href="mailto:?subject='+encodeURIComponent(T.name)+'&body='+encodeURIComponent(liveMsg(k))+'">✉️ Email</a></div>':'<div class="note warn">Links work from the hosted web address. Open the tournament there (or set SITE_URL in the page) to get them.</div>')+'</div>';
+  b+='<p class="note sync-st" style="margin:6px 0">'+esc(syncTxt())+'</p>';
+  b+=row('👀 Player link (view only)','Post it, text it or show it as a QR code: anyone with it can watch standings and matches live, but can’t change anything.',viewLink(T),'view');
+  b+=row('🛠 Director link (can edit)','Opens this tournament on another phone or computer with full editing. Keep it private.',editLink(T),'edit');
+  return b;
+}
+function liveMsg(k){return k==='view'?'Follow “'+S.name+'” live: '+viewLink(S):'Director link for “'+S.name+'” (can edit – keep private): '+editLink(S);}
+const RO_OK=new Set(['tab','mr','mf','hl','sbpay','sbopen','gomatch','gopay','changelog','dismissmsg','csv','print','printpaths','share','shareclose','sharecopy','sharenative','sharepng','showguide','hideguide','installapp']);
 /* ---------- Actions ---------- */
 function setWinner(mid,pid){
   const nw=Object.assign({},S.winners);
@@ -1369,7 +1504,12 @@ function setWinner(mid,pid){
 document.addEventListener('click',function(e){
   const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
   const a=el.dataset.act,D=ui.D;
+  if(ui.ro&&!RO_OK.has(a))return;
   switch(a){
+    case 'live':ui.modal={type:'live'};render();window.scrollTo(0,0);break;
+    case 'golive':goLive(S);break;
+    case 'livecopy':{const u=el.dataset.v==='view'?viewLink(S):editLink(S);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{flash((el.dataset.v==='view'?'Player':'Director')+' link copied.');render();},()=>{flash('Press and hold the link to copy it.');render();});break;}
+    case 'liveshare':{const k=el.dataset.v;navigator.share({title:S.name,text:k==='view'?'Follow “'+S.name+'” live':'Director link for “'+S.name+'” (can edit)',url:k==='view'?viewLink(S):editLink(S)}).catch(()=>{});break;}
     case 'dlcopy':downloadCopy();break;
     case 'installapp':if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null;render();});}break;
     case 'changelog':if(ui.welcome){ui.showLog=!ui.showLog;render();setTimeout(()=>{const c=$('changelog-card');if(c)c.scrollIntoView({behavior:'smooth'});},50);break;}ui.tab='rules';render();setTimeout(()=>{const c=$('changelog-card');if(c)c.scrollIntoView({behavior:'smooth'});},50);break;
@@ -1452,6 +1592,7 @@ document.addEventListener('click',function(e){
   }
 });
 document.addEventListener('change',function(e){
+  if(ui.ro&&!(e.target.id==='path-pl-7q2m'||(e.target.dataset&&e.target.dataset.sh&&e.target.dataset.sh!=='club')))return;
   const shk=e.target.dataset&&e.target.dataset.sh;
   if(shk){const o=shareOpts();if(shk==='club'){commit(()=>{S.clubName=e.target.value.trim().slice(0,60);});}else if(shk==='amt'){o.amt=e.target.checked;render();}else{o[shk]=shk==='top'&&e.target.value!=='all'?+e.target.value:e.target.value;render();}return;}
   if(e.target.name==='nt-type'){const c=document.querySelector('.confirm.gold');if(c)c.classList.toggle('ntfree',e.target.value==='free');return;}
@@ -1477,6 +1618,7 @@ document.addEventListener('change',function(e){
   }
 });
 document.addEventListener('input',function(e){
+  if(ui.ro&&e.target.id!=='msearch-3k9p')return;
   if(e.target.classList&&e.target.classList.contains('ntfee'))e.target.dataset.edited='1';
   if(e.target.id&&/^nt-(entry-1a7p|club-3c9r|sp-2b8q|sp2-4d1s)$/.test(e.target.id))ntFeeNote();
   if(e.target.id&&/^nt-(entry-1a7p|winamt-5p1z)$|^nt-rounds$/.test(e.target.id)||e.target.name==='nt-rounds')ntWinPrev();
@@ -1542,6 +1684,15 @@ $('openfile-7k2d').addEventListener('change',function(e){
   rd.onerror=function(){flash('Could not read that file.');render();};
   rd.readAsText(f);
 });
+document.addEventListener('focusout',function(){if(ui.remotePending){ui.remotePending=false;setTimeout(render,0);}});
+(function(){
+  let q;try{q=new URLSearchParams(location.search);}catch(e){q=new URLSearchParams('');}
+  const vt=q.get('v'),et=q.get('t'),ek=q.get('k');
+  if(isUuid(vt)&&CL.on){startViewer(vt);return;}
+  restoreLocal();
+  if(LOCAL_OK)ui.banner=false;
+  if(isUuid(et)&&ek&&CL.on){try{history.replaceState(null,'',location.pathname);}catch(e){}joinEdit(et,ek);}
+})();
 render();
 })();
 </script></body></html>
