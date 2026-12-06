@@ -106,7 +106,7 @@ body:not(.home) #start{display:none}
 <div class="sessbar"><input id="sname" aria-label="Session name" maxlength="80"><button class="primary share" id="share">📤 Share</button></div>
 <div class="session">Session ID: <span id="sid"></span></div>
 <div class="wrap"><table id="grid"></table></div>
-<div class="foot"><button class="linkbtn" id="verBtn"></button><br>Every change saves automatically on this device<span id="cloudNote"></span>. Anyone with this session's link can view and edit it.</div>
+<div class="foot"><button class="linkbtn" id="verBtn"></button><br>Every change saves automatically on this device<span id="cloudNote"></span>. Anyone with this session's link can view and edit it.<br><a href="https://michaelmesich.github.io/" style="color:var(--accent)">← More from Michael's Little Web Projects</a></div>
 <dialog id="helpDlg"><h3>How Easy Chouette works</h3>
 <p class="hint" style="font-size:.9rem;border-inline-start:4px solid var(--accent);padding:6px 10px;background:var(--bg);border-radius:6px"><b>Note:</b> this scoresheet only records scores. It does not track player rotation (who is in the box, captain, or next up). Keep track of the rotation at the table with tiles, Jenga blocks or scraps of paper next to the board.</p>
 <ol>
@@ -143,7 +143,7 @@ const firebaseConfig = {
 
 /* ---------- Version & changelog ----------
    For every release: update APP_VERSION and add an entry at the TOP of CHANGELOG. */
-const APP_VERSION = '1.5.9';
+const APP_VERSION = '1.5.10';
 const CHANGELOG = [
  {v:"1.5", date:'2026-12-04', notes:[
   "Start screen for the plain site address: start a new session, continue the last one, or open a recent session.",
@@ -153,7 +153,8 @@ const CHANGELOG = [
   "Gray check column (clearly not editable) and a slate-gray Totals row with a double underline.",
   "Version history grouped by release (1.5, 1.4, …) instead of every small fix.",
   "How it works now notes that player rotation is tracked at the table (tiles, Jenga blocks or paper), not on the scoresheet.",
-  "Fix: a player brought back with ↩ now rejoins the active players instead of landing among the OUT players."]},
+  "Fix: a player brought back with ↩ now rejoins the active players instead of landing among the OUT players.",
+  "Footer link back to Michael's Little Web Projects."]},
  {v:"1.4", date:'2026-12-04', notes:[
   "\"$\" checkbox column: tick it to mark an accounting (money settling) row; the row is lightly shaded.",
   "Positive scores and totals show a + sign.",
