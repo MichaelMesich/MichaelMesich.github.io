@@ -123,7 +123,7 @@ body.ro [data-act=win]{pointer-events:none;cursor:default}body.ro [data-ch],body
 .pvr{margin:0 0 14px}.pvr h3{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:1.05rem}.pvr h3 small{font-weight:400;opacity:.75}.pvr .pvc2{margin-left:auto;font-weight:400;font-size:.85rem;opacity:.7}
 .pvr.next{opacity:.8}.pm{display:flex;align-items:center;gap:8px;padding:9px 10px;margin:5px 0;border-radius:10px;background:var(--card,#fff);border:1px solid var(--line,#ddd)}
 .pmid{font-size:.75rem;opacity:.6;min-width:34px}.pmn{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.vs{font-size:.75rem;opacity:.55}
-.ps.won{font-weight:800}.ps.lost{opacity:.55;text-decoration:line-through}.ps.tbd{font-style:italic;opacity:.6}.ps.me,tr.me td{background:#ffe9a8;color:#3a2a00;border-radius:4px;padding:0 3px}
+.ps.won{font-weight:800}.ps.lost{opacity:.55}.ps.tbd{font-style:italic;opacity:.6}.ps.me,tr.me td{background:#ffe9a8;color:#3a2a00;border-radius:4px;padding:0 3px}
 .pst{font-size:.75rem;padding:2px 8px;border-radius:999px;white-space:nowrap}.pst.done{background:#d6f0de;color:#145c2e}.pst.play{background:#fff1c7;color:#6b4a00}.pst.wait{background:#eee;color:#555}
 .pvst{width:100%;border-collapse:collapse}.pvst th,.pvst td{padding:8px 6px;border-bottom:1px solid var(--line,#ddd);text-align:left}.pvst td.num{font-variant-numeric:tabular-nums;white-space:nowrap}tr.wd td{opacity:.55}
 body.ro footer{display:none}body.ro [data-act=sbpay],body.ro .sbtoggle{display:none!important}body.ro .pv{max-width:1400px}
@@ -225,6 +225,7 @@ body.ro .pvr .pmlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(
 body.ro .sb .tablewrap,body.ro .sb{overflow-x:hidden}body.ro .sb table{width:100%;min-width:0!important;table-layout:auto}body.ro .sb th,body.ro .sb td{padding:4px 5px;white-space:normal}body.ro .sb td.num{white-space:nowrap}body.ro .sb .pn{min-height:0;overflow-wrap:anywhere}body.ro .sb .tablewrap{max-height:none}
 @media (min-width:1024px){body.ro .mlayout{grid-template-columns:minmax(0,1fr) 360px}}
 body.ro .sb .moneyonly,body.ro .sb .pc{display:none!important}
+.kpis{gap:10px}.kpis .kpi{padding:10px 12px}.kpi .v{font-size:1.3rem}.alerts p{margin:4px 0}.cols2{align-items:start}
 </style></head><body><div class="wrap"><header id="hdr" class="top no-print"></header><div id="app"><noscript><div class="card">Backgammon Determined Swiss Tournament Manager needs JavaScript to run. It runs a 3- or 5-round Determined Swiss tournament for 4 or more players with live pairings, standings and payouts.</div></noscript></div></div><input id="openfile-7k2d" type="file" accept=".json,application/json" style="display:none"><script>
 (function(){
 "use strict";
@@ -744,19 +745,18 @@ const mo=h=>S.free?'':h;
 function viewDashboard(D){
   const p=D.pay,t=D.t;
   let h=(ui.ro?'':nextSteps(D))+'<div class="grid kpis">'+
-   kpi('Players',D.n,S.players.some(p=>p.withdrawn)?S.players.filter(p=>p.withdrawn).length+' withdrawn':'4 or more players')+
+   kpi('Players',D.n,S.players.some(p=>p.withdrawn)?S.players.filter(p=>p.withdrawn).length+' withdrawn':'')+
    mo(kpi('Prize Pool',money(p.pool),D.n+' × '+money(S.entry)))+
    mo(kpiC('Side Pool A',money(p.spPoolA),S.players.filter(x=>x.sp20).length+' × '+money(S.sp20Entry),'spAk'))+
    mo(kpiC('Side Pool B',money(p.spPoolB),S.players.filter(x=>x.sp2).length+' × '+money(S.sp2Entry),'spBk'))+
    mo(kpi('Club Fees',moneyS(feeTotal()),D.n+' × '+money(S.clubFee||0)+((S.directorStipend||0)>0?' − '+money(S.directorStipend)+' Director Stipend':'')))+
-   kpi('Active bracket size',D.check.ok?D.n:'—',D.check.ok?D.R+' rounds · '+ceil2(D.n)+' matches/round':'fix roster first')+
-   kpi('Roster check',D.check.ok?'<span class="okc">✓ OK</span>':'<span class="warn">⚠ Check</span>',D.check.ok?'unique names, valid size':esc(D.check.issues[0]))+
+   kpi('Bracket',D.check.ok?'<span class="okc">✓</span> '+D.R+' rounds':'<span class="warn">⚠ Check</span>',D.check.ok?ceil2(D.n)+' matches per round':esc(D.check.issues[0]))+
    mo(feeKpi(D))+
    kpi('Status',stBadge(D.status),'')+
    mo(kpi('Total payout',money(p.total),p.complete?'final':'so far (match wins)'))+'</div>';
   const cf=feeTotal(),sp=S.players.filter(x=>x.sp20).length,spb=S.players.filter(x=>x.sp2).length;
   const fst=feeStatus(D),fs='<div class="feebox '+fst.cls+'">'+fst.html+'</div>';
-  if(!S.free)h+='<div class="card" style="margin-top:16px"><h3>Club Fee report</h3><div class="tablewrap"><table><thead><tr><th>Item</th><th class="r">Per player</th><th class="r">Players</th><th class="r">Total</th></tr></thead><tbody>'+
+  let fee='';if(!S.free)fee='<div class="card"><h3>Club Fee report</h3><div class="tablewrap"><table><thead><tr><th>Item</th><th class="r">Per player</th><th class="r">Players</th><th class="r">Total</th></tr></thead><tbody>'+
    '<tr><td>Prize Pool entries</td><td class="r">'+money(S.entry)+'</td><td class="r">'+D.n+'</td><td class="r">'+money(p.pool)+'</td></tr>'+
    '<tr><td><span class="sp20">A</span> Side Pool A entries</td><td class="r">'+money(S.sp20Entry)+'</td><td class="r">'+sp+'</td><td class="r">'+money(p.spPoolA)+'</td></tr>'+
    '<tr><td><span class="sp2">B</span> Side Pool B entries</td><td class="r">'+money(S.sp2Entry)+'</td><td class="r">'+spb+'</td><td class="r">'+money(p.spPoolB)+'</td></tr>'+
@@ -764,16 +764,14 @@ function viewDashboard(D){
    '<tr><td>Less: Director Stipend</td><td class="r"></td><td class="r">1</td><td class="r">'+((S.directorStipend||0)>0?'−':'')+money(feeDeduct())+'</td></tr>'+
    '<tr><td><b>Net Club Fees</b></td><td class="r"></td><td class="r"></td><td class="r"><b>'+moneyS(cf)+'</b></td></tr>'+
    '<tr><td><b>Total collected</b></td><td class="r"></td><td class="r"></td><td class="r"><b>'+moneyS(p.pool+p.spPool+cf)+'</b></td></tr></tbody></table></div>'+'<p class="note">Net Club Fees = Club Fee × number of players − Director Stipend. The Director Stipend is a thank-you for the person who ran the event, paid out of the Club Fees, so what is left is the net amount for the club. If it is negative, the club fund is covering the difference. They are kept separate from the prize money: they are not added to the Prize Pool or the Side Pools and do not change any payouts. Change the fee in Settings below.</p>'+fs+'<label class="f" style="margin-top:8px"><input type="checkbox" id="feesub-4k2m" data-ch="feesub"'+(S.feesSubmitted?' checked':'')+(cf>0?'':' disabled')+'> Club Fees submitted to the Treasurer</label></div>';
-  h+='<div class="grid cols2" style="margin-top:16px">';
-  h+='<div class="card"><h3>Round progress</h3>';
-  t.rounds.forEach((ms,i)=>{const d=ms.filter(m=>m.winner!=null).length,tot=ms.length;
-    h+='<div style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>Round '+(i+1)+'</b><span class="num note">'+d+' / '+tot+' decided</span></div><div class="bar"><i style="width:'+(tot?d/tot*100:0)+'%"></i></div></div>';});
-  if(!D.check.ok)h+='<p class="warn">'+D.check.issues.map(esc).join('<br>')+'</p>';
-  t.notes.forEach(n=>h+='<p class="note">ℹ '+esc(n)+'</p>');
-  (t.warnings||[]).forEach(w=>h+='<p class="warn">⚠ '+esc(w)+'</p>');
-  if(winOver(S)&&!S.free)h+='<p class="walert" role="alert">⚠ <b>Return per match win is set too high</b> ('+money(S.winAmt)+'). Only '+money(winAmtMax(S))+' can be covered per win, so '+money(D.pay.win)+' is being paid. Standard is '+money(winAmtDef(S))+'. Please fix it in Settings.</p>';
-  if(!D.integrity)h+='<p class="warn">⚠ Integrity check: some players do not have exactly '+D.R+' results.</p>';
-  h+='</div>';
+  let al='';
+  if(!D.check.ok)al+='<p class="warn">'+D.check.issues.map(esc).join('<br>')+'</p>';
+  t.notes.forEach(n=>al+='<p class="note">ℹ '+esc(n)+'</p>');
+  (t.warnings||[]).forEach(w=>al+='<p class="warn">⚠ '+esc(w)+'</p>');
+  if(winOver(S)&&!S.free)al+='<p class="walert" role="alert">⚠ <b>Return per match win is set too high</b> ('+money(S.winAmt)+'). Only '+money(winAmtMax(S))+' can be covered per win, so '+money(D.pay.win)+' is being paid. Standard is '+money(winAmtDef(S))+'. Please fix it in Settings.</p>';
+  if(!D.integrity)al+='<p class="warn">⚠ Integrity check: some players do not have exactly '+D.R+' results.</p>';
+  if(al)h+='<div class="card alerts" style="margin-top:12px">'+al+'</div>';
+  h+='<div class="grid '+(fee?'cols2':'')+'" style="margin-top:12px">'+fee;
   h+='<div class="card"><h3>Settings</h3>'+
    '<div class="setgrp display"><h4>🧭 Tournament type &amp; display</h4><label class="f"><input type="checkbox" data-ch="set" data-k="free"'+(S.free?' checked':'')+'> Bracket only: no entry fees, Club Fees or prizes (rankings by record)</label><label class="f"><input type="checkbox" data-ch="set" data-k="showByes"'+(S.showByes?' checked':'')+'> Show record as Wins-Losses-BYEs (a BYE still counts as a win)</label></div><div class="feenote moneyonly">'+feeNoticeHtml(S.entry,S.clubFee,S.sp20Entry,S.sp2Entry)+'</div>'+
    '<div class="setgrp event"><h4>🎲 Event settings <span class="note">— these change for each tournament and affect the prize money</span></h4><div class="grid" style="gap:10px"><div><label class="f" for="set-name-4q1x">Tournament name</label><input type="text" id="set-name-4q1x" data-ch="set" data-k="name" value="'+esc(S.name)+'"></div><div class="row"><div><label class="f" for="set-rounds-9r5t">Rounds</label><select id="set-rounds-9r5t" data-ch="set" data-k="numRounds"'+(playBegun()?' disabled':'')+'><option value="3"'+(S.numRounds===3?' selected':'')+'>3 rounds</option><option value="4"'+(S.numRounds===4?' selected':'')+'>4 rounds</option><option value="5"'+(S.numRounds===5?' selected':'')+'>5 rounds</option></select></div><div class="moneyonly"><label class="f" for="set-entry-8w3z">Prize Pool entry ($)</label><input type="number" min="0" step="1" id="set-entry-8w3z" data-ch="set" data-k="entry" value="'+S.entry+'" style="width:130px"></div><div class="moneyonly"><label class="f" for="set-sp20-2m9c"><span class="sp20">A</span> Side Pool A entry ($)</label><input type="number" min="0" step="1" id="set-sp20-2m9c" data-ch="set" data-k="sp20Entry" value="'+S.sp20Entry+'" style="width:130px"></div><div class="moneyonly"><label class="f" for="set-sp2-5e2t"><span class="sp2">B</span> Side Pool B entry ($)</label><input type="number" min="0" step="1" id="set-sp2-5e2t" data-ch="set" data-k="sp2Entry" value="'+S.sp2Entry+'" style="width:130px"></div><div class="moneyonly"><label class="f" for="set-round-5v8n">Round payouts</label><select id="set-round-5v8n" data-ch="set" data-k="roundTo"><option value="5"'+(S.roundTo===5?' selected':'')+'>To the nearest $5</option><option value="1"'+(S.roundTo!==5?' selected':'')+'>Whole dollars</option></select></div><div class="moneyonly"><label class="f" for="set-winamt-2k6d">Return per match win ($)</label><input type="number" min="1" min="1" step="1" id="set-winamt-2k6d" data-ch="set" data-k="winAmt" class="'+(winOver(S)?'wbad':'')+'" value="'+(Math.round((S.winAmt==null?winAmtNow(S):S.winAmt)*100)/100)+'" style="width:100px"'+(playBegun()?' disabled':'')+'></div></div>'+(winOver(S)?'<div class="walert moneyonly" role="alert">⚠ <b>Return per match win is too high.</b> You entered '+money(S.winAmt)+', but the prize pool can only cover '+money(winAmtMax(S))+' per win, so <b>'+money(D.pay.win)+' is what will actually be paid</b> (rounded down to fit'+(D.pay.rt>1?', to a multiple of $5':'')+'). The standard for '+S.numRounds+' rounds is '+money(winAmtDef(S))+' ('+stdPct(S.numRounds)+'%). <b>Please change it</b> to '+money(winAmtMax(S))+' or less.</div>':'')+'<p class="note moneyonly" id="set-winprev">Each match win pays <b>'+money(D.pay.win)+'</b>, which is '+(S.entry>0?Math.round(D.pay.win/S.entry*1000)/10:0)+'% of the '+money(S.entry)+' entry. Standard for '+S.numRounds+' rounds: '+money(winAmtDef(S))+' ('+stdPct(S.numRounds)+'%). Lowest: $1. Highest the prize pool can cover: '+money(winAmtMax(S))+' ('+(S.entry>0?Math.round(winAmtMax(S)/S.entry*1000)/10:0)+'%). The rest of the pool, '+money(D.pay.bonusPool)+', goes to the Bonus Pool.'+(S.winAmt==null?' The standard amount follows your payout rounding.':' A custom amount is paid exactly as entered.')+(!winOver(S)&&winAmtNow(S)>winSafe(S.entry,S.numRounds)+0.004?' <span style="color:#f0d98a;font-weight:700">⚠ Heads-up: '+money(winAmtNow(S))+' only works with an even number of players. With an odd number the pool covers a little less (for example, 13 players would cover '+money(Math.floor(S.entry*13/(S.numRounds*7)*100)/100)+'). To be safe for any field size, use '+money(winSafe(S.entry,S.numRounds))+' or less.</span>':'')+(playBegun()?' Locked once play has started.':'')+'</p></div>'+
@@ -950,6 +948,8 @@ function ntWinPrev(){const o=$('nt-winprev');if(!o)return;const r=document.query
 const APP_VERSION='1.12.0';
 const CHANGELOG=[
  {v:'1.12.0',date:'2026-12-05',notes:[
+  'Dashboard tidied up: the Round progress card is gone (the Matches tab shows progress), Bracket size and Roster check are combined into one Bracket card, the summary cards are smaller, alerts show in one box only when needed, and the Club Fee report now sits beside Settings.',
+  'The changelog is now grouped by release (1.12, 1.11, …) instead of listing every small update.',
   'New: tournaments now save automatically on this device. A refresh, a closed tab or a crash no longer loses anything, and your tournaments are back when you reopen the page. Saving a file is still a good backup.',
   'New: 📡 Live sharing. Put a tournament online and it syncs between your devices. You get a view-only Player link (standings, matches and payouts update live for players and spectators) and a private Director link that can enter results from another phone or computer.',
   'New tournaments (and copies) go live automatically, so they sync online from the start. Older tournaments can be put online with 📡 Live > Go live.',
@@ -1053,9 +1053,10 @@ const CHANGELOG=[
  ]}
 ];
 const vtag=()=>'v'+APP_VERSION;
+function clGroups(){const g=[];CHANGELOG.forEach(c=>{const k=c.v.split('.').slice(0,2).join('.');let x=g.find(y=>y.v===k);if(!x){x={v:k,date:c.date,notes:[]};g.push(x);}x.notes.push(...c.notes);});return g;}
 function changelogCard(){
   return '<div class="card" id="changelog-card" style="margin-top:16px"><h3>Version &amp; Changelog</h3><p class="note">You are using <b>version '+esc(APP_VERSION)+'</b>. Saved tournament files remember which version created them. Newer versions can open older files.</p>'+
-   CHANGELOG.map(c=>'<div style="margin-top:12px"><b>Version '+esc(c.v)+'</b> <span class="note">— '+esc(c.date)+'</span><ul>'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>').join('')+'</div>';
+   clGroups().map(c=>'<div style="margin-top:12px"><b>Version '+esc(c.v)+'</b> <span class="note">— '+esc(c.date)+'</span><ul>'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>').join('')+'</div>';
 }
 function prizeCharts(){
   const N=16,m=v=>'$'+(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(Math.round(v*100)/100)?0:2,maximumFractionDigits:2});
