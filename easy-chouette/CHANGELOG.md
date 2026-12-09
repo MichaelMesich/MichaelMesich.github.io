@@ -9,6 +9,10 @@ History is grouped by MAJOR.MINOR; patch fixes are folded into their release's n
 Every release: update APP_VERSION and the CHANGELOG list in index.html (newest at the top),
 add the same entry here, and save a copy of the release in the releases folder.
 
+## 1.6 – 2026-12-09
+- Light / dark mode button in the header; choice remembered on this device, otherwise follows the device setting.
+- Softer light mode: warm off-white and sage-gray instead of stark white.
+
 ## 1.5 – 2026-12-04
 - Start screen for the plain site address: start a new session, continue the last one, or open a recent session.
 - "How it works" guide: opens on a first visit and is always available from the ❓ button in the header.
