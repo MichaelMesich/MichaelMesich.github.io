@@ -1,1 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<title>Database Manager · Michael's Little Web Projects</title>
+<style>
+:root{--bg:#e8ebe5;--card:#f5f6f1;--ink:#1d2a22;--muted:#56625a;--line:#c4cbc4;--accent:#1f6b43;--warn:#a63d00;--warnbg:#f7e3d3;--sel:#dbe9f4;--chip:#dfe3dd;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#111613;--card:#1a211d;--ink:#e6ece8;--muted:#9aa79f;--line:#2e3832;--accent:#4fbf82;--warn:#ffad70;--warnbg:#3d2312;--sel:#142b3b;--chip:#252c28;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{padding:14px 16px 6px}
+h1{margin:0;font-size:1.4rem;color:var(--accent)}
+.sub{color:var(--muted);font-size:.85rem;margin:2px 0 0}
+main{padding:8px 12px 30px;max-width:1200px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.card h2{margin:0;font-size:1.15rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{flex:1}
+button,select,input[type=number]{font:inherit;font-size:.85rem;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{border-color:var(--warn);color:var(--warn);font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=number]{width:70px}
+.status{font-size:.85rem;color:var(--muted);margin:8px 0}
+.status.err{color:var(--warn);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.stat{background:var(--chip);border-radius:8px;padding:6px 10px;font-size:.85rem}
+.stat b{font-size:1.05rem}
+.tw{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+th{position:sticky;top:0;background:var(--chip);z-index:1;cursor:pointer;user-select:none}
+td.n{text-align:end;font-variant-numeric:tabular-nums}
+tr.sel td{background:var(--sel)}
+.tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:999px;background:var(--warnbg);color:var(--warn);font-weight:700;margin-inline-start:4px}
+.id{font-family:ui-monospace,Consolas,monospace;font-size:.75rem;color:var(--muted)}
+a{color:var(--accent)}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:460px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.hint{font-size:.8rem;color:var(--muted)}
+footer{text-align:center;font-size:.8rem;color:var(--muted);padding:10px 0 24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🗄️ Database Manager</h1>
+  <p class="sub">View and clean out old sessions in the Easy Chouette and Determined Swiss online databases. Only the admin Google account can see or delete anything here.</p>
+</header>
+<main>
+  <section class="card" id="db-chouette"></section>
+  <section class="card" id="db-swiss"></section>
+</main>
+<footer><a href="https://michaelmesich.github.io/">← Michael's Little Web Projects</a></footer>
 
+<dialog id="delDlg">
+  <h3 id="delTitle">Delete sessions?</h3>
+  <p id="delText"></p>
+  <p class="hint">This permanently removes them from the online database. Anyone who still has the link will see an empty or missing session. Copies already saved on a player's own device are not touched.</p>
+  <label class="row"><input type="checkbox" id="delBackup" checked> Download a backup file of these first</label>
+  <div class="row" style="margin-top:14px"><button id="delCancel">Cancel</button><span class="sp"></span><button class="danger" id="delGo">Delete permanently</button></div>
+</dialog>
+
+<script type="module">
+const FBV = "10.12.2", FBB = "https://www.gstatic.com/firebasejs/" + FBV + "/";
+const DBS = [
+  { key:"chouette", el:"db-chouette", title:"🦉 Easy Chouette", what:"sessions",
+    config:{ apiKey:"AIzaSyBe-egXgirI2phkO9XJQAZuZ4uojjwxC2E", authDomain:"easy-chouette.firebaseapp.com", projectId:"easy-chouette",
+             storageBucket:"easy-chouette.firebasestorage.app", messagingSenderId:"607246662635", appId:"1:607246662635:web:6b901fe5de702016a977ae" },
+    link: id => "https://michaelmesich.github.io/easy-chouette/?s=" + id },
+  { key:"swiss", el:"db-swiss", title:"🎲 Determined Swiss", what:"tournaments",
+    config:{ apiKey:"AIzaSyA-LFZcnRgfAw0xlAlpNRadZnwHxxdaaqg", authDomain:"determined-swiss.firebaseapp.com", projectId:"determined-swiss",
+             storageBucket:"determined-swiss.firebasestorage.app", messagingSenderId:"708791846849", appId:"1:708791846849:web:da7759abd768e8a388d140" },
+    link: id => "https://michaelmesich.github.io/determined-swiss/?v=" + id }
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const DAY = 86400000;
+const fmtDate = ms => ms ? new Date(ms).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}) : "—";
+const ageDays = ms => ms ? Math.floor((Date.now()-ms)/DAY) : null;
+
+let F = null; // firebase modules
+async function loadFirebase(){
+  if(F) return F;
+  const [app, auth, fs] = await Promise.all([ import(FBB+"firebase-app.js"), import(FBB+"firebase-auth.js"), import(FBB+"firebase-firestore.js") ]);
+  F = { ...app, ...auth, ...fs }; return F;
+}
+
+/* ---------- reading each database ---------- */
+function summarizeChouette(d){
+  const players = (d.players||[]).map(p => p && typeof p==="object" ? (p.n + (p.out?" (out)":"")) : String(p));
+  const rows = (d.rows||[]);
+  const used = rows.filter(r => (r && r.v || []).some(x => x !== null && x !== undefined && x !== "")).length;
+  return { name:d.name||"(no name)", updated:typeof d.updated==="number"?d.updated:0, people:players.length, detail:players.join(", "), activity:used, activityLabel:used+" row"+(used===1?"":"s"), empty:used===0 };
+}
+function summarizeSwiss(d){
+  let t={}; try{ t = JSON.parse(d.data||"{}"); }catch(e){}
+  const players = Array.isArray(t.players) ? t.players : [];
+  const results = t.winners && typeof t.winners==="object" ? Object.keys(t.winners).length : 0;
+  return { name:d.name||t.name||"(no name)", updated:typeof d.updated==="number"?d.updated:0, people:players.length,
+    detail:(t.numRounds?t.numRounds+" rounds · ":"") + players.slice(0,8).map(p=>p.name).join(", ") + (players.length>8?" …":""),
+    activity:results, activityLabel:results+" result"+(results===1?"":"s"), empty:results===0 };
+}
+async function fetchAll(db){
+  const f = await loadFirebase();
+  const col = db.key==="chouette" ? "sessions" : "t";
+  const snap = await f.getDocs(f.collection(db.fs, col));
+  db.items = snap.docs.map(s => {
+    const d = s.data(), sum = db.key==="chouette" ? summarizeChouette(d) : summarizeSwiss(d);
+    return { id:s.id, raw:d, ...sum };
+  });
+}
+async function deleteItems(db, ids){
+  const f = await loadFirebase();
+  let batch = f.writeBatch(db.fs), n = 0;
+  const add = async ref => { batch.delete(ref); if(++n >= 450){ await batch.commit(); batch = f.writeBatch(db.fs); n = 0; } };
+  for(const id of ids){
+    if(db.key==="chouette"){ await add(f.doc(db.fs,"sessions",id)); }
+    else {
+      const eds = await f.getDocs(f.collection(db.fs,"t",id,"ed"));
+      for(const e of eds.docs) await add(e.ref);
+      await add(f.doc(db.fs,"s",id));
+      await add(f.doc(db.fs,"t",id));
+    }
+  }
+  if(n) await batch.commit();
+}
+
+/* ---------- UI per database ---------- */
+function view(db){
+  const el = $(db.el);
+  if(!db.user){
+    el.innerHTML = `<div class="row"><h2>${db.title}</h2><span class="sp"></span><button class="primary" data-act="signin">Sign in with Google</button></div>
+      <p class="status${db.err?" err":""}">${esc(db.err || "Sign in with the Google account that owns this Firebase project.")}</p>`;
+    return;
+  }
+  const items = sorted(db);
+  const sel = db.sel, old = db.days;
+  const nOld = items.filter(x => ageDays(x.updated) >= old).length, nEmpty = items.filter(x => x.empty).length;
+  el.innerHTML = `<div class="row"><h2>${db.title}</h2><span class="sp"></span><span class="hint">${esc(db.user.email)}</span><button data-act="refresh">↻ Refresh</button><button data-act="signout">Sign out</button></div>
+    <p class="status${db.err?" err":""}">${esc(db.err || (db.items ? "" : "Loading…"))}</p>
+    ${db.items ? `<div class="stats"><span class="stat"><b>${items.length}</b> ${db.what}</span><span class="stat"><b>${nOld}</b> not touched in ${old}+ days</span><span class="stat"><b>${nEmpty}</b> never used (no ${db.key==="chouette"?"scores":"results"})</span><span class="stat"><b>${sel.size}</b> selected</span></div>
+    <div class="row">
+      <label class="hint">Older than <input type="number" min="0" max="3650" value="${old}" data-act="days"> days</label>
+      <button data-act="selold">Select old</button><button data-act="selempty">Select never used</button><button data-act="selboth">Select old <i>and</i> never used</button><button data-act="selnone">Clear selection</button>
+      <span class="sp"></span><button data-act="backup" ${sel.size?"":"disabled"}>💾 Back up selected</button><button class="danger" data-act="delete" ${sel.size?"":"disabled"}>🗑 Delete selected (${sel.size})</button>
+    </div>
+    <div class="tw"><table><thead><tr><th><input type="checkbox" data-act="all" ${items.length&&sel.size===items.length?"checked":""} aria-label="Select all"></th>
+      <th data-sort="name">Name</th><th data-sort="updated">Last updated</th><th data-sort="age">Age</th><th data-sort="people">${db.key==="chouette"?"Players":"Players"}</th><th data-sort="activity">${db.key==="chouette"?"Rows used":"Results"}</th><th>Details</th><th>Link</th></tr></thead><tbody>
+      ${items.map(x => { const a = ageDays(x.updated); return `<tr class="${sel.has(x.id)?"sel":""}"><td><input type="checkbox" data-id="${esc(x.id)}" ${sel.has(x.id)?"checked":""} aria-label="Select ${esc(x.name)}"></td>
+        <td><b>${esc(x.name)}</b>${x.empty?'<span class="tag">never used</span>':""}<div class="id">${esc(x.id)}</div></td>
+        <td>${fmtDate(x.updated)}</td><td class="n">${a===null?"—":a+" d"}${a!==null&&a>=old?'<span class="tag">old</span>':""}</td>
+        <td class="n">${x.people}</td><td class="n">${esc(x.activityLabel)}</td><td style="white-space:normal;min-width:200px">${esc(x.detail)}</td>
+        <td><a href="${esc(db.link(x.id))}" target="_blank" rel="noopener">Open ↗</a></td></tr>`; }).join("") || `<tr><td colspan="8" class="hint">No ${db.what} in this database.</td></tr>`}
+    </tbody></table></div>` : ""}`;
+}
+function sorted(db){
+  const k = db.sortKey, dir = db.sortDir, v = x => k==="age" ? -(x.updated||0) : k==="name" ? x.name.toLowerCase() : (x[k]||0);
+  return (db.items||[]).slice().sort((a,b) => (v(a)>v(b)?1:v(a)<v(b)?-1:0) * dir);
+}
+function backup(db, ids){
+  const data = { exported:new Date().toISOString(), project:db.config.projectId, [db.what]:(db.items||[]).filter(x=>ids.includes(x.id)).map(x=>({id:x.id, data:x.raw})) };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download = db.config.projectId + "-backup-" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+const errText = e => {
+  const c = (e && e.code) || "";
+  if(c.includes("permission-denied")) return "Access denied. Make sure you published the updated rules for this database and that they contain this Google account's email address.";
+  if(c.includes("popup-closed")) return "Sign-in was cancelled.";
+  if(c.includes("popup-blocked")) return "Your browser blocked the sign-in window. Allow pop-ups for this page and try again.";
+  if(c.includes("unauthorized-domain")) return "This web address isn't allowed to sign in yet. In Firebase > Authentication > Settings > Authorized domains, add michaelmesich.github.io.";
+  if(c.includes("operation-not-allowed")) return "Google sign-in isn't switched on for this project yet. In Firebase > Authentication > Sign-in method, enable Google.";
+  return (e && e.message) || String(e);
+};
+async function load(db){ db.err=""; db.items=null; view(db); try{ await fetchAll(db); }catch(e){ db.err = errText(e); } view(db); }
+
+let pending = null;
+for(const db of DBS){
+  Object.assign(db, { user:null, items:null, sel:new Set(), days:30, sortKey:"age", sortDir:-1, err:"" });
+  view(db);
+  const el = $(db.el);
+  el.addEventListener("click", async e => {
+    const t = e.target.closest("[data-act],[data-sort],[data-id]"); if(!t) return;
+    const act = t.dataset.act;
+    if(t.dataset.sort){ db.sortDir = db.sortKey===t.dataset.sort ? -db.sortDir : 1; db.sortKey=t.dataset.sort; return view(db); }
+    if(t.dataset.id){ t.checked ? db.sel.add(t.dataset.id) : db.sel.delete(t.dataset.id); return view(db); }
+    if(act==="signin"){ try{ const f = await loadFirebase(); await f.signInWithPopup(db.auth, new f.GoogleAuthProvider()); }catch(err){ db.err = errText(err); view(db); } }
+    if(act==="signout"){ const f = await loadFirebase(); await f.signOut(db.auth); }
+    if(act==="refresh"){ db.sel.clear(); load(db); }
+    const items = db.items||[], isOld = x => ageDays(x.updated) >= db.days;
+    if(act==="selold"){ db.sel = new Set(items.filter(isOld).map(x=>x.id)); view(db); }
+    if(act==="selempty"){ db.sel = new Set(items.filter(x=>x.empty).map(x=>x.id)); view(db); }
+    if(act==="selboth"){ db.sel = new Set(items.filter(x=>x.empty&&isOld(x)).map(x=>x.id)); view(db); }
+    if(act==="selnone"){ db.sel.clear(); view(db); }
+    if(act==="all"){ db.sel = t.checked ? new Set(items.map(x=>x.id)) : new Set(); view(db); }
+    if(act==="backup") backup(db, [...db.sel]);
+    if(act==="delete"){
+      pending = db; const n = db.sel.size;
+      $("delTitle").textContent = `Delete ${n} ${db.title.replace(/^\S+\s/,"")} ${n===1?db.what.slice(0,-1):db.what}?`;
+      $("delText").innerHTML = items.filter(x=>db.sel.has(x.id)).slice(0,12).map(x=>"• "+esc(x.name)+" <span class='hint'>("+fmtDate(x.updated)+")</span>").join("<br>") + (n>12?`<br>… and ${n-12} more`:"");
+      $("delDlg").showModal();
+    }
+  });
+  el.addEventListener("change", e => { if(e.target.dataset.act==="days"){ db.days = Math.max(0, +e.target.value||0); view(db); } });
+}
+$("delCancel").onclick = () => $("delDlg").close();
+$("delDlg").addEventListener("click", e => { if(e.target === $("delDlg")){ const r=$("delDlg").getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) $("delDlg").close(); } });
+$("delGo").onclick = async () => {
+  const db = pending; if(!db) return; const ids = [...db.sel];
+  $("delDlg").close();
+  if($("delBackup").checked) backup(db, ids);
+  db.err = "Deleting " + ids.length + "…"; view(db);
+  try{ await deleteItems(db, ids); db.sel.clear(); db.err = ""; await load(db); db.err = "Deleted " + ids.length + "."; view(db); }
+  catch(e){ db.err = "Delete failed: " + errText(e); view(db); }
+};
+
+(async () => {
+  try{
+    const f = await loadFirebase();
+    for(const db of DBS){
+      db.app = f.initializeApp(db.config, db.key);
+      db.auth = f.getAuth(db.app);
+      db.fs = f.getFirestore(db.app);
+      f.onAuthStateChanged(db.auth, u => { db.user = u; db.sel.clear(); db.items = null; if(u) load(db); else { db.err = ""; view(db); } });
+    }
+  }catch(e){ for(const db of DBS){ db.err = "Couldn't load the database tools. Check your internet connection. (" + errText(e) + ")"; view(db); } }
+})();
+</script>
+</body>
+</html>
