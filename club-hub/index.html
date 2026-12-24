@@ -72,7 +72,7 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v3.1 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v3.2 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -178,7 +178,7 @@ function matchReasons(v,x){
 async function clubsByPlayer(){
  let clubs;if(isAdmin()){const c=await loadClubs();clubs=c.ok?c.data:[]}else{const r=await Promise.all(myClubIds().map(loadClub));clubs=r.filter(x=>x.ok&&x.data).map(x=>x.data)}
  const out={};const ms=await Promise.all(clubs.map(c=>loadMembers(c.id)));
- ms.forEach((m,i)=>{if(!m.ok)return;m.data.forEach(x=>{const pid=x.playerId||x.id;(out[pid]=out[pid]||[]).push({id:clubs[i].id,name:clubs[i].name||'Unnamed club',status:x.status})})});
+ ms.forEach((m,i)=>{if(!m.ok)return;m.data.forEach(x=>{const pid=x.playerId||x.id;(out[pid]=out[pid]||[]).push({id:clubs[i].id,name:clubs[i].name||'Unnamed club',status:x.status,rating:x.rating??null})})});
  return out;
 }
 
@@ -227,11 +227,16 @@ async function playerForm(existing,allPlayers,after,preselectClub){
  after&&after();
 }
 async function playersView(v){
- const p=await loadPlayers();if(!p.ok){v.innerHTML=`<div class="card">${errBox(p)}</div>`;return}
+ const [p,cbp]=await Promise.all([loadPlayers(),clubsByPlayer()]);if(!p.ok){v.innerHTML=`<div class="card">${errBox(p)}</div>`;return}
  const rows=p.data.sort((a,b)=>pName(a).localeCompare(pName(b)));
+ rows.forEach(r=>{r._clubs=(cbp[r.id]||[]).filter(m=>m.status!=='inactive')});
+ const multi=new Set(rows.flatMap(r=>r._clubs.map(m=>m.id))).size>1;
+ const ratingCell=r=>{const rated=r._clubs.filter(m=>m.rating!=null);if(!rated.length)return '<span class="muted">—</span>';
+  return rated.map(m=>`<b>${m.rating}</b>${multi?` <span class="muted">${esc(m.name)}</span>`:''}`).join('<br>')};
+ const clubsCell=r=>r._clubs.length?r._clubs.map(m=>esc(m.name)).join(', '):'<span class="muted">—</span>';
  v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Players (${rows.length})</h2><span id="addP"></span></div><div id="ptab"></div></div>`;
  $('addP').innerHTML=act('+ Add player',()=>playerForm(null,rows,render),'')+' '+act('Bulk add',()=>bulkImport('',render),'light');bindActions($('addP'));
- searchTable($('ptab'),rows,[['Name',r=>esc(pName(r))],['City',r=>esc(r.city||'')],['Email',r=>esc(r.email||'')],...(PHONE?[['Phone',r=>esc(r.phone||'')]]:[]),['Status',r=>statusBadge(r.status)],['',r=>act('Edit',()=>playerForm(r,rows,render))]],'No players yet.');
+ searchTable($('ptab'),rows,[['Name',r=>esc(pName(r))],['Hub Rating',ratingCell],['Clubs',clubsCell],['City',r=>esc(r.city||'')],['Email',r=>esc(r.email||'')],...(PHONE?[['Phone',r=>esc(r.phone||'')]]:[]),['Status',r=>statusBadge(r.status)],['',r=>act('Edit',()=>playerForm(r,rows,render))]],'No players yet.');
 }
 
 // ================= Series (recurring groups of tournaments inside a club) =================
