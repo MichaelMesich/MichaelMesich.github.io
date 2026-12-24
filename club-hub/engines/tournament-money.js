@@ -6,9 +6,10 @@
 (function(root){'use strict';
 const floorTo=(x,rt)=>Math.floor(x/rt+1e-9)*rt;
 const DEFAULTS={entry:15,roundTo:5,pct:{main1:50,main2:25,cons1:25},spAFee:20,spBFee:0,r2spFee:20,clubFee:0,stipend:0,
-  feesSubmitted:false,feesSubmittedAt:null,feesSubmittedAmt:0,paid:{},spA:[],spB:[],r2sp:[]};
+  feesSubmitted:false,feesSubmittedAt:null,feesSubmittedAmt:0,paid:{},spA:[],spB:[],r2sp:[],free:[]};
 function withDefaults(m){m=Object.assign({},DEFAULTS,m||{});m.pct=Object.assign({},DEFAULTS.pct,m.pct||{});
-  m.paid=m.paid||{};for(const k of ['spA','spB','r2sp'])m[k]=Array.isArray(m[k])?m[k]:[];m.roundTo=m.roundTo===1?1:5;return m}
+  m.paid=m.paid||{};for(const k of ['spA','spB','r2sp','free'])m[k]=Array.isArray(m[k])?m[k]:[];
+  const fr=new Set(m.free);for(const k of ['spA','spB','r2sp'])m[k]=m[k].filter(i=>!fr.has(i)); /* free players can't enter pools */m.roundTo=m.roundTo===1?1:5;return m}
 
 /* Main prizes: every place except the first is rounded DOWN; first place gets the remainder (rounded down);
    anything still left (only when the pool isn't a multiple of the rounding) is reported as leftover. */
@@ -19,6 +20,29 @@ function mainPrizes(n,m,places){ // places: [{key,label,pct}] first entry = top 
   return {pool,prizes:out,leftover:Math.round((pool-used)*100)/100};
 }
 
+/* Finishing groups in one bracket, best first; players eliminated in the same round share a group.
+   Only meaningful once that bracket's final has been played. */
+function finishGroups(sum,br){
+  const outAt=br==='M'?1:2,n=sum.w.length,score=i=>sum.reach[br][i]*2+(sum.l[i]<outAt?1:0);
+  const inB=[...Array(n).keys()].filter(i=>sum.reach[br][i]>=0).sort((a,b)=>score(b)-score(a));
+  const g=[];inB.forEach(i=>{const last=g[g.length-1];if(last&&score(last[0])===score(i))last.push(i);else g.push([i])});return g;
+}
+/* Assign bracket prizes to PAYING players. A free-play finisher is skipped and the prize passes down to the
+   next-best paying finisher in that bracket; players tied in a group split it. */
+function assignPrizes(prizes,sum,free,rt){
+  const fr=new Set(free);
+  for(const br of ['M','C']){
+    const mine=prizes.filter(p=>p.bracket===br);if(!mine.length)continue;
+    const finalDone=br==='M'?sum.placing.main1!=null:sum.placing.cons1!=null;
+    if(!finalDone)continue;
+    const groups=finishGroups(sum,br).map(g=>g.filter(i=>!fr.has(i))).filter(g=>g.length);
+    mine.forEach((p,k)=>{const g=groups[k];if(!g){p.players=[];p.unclaimed=true;return}
+      p.players=g;p.each=floorTo(p.amount/g.length,rt);p.split=p.amount-p.each*g.length;
+});
+    // note who was skipped (free players finishing in paid places)
+    const rawTop=finishGroups(sum,br).slice(0,mine.length).flat().filter(i=>fr.has(i));if(rawTop.length)mine.forEach(p=>p.skippedFree=rawTop);
+  }
+}
 /* FRC Round 2 SP: split by headcount between first-played winners (Main) and losers (Consolation);
    each side's share goes to the SP player who gets furthest in that bracket; ties split equally. */
 function round2SP(m,sum){
@@ -68,19 +92,22 @@ function clubFees(n,m){
 
 /* Full FRC money summary. sum = FRCEngine.summary(...) */
 function frc(n,money,sum){
-  const m=withDefaults(money);
-  const main=mainPrizes(n,m,[{key:'main1',label:'Main 1st',pct:m.pct.main1},{key:'main2',label:'Main 2nd',pct:m.pct.main2},{key:'cons1',label:'Consolation 1st',pct:m.pct.cons1}]);
-  main.prizes.forEach(p=>{p.player=sum?sum.placing[p.key]:null});
+  const m=withDefaults(money),paying=n-m.free.filter(i=>i>=0&&i<n).length;
+  const main=mainPrizes(paying,m,[{key:'main1',label:'Main 1st',pct:m.pct.main1,bracket:'M'},{key:'main2',label:'Main 2nd',pct:m.pct.main2,bracket:'M'},{key:'cons1',label:'Consolation 1st',pct:m.pct.cons1,bracket:'C'}]);
+  main.paying=paying;main.free=n-paying;
+  main.prizes.forEach(p=>{p.players=null});
+  if(sum)assignPrizes(main.prizes,sum,m.free,m.roundTo);
+  main.prizes.forEach(p=>{p.player=p.players&&p.players.length===1?p.players[0]:null});
   const r2=sum?round2SP(m,sum):{pool:m.r2sp.length*m.r2spFee,entrants:m.r2sp.length,sides:null,pending:[]};
   const spA=sum?sidePool(m.spA,m.spAFee,m,sum):{pool:m.spA.length*m.spAFee,entrants:m.spA.length,collect:null};
   const spB=sum?sidePool(m.spB,m.spBFee,m,sum):{pool:m.spB.length*m.spBFee,entrants:m.spB.length,collect:null};
   const fees=clubFees(n,m);
-  const owed=n=>{let t=0;main.prizes.forEach(p=>{if(p.player===n)t+=p.amount});
+  const owed=n=>{let t=0;main.prizes.forEach(p=>{if(p.players&&p.players.includes(n))t+=p.each});
     if(r2.sides)for(const k of ['W','L']){const s=r2.sides[k];if(s.collect&&s.collect.includes(n))t+=s.each}
     for(const sp of [spA,spB])if(sp.collect&&sp.collect.includes(n))t+=sp.each;return t};
-  const collected=n*m.entry+m.spA.length*m.spAFee+m.spB.length*m.spBFee+m.r2sp.length*m.r2spFee+n*m.clubFee;
+  const collected=paying*m.entry+m.spA.length*m.spAFee+m.spB.length*m.spBFee+m.r2sp.length*m.r2spFee+n*m.clubFee;
   return {m,main,r2,spA,spB,fees,owed,collected,pctOk:Math.abs(m.pct.main1+m.pct.main2+m.pct.cons1-100)<0.001};
 }
-const api={DEFAULTS,withDefaults,mainPrizes,round2SP,sidePool,clubFees,frc,floorTo};
+const api={DEFAULTS,withDefaults,mainPrizes,finishGroups,assignPrizes,round2SP,sidePool,clubFees,frc,floorTo};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.TournamentMoney=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
