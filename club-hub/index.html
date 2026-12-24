@@ -37,7 +37,7 @@ label{display:block;font-size:.85rem;color:#53677f;margin:10px 0 4px}
  <section id="signin" class="card"><h2>Sign in</h2><p>Directors and administrators sign in with Google.</p><button id="login" disabled>Loading…</button><p id="status" class="muted"></p></section>
  <section id="noaccess" class="card hidden"><h2>No director access</h2><p>You're signed in, but this account doesn't have active director access. Send this ID to a platform administrator so they can add you:</p><p><code id="myuid"></code></p></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v0.8 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v0.9 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -106,7 +106,7 @@ function formDialog(title,fields,onSave,extraHtml=''){
    if(x.type==='select')return `<label for="${id}">${esc(x.label)}</label><select id="${id}">${x.options.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
    if(x.type==='checkbox')return `<label><input type="checkbox" id="${id}" ${v?'checked':''}> ${esc(x.label)}</label>`;
    if(x.type==='checks')return `<label>${esc(x.label)}</label><div class="checks">${x.options.length?x.options.map(o=>`<label><input type="checkbox" name="${id}" value="${esc(o[0])}" ${v.includes(o[0])?'checked':''}> ${esc(o[1])}</label>`).join(''):'<span class="muted">None available</span>'}</div>`;
-   return `<label for="${id}">${esc(x.label)}${x.required?' *':''}</label><input id="${id}" type="${x.type||'text'}" value="${esc(v)}" ${x.readonly?'readonly':''}>`}).join('')}
+   return `<label for="${id}">${esc(x.label)}${x.required?' *':''}</label><input id="${id}" type="${x.type||'text'}" value="${esc(v)}" ${x.placeholder?`placeholder="${esc(x.placeholder)}"`:''} ${x.readonly?'readonly':''}>`}).join('')}
    ${extraHtml}<div id="dlgMsg"></div><div class="actions"><button type="button" class="light" id="dlgCancel">Cancel</button><button type="button" id="dlgSave">Save</button></div>`;
   const read=()=>Object.fromEntries(fields.map(x=>{const id='f_'+x.k;if(x.type==='checkbox')return [x.k,$(id).checked];if(x.type==='checks')return [x.k,[...f.querySelectorAll(`[name="${id}"]:checked`)].map(c=>c.value)];return [x.k,$(id).value.trim()]}));
   $('dlgCancel').onclick=()=>{$('dlg').close();res(false)};
@@ -148,7 +148,7 @@ async function playerForm(existing,allPlayers,after,preselectClub){
  const clubOpts=existing?[]:await addableClubs();
  const clubField=existing?[]:[{k:'clubIds',label:'Add to clubs',type:'checks',value:preselectClub?[preselectClub]:(clubOpts.length===1?[clubOpts[0][0]]:[]),options:clubOpts}];
  await formDialog(existing?'Edit player':'Add player',[
-  {k:'displayName',label:'Display name',value:p.displayName||pName(existing||{displayName:''}),required:true},
+  {k:'displayName',label:'Display name',value:existing?(p.displayName||pName(existing)):'',required:true,placeholder:'e.g. Jane Smith'},
   {k:'city',label:'City or area',value:p.city||''},
   {k:'email',label:'Email',type:'email',value:p.email||''},
   {k:'phone',label:'Phone',value:p.phone||''},
