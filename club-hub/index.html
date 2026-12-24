@@ -72,7 +72,7 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v3.5 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v3.6 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -915,9 +915,13 @@ async function bulkImport(preClub,after){
     $('bulkGo').disabled=true;$('bulkMsg').innerHTML='<p class="muted">Importing…</p>';
     let made=0,linked=0,rated=0;
     try{
-     for(let k=0;k<todo.length;k+=100){
+     // Firestore rules may look up at most 20 other documents per batch (each club membership checks its player),
+     // so save in small groups.
+     const CH=15;
+     for(let k=0;k<todo.length;k+=CH){
+      $('bulkMsg').innerHTML=`<p class="muted">Importing… ${Math.min(k,todo.length)} of ${todo.length}</p>`;
       const b=writeBatch(db);
-      for(const r of todo.slice(k,k+100)){
+      for(const r of todo.slice(k,k+CH)){
        let pid;
        if(r.choice==='new'){pid=doc(collection(db,'players')).id;
         stageSet(b,['players',pid],{displayName:r.name,normalizedName:normalize(r.name),city:'',email:'',notes:'',status:'active',createdBy:me.uid,createdAt:serverTimestamp()},'player.create',null);made++}
@@ -934,7 +938,7 @@ async function bulkImport(preClub,after){
       await b.commit();
      }
      $('dlg').close();toast(`${made} new player(s)${club?`, ${made+linked} added to the club`:''}${rated?`, ${rated} rating(s) updated`:''}`);after&&after();
-    }catch(e){$('bulkGo').disabled=false;$('bulkMsg').innerHTML=`<p class="err">Import stopped: ${esc(why(e))}${e?.code==='permission-denied'?' (If you are saving Hub Ratings, make sure security rules v0.9 are published.)':''} Players saved before the error are kept — run the import again and they'll show as existing.</p>`}
+    }catch(e){$('bulkGo').disabled=false;$('bulkMsg').innerHTML=`<p class="err">Import stopped: ${esc(why(e))}${e?.code==='permission-denied'?' (Check that the latest security rules are published.)':''} Players saved before the error are kept — run the import again and they'll show as existing.</p>`}
    };
   };
   draw();
