@@ -72,7 +72,7 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v3.6 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v3.7 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -712,17 +712,54 @@ async function tRollSeeds(){
  renderTournament();
 }
 async function tAddPlayers(){
- const [p]=await Promise.all([loadPlayers()]);const all=p.ok?p.data.filter(x=>x.status!=='inactive'):[];
- let members=new Set();if(T.clubId){const m=await loadMembers(T.clubId);if(m.ok)m.data.forEach(x=>{if(x.status!=='inactive')members.add(x.playerId||x.id)})}
- const inT=new Set(T.players.map(x=>x.pid));
- const avail=all.filter(x=>!inT.has(x.id)).sort((a,b)=>(members.has(b.id)-members.has(a.id))||pName(a).localeCompare(pName(b)));
- await formDialog('Add players to '+T.name,[
-  {k:'pids',label:T.clubId?'Club members are listed first':'Players',type:'checks',value:[],options:avail.map(x=>[x.id,pName(x)+(x.city?' · '+x.city:'')+(members.has(x.id)?' ★':'')])}
- ],async v=>{const add=v.pids.map(id=>{const x=all.find(y=>y.id===id);return {pid:id,name:pName(x)}});
-  if(T.players.length+add.length>FORMATS[T.format].max){alert('Too many players for this format.');return false}
-  T.players=[...T.players,...add];await saveT();toast(add.length+' player(s) added')},
-  '<p class="muted">★ = member of this club. Player not in the Hub yet? Close this box and add them under Players first.</p>');
- renderTournament();
+ const p=await loadPlayers();let all=p.ok?p.data.filter(x=>x.status!=='inactive'):[];
+ let members=new Map();if(T.clubId){const m=await loadMembers(T.clubId);if(m.ok)m.data.forEach(x=>{if(x.status!=='inactive')members.set(x.playerId||x.id,x)})}
+ const inT=new Set(T.players.map(x=>x.pid)),picked=[];
+ const f=$('dlgForm');
+ f.innerHTML=`<h3>Add players to ${esc(T.name)}</h3>
+  <input type="search" id="apSearch" placeholder="🔎 Start typing a name…" autocomplete="off">
+  <p class="muted" style="margin:6px 0">Click a name (or press Enter for the top match) to add it.${T.clubId?' ★ = member of this club.':''}</p>
+  <div id="apResults" style="max-height:38vh;overflow:auto;border:1px solid #e3ebf4;border-radius:8px"></div>
+  <div style="margin-top:10px"><b id="apCount">0 selected</b><div id="apPicked" style="margin-top:6px"></div></div>
+  <div id="apMsg"></div>
+  <div class="actions"><button type="button" class="light" id="apCancel">Cancel</button><button type="button" id="apAdd" disabled>Add to tournament</button></div>`;
+ $('dlg').showModal();setTimeout(()=>$('apSearch').focus(),50);
+ const pickedIds=()=>new Set(picked.map(x=>x.id));
+ const label=x=>{const m=members.get(x.id);return `${esc(pName(x))}${x.city?` <span class="muted">· ${esc(x.city)}</span>`:''}${m?' ★':''}${m&&m.rating!=null?` <span class="muted">· ${m.rating}</span>`:''}`};
+ let shown=[];
+ const draw=()=>{
+  const q=normalize($('apSearch').value),pk=pickedIds();
+  const pool=all.filter(x=>!inT.has(x.id)&&!pk.has(x.id));
+  shown=(q?pool.filter(x=>normalize(pName(x)).split(' ').some(w=>w.startsWith(q))||normalize(pName(x)).includes(q)):pool)
+   .sort((a,b)=>{const sa=normalize(pName(a)).startsWith(q)?0:1,sb=normalize(pName(b)).startsWith(q)?0:1;return sa-sb||(members.has(b.id)-members.has(a.id))||pName(a).localeCompare(pName(b))}).slice(0,40);
+  const raw=$('apSearch').value.trim(),exact=all.some(x=>normalize(pName(x))===q);
+  $('apResults').innerHTML=(shown.length?shown.map((x,i)=>`<div data-pick="${esc(x.id)}" style="padding:8px 10px;cursor:pointer;border-bottom:1px solid #f0f4f9;${i===0&&q?'background:#f1f7ff':''}">${label(x)}</div>`).join(''):`<p class="muted" style="padding:8px 10px;margin:0">${q?'No matching players.':'Everyone is already in this tournament.'}</p>`)
+   +(raw.length>=3&&!exact?`<div style="padding:8px 10px"><button type="button" class="light" id="apNew">+ Create new player “${esc(raw)}”</button></div>`:'');
+  $('apResults').querySelectorAll('[data-pick]').forEach(d=>d.onclick=()=>{const x=all.find(y=>y.id===d.dataset.pick);picked.push(x);$('apSearch').value='';draw();$('apSearch').focus()});
+  if($('apNew'))$('apNew').onclick=()=>createQuick(raw);
+  $('apCount').textContent=picked.length+' selected';
+  $('apPicked').innerHTML=picked.map(x=>`<span class="badge" style="margin:2px 4px 2px 0;padding:4px 8px">${esc(pName(x))} <a href="#" data-unpick="${esc(x.id)}" style="text-decoration:none;margin-left:4px">✕</a></span>`).join('');
+  $('apPicked').querySelectorAll('[data-unpick]').forEach(a=>a.onclick=e=>{e.preventDefault();picked.splice(picked.findIndex(x=>x.id===a.dataset.unpick),1);draw()});
+  $('apAdd').disabled=!picked.length;
+ };
+ const createQuick=async name=>{
+  const cands=all.map(x=>({x,why:matchReasons({displayName:name},x)})).filter(c=>c.why.length);
+  if(cands.length&&!confirm(`Possible match already in the Hub:\n\n${cands.slice(0,5).map(c=>'• '+pName(c.x)+(c.x.city?' ('+c.x.city+')':'')+' — '+c.why.join(', ')).join('\n')}\n\nCreate “${name}” as a different person anyway?`))return;
+  const id=doc(collection(db,'players')).id,b=writeBatch(db);
+  stageSet(b,['players',id],{displayName:name,normalizedName:normalize(name),city:'',email:'',notes:'',status:'active',createdBy:me.uid,createdAt:serverTimestamp()},'player.create',null);
+  if(T.clubId&&(isAdmin()||myClubIds().includes(T.clubId)))stageSet(b,['clubs',T.clubId,'memberships',id],{playerId:id,status:'active',joinedAt:serverTimestamp(),...defaultRating()},'membership.create',null);
+  try{await b.commit();const x={id,displayName:name,status:'active'};all.push(x);if(T.clubId)members.set(id,{rating:DEFAULT_RATING});picked.push(x);$('apSearch').value='';toast('Player created');draw()}
+  catch(e){$('apMsg').innerHTML=`<p class="err">Could not create player: ${esc(why(e))}</p>`}
+ };
+ $('apSearch').oninput=draw;
+ $('apSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(shown[0]&&$('apSearch').value.trim()){picked.push(shown[0]);$('apSearch').value='';draw()}}};
+ $('apCancel').onclick=()=>$('dlg').close();
+ $('apAdd').onclick=async()=>{
+  if(T.players.length+picked.length>FORMATS[T.format].max){$('apMsg').innerHTML=`<p class="err">Too many players for this format (max ${FORMATS[T.format].max}).</p>`;return}
+  $('apAdd').disabled=true;T.players=[...T.players,...picked.map(x=>({pid:x.id,name:pName(x)}))];
+  try{await saveT();$('dlg').close();toast(picked.length+' player(s) added');renderTournament()}catch(e){$('apAdd').disabled=false}
+ };
+ draw();
 }
 async function tStart(){
  const D=tDerive(T);if(!D.state){alert(D.err||'This format needs '+FORMATS[T.format].min+'–'+FORMATS[T.format].max+' players.');return}
