@@ -72,7 +72,7 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v3.7 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v3.8 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -563,6 +563,7 @@ async function decide(q,approve,existingGrant,clubs){
 const TIPS={
  spA:'Side Pool A: optional extra pool. Each entrant pays the Side Pool A fee and the whole pool (100%) goes to the entrant who finishes highest in the Main bracket. Ties split equally. If no entrant reaches Main, it goes to the entrant who gets furthest in Consolation.',
  spB:'Side Pool B: a second optional pool that works exactly like Side Pool A, with its own fee and entrants.',
+ free:'Free play: the player pays only the club fee (no entry). They play normally and still earn master points and Hub Rating changes, but they are not in the prize pool and cannot enter side pools. If they finish in a paid place, that prize passes down to the next-best paying finisher in the same bracket.',
  r2:'Round 2 Side Pool: entrants pay the fee before play. After everyone in the pool has played their first match, the pool splits between two sides by headcount. The winners’ share (entrants who WON their first match) goes to whichever of them gets furthest in the Main bracket; the losers’ share (entrants who LOST their first match) goes to whichever of them gets furthest in Consolation. Example: 8 entrants at $20 = $160; if 5 win and 3 lose their first match, the winners’ side is $100 and the losers’ side is $60. Ties split equally. An opening-bye player is placed by their first played match.'};
 const tip=k=>`<span class="tipq" tabindex="0" role="button" title="${esc(TIPS[k])}" aria-label="${esc(TIPS[k])}" data-tip="${k}">ⓘ</span>`;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tip]');if(!t)return;e.preventDefault();e.stopPropagation();const nx=t.nextElementSibling;if(nx&&nx.classList.contains('tipbox')){nx.remove();return}t.insertAdjacentHTML('afterend',`<div class="tipbox">${esc(TIPS[t.dataset.tip])}</div>`)},true);
@@ -671,7 +672,8 @@ async function renderTournament(){
 // ---- Players & seeds ----
 async function tPlayersView(body,D){
  const draft=T.status==='draft',m=T.money,r2=m.r2spFee>0;
- const spCol=(key,feeKey,label,tk)=>m[feeKey]>0?[[`${label} ${tip(tk)}`,r=>`<input type="checkbox" data-sp="${key}:${r.i}" ${m[key].includes(r.i)?'checked':''} ${draft?'':'disabled'}>`]]:[];
+ const isFree=i=>m.free.includes(i);
+ const spCol=(key,feeKey,label,tk)=>m[feeKey]>0?[[`${label} ${tip(tk)}`,r=>isFree(r.i)?'<span class="muted">—</span>':`<input type="checkbox" data-sp="${key}:${r.i}" ${m[key].includes(r.i)?'checked':''} ${draft?'':'disabled'}>`]]:[];
  const rows=T.players.map((p,i)=>({...p,i}));
  body.innerHTML=`<div class="card"><div class="row"><h3 class="grow" style="margin:0">Players in seed order (${T.players.length})</h3><span id="tpBtns"></span></div>
   ${draft?'<p class="muted">Seed order is the entry order. Opening matches are seed 1 v 2, 3 v 4 and so on; with an odd number of players the last seed gets the opening bye.</p>':'<p class="muted">The roster and seeds are locked because the tournament has started.</p>'}
@@ -683,24 +685,26 @@ async function tPlayersView(body,D){
  $('tpBtns').innerHTML=btns.join(' ');
  const mv=(i,d)=>{const j=i+d;if(j<0||j>=T.players.length)return;const a=T.players;[a[i],a[j]]=[a[j],a[i]];remapIdx(i,j);saveT().then(renderTournament)};
  $('tpTable').innerHTML=table(rows,[
-  ['Seed',r=>r.i+1],['Player',r=>esc(r.name)+(D.state&&D.state.openingBye===r.i?' <span class="badge">opening bye</span>':'')],
-  ['Entry paid',r=>`<input type="checkbox" data-paid="${r.i}" ${m.paid[r.i]?'checked':''}>`],
+  ['Seed',r=>r.i+1],['Player',r=>esc(r.name)+(D.state&&D.state.openingBye===r.i?' <span class="badge">opening bye</span>':'')+(isFree(r.i)?' <span class="badge off">free play</span>':'')],
+  ['Free play '+tip('free'),r=>`<input type="checkbox" data-free="${r.i}" ${isFree(r.i)?'checked':''} ${draft?'':'disabled'}>`],
+  ['Paid',r=>`<input type="checkbox" data-paid="${r.i}" ${m.paid[r.i]?'checked':''} title="${isFree(r.i)?'Paid the club fee':'Paid club fee + entry'}">`],
   ...spCol('spA','spAFee','Side Pool A','spA'),...spCol('spB','spBFee','Side Pool B','spB'),...spCol('r2sp','r2spFee','Round 2 Side Pool','r2'),
   ...(draft?[['',r=>act('↑',()=>mv(r.i,-1),'light',r.i===0)+' '+act('↓',()=>mv(r.i,1),'light',r.i===T.players.length-1)+' '+act('Remove',()=>tRemove(r.i),'light')]]:[])
  ],draft?'No players yet. Click “+ Add players”.':'No players.');
  $('tpTable').querySelectorAll('[data-paid]').forEach(c=>c.onchange=()=>{const i=+c.dataset.paid;if(c.checked)T.money.paid[i]=true;else delete T.money.paid[i];saveT()});
+ $('tpTable').querySelectorAll('[data-free]').forEach(c=>c.onchange=()=>{const i=+c.dataset.free;const s=new Set(T.money.free);if(c.checked){s.add(i);for(const k of ['spA','spB','r2sp'])T.money[k]=T.money[k].filter(x=>x!==i)}else s.delete(i);T.money.free=[...s].sort((a,b)=>a-b);saveT().then(renderTournament)});
  $('tpTable').querySelectorAll('[data-sp]').forEach(c=>c.onchange=()=>{const [k,ix]=c.dataset.sp.split(':');const i=+ix;const s=new Set(T.money[k]);c.checked?s.add(i):s.delete(i);T.money[k]=[...s].sort((a,b)=>a-b);saveT()});
 }
 // keep per-player money flags attached to the right person when seed positions change
 function remapIdx(i,j){const m=T.money;const sw=x=>x===i?j:x===j?i:x;
- const np={};Object.keys(m.paid).forEach(k=>{if(m.paid[k])np[sw(+k)]=true});m.paid=np;for(const k of ['spA','spB','r2sp'])m[k]=m[k].map(sw).sort((a,b)=>a-b)}
+ const np={};Object.keys(m.paid).forEach(k=>{if(m.paid[k])np[sw(+k)]=true});m.paid=np;for(const k of ['spA','spB','r2sp','free'])m[k]=m[k].map(sw).sort((a,b)=>a-b)}
 function applyPermutation(order){ // order[newIndex]=oldIndex
  const m=T.money,inv={};order.forEach((o,ni)=>inv[o]=ni);
- const np={};Object.keys(m.paid).forEach(k=>{if(m.paid[k])np[inv[+k]]=true});m.paid=np;for(const k of ['spA','spB','r2sp'])m[k]=m[k].map(x=>inv[x]).sort((a,b)=>a-b);
+ const np={};Object.keys(m.paid).forEach(k=>{if(m.paid[k])np[inv[+k]]=true});m.paid=np;for(const k of ['spA','spB','r2sp','free'])m[k]=m[k].map(x=>inv[x]).sort((a,b)=>a-b);
  T.players=order.map(o=>T.players[o]);
 }
 function tRemove(i){const order=T.players.map((_,k)=>k).filter(k=>k!==i);
- const m=T.money;delete m.paid[i];for(const k of ['spA','spB','r2sp'])m[k]=m[k].filter(x=>x!==i);applyPermutation(order);saveT().then(renderTournament)}
+ const m=T.money;delete m.paid[i];for(const k of ['spA','spB','r2sp','free'])m[k]=(m[k]||[]).filter(x=>x!==i);applyPermutation(order);saveT().then(renderTournament)}
 function secureRandom(){const a=new Uint32Array(2);crypto.getRandomValues(a);return (a[0]*2097152+(a[1]>>>11))/9007199254740992}
 async function tRollSeeds(){
  if(Object.keys(T.results||{}).length){alert('Clear all results before re-rolling seeds.');return}
@@ -837,15 +841,16 @@ function tMoneyView(body,D,readOnly){
  const f=M.fees,feeTxt={none:'No club fees to submit.',due:`${money$(f.net)} due to the Treasurer.`,submitted:`✓ ${money$(f.net)} submitted to the Treasurer.`,changed:`⚠ ${money$(f.submittedAmt)} was submitted but the amount is now ${money$(f.net)}.`}[f.state];
  const paidN=T.players.filter((_,i)=>m.paid[i]).length;
  const spPanel=(sp,feeKey,label,tk)=>m[feeKey]>0?`<div class="card"><h3 style="margin-top:0">${label} ${tip(tk)} <span class="muted" style="font-weight:400">· ${money$(m[feeKey])} per entrant · ${sp.entrants} entrant(s) · pool ${money$(sp.pool)}</span></h3>${!sp.entrants?'<p class="muted">No entrants.</p>':sp.collect?`<p class="ok">Collects: ${sp.collect.map(i=>esc(T.players[i].name)).join(', ')} — ${money$(sp.each)}${sp.collect.length>1?' each':''}${sp.bracket==='C'?' (best Consolation finish — no entrant reached Main)':''}</p>${sp.leftover?`<p class="muted">Rounding leftover: ${money$(sp.leftover)}</p>`:''}`:'<p class="muted">Still being decided.</p>'}</div>`:'';
- body.innerHTML=`<div class="kpis">${kpi(money$(M.main.pool),'Main prize pool')}${m.spAFee>0?kpi(money$(M.spA.pool),'Side Pool A'):''}${m.spBFee>0?kpi(money$(M.spB.pool),'Side Pool B'):''}${m.r2spFee>0?kpi(money$(r2.pool),'Round 2 Side Pool'):''}${kpi(money$(f.net),'Club fees to Treasurer')}${readOnly?'':kpi(paidN+' / '+T.players.length,'Entries paid')}</div>
+ body.innerHTML=`<div class="kpis">${kpi(money$(M.main.pool),'Main prize pool'+(M.main.free?` (${M.main.paying} paying, ${M.main.free} free)`:''))}${m.spAFee>0?kpi(money$(M.spA.pool),'Side Pool A'):''}${m.spBFee>0?kpi(money$(M.spB.pool),'Side Pool B'):''}${m.r2spFee>0?kpi(money$(r2.pool),'Round 2 Side Pool'):''}${kpi(money$(f.net),'Club fees to Treasurer')}${readOnly?'':kpi(paidN+' / '+T.players.length,'Entries paid')}</div>
  <div class="card"><h3 style="margin-top:0">Main prizes <span class="muted" style="font-weight:400">· ${m.pct.main1}/${m.pct.main2}/${m.pct.cons1}, rounded to $${m.roundTo}</span></h3>
-  ${table(M.main.prizes,[['Place',p=>esc(p.label)],['Amount',p=>money$(p.amount)],['Player',p=>name(p.player)]])}
+  ${table(M.main.prizes,[['Place',p=>esc(p.label)],['Amount',p=>money$(p.amount)],['Player',p=>p.players==null?'<span class="muted">to be decided</span>':!p.players.length?'<span class="muted">unclaimed — no paying finisher</span>':p.players.map(i=>esc(T.players[i]?.name||'?')).join(', ')+(p.players.length>1?` <span class="muted">(${money$(p.each)} each)</span>`:'')]])}
+  ${(M.main.prizes.find(p=>p.skippedFree)?.skippedFree||[]).length?`<p class="muted">Played free, so their prize passed down: ${M.main.prizes.find(p=>p.skippedFree).skippedFree.map(i=>esc(T.players[i].name)).join(', ')}.</p>`:''}
   ${M.main.leftover?`<p class="muted">Rounding leftover: ${money$(M.main.leftover)} — add it to a prize or the club fund.</p>`:''}</div>
  ${spPanel(M.spA,'spAFee','Side Pool A','spA')}${spPanel(M.spB,'spBFee','Side Pool B','spB')}
  ${m.r2spFee>0?`<div class="card"><h3 style="margin-top:0">Round 2 Side Pool ${tip('r2')} <span class="muted" style="font-weight:400">· ${money$(m.r2spFee)} per entrant, split by headcount</span></h3>${r2html}</div>`:''}
  ${readOnly?'':`<div class="card"><h3 style="margin-top:0">Club fees</h3><p>${f.gross?`${T.players.length} × ${money$(m.clubFee)} = ${money$(f.gross)}, less director stipend ${money$(f.stipend)}.`:''} <b>${feeTxt}</b></p>
   ${f.net>0?`<label><input type="checkbox" id="feeSub" ${m.feesSubmitted?'checked':''}> Submitted to the Treasurer</label>`:''}
-  <p class="muted">Total collected: ${money$(M.collected)} (entries ${money$(M.main.pool)}${m.spAFee>0?` + Side Pool A ${money$(M.spA.pool)}`:''}${m.spBFee>0?` + Side Pool B ${money$(M.spB.pool)}`:''}${m.r2spFee>0?` + Round 2 Side Pool ${money$(r2.pool)}`:''} + club fees ${money$(f.gross)}).</p></div>`}`;
+  <p class="muted">Total collected: ${money$(M.collected)} (entries ${money$(M.main.pool)}${M.main.free?` from ${M.main.paying} paying players`:''}${m.spAFee>0?` + Side Pool A ${money$(M.spA.pool)}`:''}${m.spBFee>0?` + Side Pool B ${money$(M.spB.pool)}`:''}${m.r2spFee>0?` + Round 2 Side Pool ${money$(r2.pool)}`:''} + club fees ${money$(f.gross)}).</p></div>`}`;
  if(!readOnly&&$('feeSub'))$('feeSub').onchange=e=>{T.money.feesSubmitted=e.target.checked;T.money.feesSubmittedAt=e.target.checked?new Date().toISOString():null;T.money.feesSubmittedAmt=e.target.checked?f.net:0;saveT({action:'tournament.fees.'+(e.target.checked?'submitted':'unsubmitted'),after:{name:T.name,amount:f.net}}).then(renderTournament)};
 }
 // ---- Lists ----
