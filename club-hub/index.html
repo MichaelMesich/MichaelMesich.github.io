@@ -72,7 +72,7 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v2.4 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v2.5 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -135,7 +135,7 @@ function searchTable(host,rows,cols,empty){host.innerHTML=`<div class="row"><inp
  const i=host.querySelector('input'),tb=host.querySelector('.tb');const draw=()=>{const q=i.value.toLowerCase();tb.innerHTML=table(rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q)),cols,empty);bindActions(tb)};i.oninput=draw;bindActions(tb)}
 let actions={};let actSeq=0;
 const act=(label,fn,cls='light',disabled=false)=>{const k='a'+(++actSeq);actions[k]=fn;return `<button type="button" class="${cls}" data-act="${k}" ${disabled?'disabled':''}>${esc(label)}</button>`};
-function bindActions(root){root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>actions[b.dataset.act]?.())}
+function bindActions(root){root.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{try{await actions[b.dataset.act]?.()}catch(e){console.error(e);toast('Something went wrong: '+(e?.message||e))}})}
 const tCols=[['Name',t=>esc(t.name||'Untitled')],['Format',t=>esc(t.format||t.engine||'—')],['Status',t=>`<span class="badge">${esc(t.status||'—')}</span>`],['Club',t=>esc(t.clubId||'Independent')]];
 
 // Generic form dialog. fields: [{k,label,type,value,options,required}]
@@ -565,6 +565,7 @@ async function lastUsedMoney(format,clubIds){
   return {money:TournamentMoney.withDefaults(m?Object.fromEntries(MONEY_KEYS.filter(k=>m[k]!==undefined).map(k=>[k,m[k]])):{}),from:m?((cid&&byClub[cid])?'club':'you'):null}};
 }
 async function newTournament(after){
+ if(!globalThis.TournamentMoney||!globalThis.FRCEngine){alert('Tournament files are missing from the website.\n\nUpload first-round-consolation.js and tournament-money.js into a folder named "engines" in the GitHub repository, then reload this page.');return}
  const clubs=await addableClubs();
  const fmt='frc',pick=await lastUsedMoney(fmt,clubs.map(c=>c[0]));
  const first=clubs[0]?.[0]||'',d0=pick(first);
