@@ -72,7 +72,7 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v3.2 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v3.5 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -105,6 +105,11 @@ const loadGrants=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'dir
 const loadAllTournaments=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),limit(LIMIT)))));
 const loadMyTournaments=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('directorUid','==',me.uid),limit(LIMIT)))));
 const loadAudit=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'auditEvents'),orderBy('at','desc'),limit(200)))));
+// Hub Rating helpers. Ratings live on club memberships. A player joining a club without a known rating
+// starts at 1500 marked 'default' (an import can replace it); 'play' ratings are locked by the rules.
+const DEFAULT_RATING=1500;
+const defaultRating=()=>({rating:DEFAULT_RATING,ratingSource:'default',ratingAt:serverTimestamp()});
+const keepRating=m=>m&&m.rating!=null?{rating:m.rating,ratingSource:m.ratingSource||'',ratingAt:m.ratingAt||null}:defaultRating();
 const myClubIds=()=>(grant?.clubIds||[]).filter(x=>typeof x==='string'&&x.trim());
 
 // ================= Writes (always with an audit entry) =================
@@ -178,7 +183,7 @@ function matchReasons(v,x){
 async function clubsByPlayer(){
  let clubs;if(isAdmin()){const c=await loadClubs();clubs=c.ok?c.data:[]}else{const r=await Promise.all(myClubIds().map(loadClub));clubs=r.filter(x=>x.ok&&x.data).map(x=>x.data)}
  const out={};const ms=await Promise.all(clubs.map(c=>loadMembers(c.id)));
- ms.forEach((m,i)=>{if(!m.ok)return;m.data.forEach(x=>{const pid=x.playerId||x.id;(out[pid]=out[pid]||[]).push({id:clubs[i].id,name:clubs[i].name||'Unnamed club',status:x.status,rating:x.rating??null})})});
+ ms.forEach((m,i)=>{if(!m.ok)return;m.data.forEach(x=>{const pid=x.playerId||x.id;(out[pid]=out[pid]||[]).push({id:clubs[i].id,name:clubs[i].name||'Unnamed club',status:x.status,rating:x.rating??null,ratingSource:x.ratingSource||'',ratingAt:x.ratingAt||null,joinedAt:x.joinedAt||null})})});
  return out;
 }
 
@@ -212,7 +217,7 @@ async function playerForm(existing,allPlayers,after,preselectClub){
      const need=sel.filter(id=>!cl.some(m=>m.id===id&&m.status!=='inactive'));
      btn.disabled=true;
      try{if(need.length){const b=writeBatch(db);for(const cid of need){const prev=cl.find(m=>m.id===cid);
-        stageSet(b,['clubs',cid,'memberships',c.x.id],{playerId:c.x.id,status:'active',joinedAt:serverTimestamp()},prev?'membership.reactivate':'membership.create',prev?{playerId:c.x.id,status:prev.status}:null)}
+        stageSet(b,['clubs',cid,'memberships',c.x.id],{playerId:c.x.id,status:'active',joinedAt:prev?.joinedAt||serverTimestamp(),...keepRating(prev)},prev?'membership.reactivate':'membership.create',prev?{playerId:c.x.id,status:prev.status}:null)}
        await b.commit();toast(`${pName(c.x)} added to ${need.length} club${need.length>1?'s':''}`)}else toast(`Using existing player ${pName(c.x)} — no new record created`);
       done()}catch(e){btn.disabled=false;msg.insertAdjacentHTML('beforeend',`<p class="err">Could not add: ${esc(why(e))}</p>`)}});
     return false}}
@@ -221,7 +226,7 @@ async function playerForm(existing,allPlayers,after,preselectClub){
    await auditedSet(['players',existing.id],data,'player.update',existing);toast('Player updated')}
   else{data.createdBy=me.uid;data.createdAt=serverTimestamp();const id=doc(collection(db,'players')).id;
    const b=writeBatch(db);stageSet(b,['players',id],data,'player.create',null);
-   for(const cid of (v.clubIds||[]))stageSet(b,['clubs',cid,'memberships',id],{playerId:id,status:'active',joinedAt:serverTimestamp()},'membership.create',null);
+   for(const cid of (v.clubIds||[]))stageSet(b,['clubs',cid,'memberships',id],{playerId:id,status:'active',joinedAt:serverTimestamp(),...defaultRating()},'membership.create',null);
    await b.commit();const n=(v.clubIds||[]).length;toast(n?`Player added to ${n} club${n>1?'s':''}`:'Player added')}
  });
  after&&after();
@@ -232,7 +237,7 @@ async function playersView(v){
  rows.forEach(r=>{r._clubs=(cbp[r.id]||[]).filter(m=>m.status!=='inactive')});
  const multi=new Set(rows.flatMap(r=>r._clubs.map(m=>m.id))).size>1;
  const ratingCell=r=>{const rated=r._clubs.filter(m=>m.rating!=null);if(!rated.length)return '<span class="muted">—</span>';
-  return rated.map(m=>`<b>${m.rating}</b>${multi?` <span class="muted">${esc(m.name)}</span>`:''}`).join('<br>')};
+  return rated.map(m=>`<b>${m.rating}</b>${m.ratingSource==='default'?' <span class="muted">(default)</span>':''}${multi?` <span class="muted">${esc(m.name)}</span>`:''}`).join('<br>')};
  const clubsCell=r=>r._clubs.length?r._clubs.map(m=>esc(m.name)).join(', '):'<span class="muted">—</span>';
  v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Players (${rows.length})</h2><span id="addP"></span></div><div id="ptab"></div></div>`;
  $('addP').innerHTML=act('+ Add player',()=>playerForm(null,rows,render),'')+' '+act('Bulk add',()=>bulkImport('',render),'light');bindActions($('addP'));
@@ -293,15 +298,15 @@ async function roster(host,club){
  if(!m.ok){host.innerHTML=`<div class="card"><h2>${esc(club.name||club.id)}</h2>${errBox(m)}</div>`;return}
  const members=m.data.map(x=>({...x,playerId:x.playerId||x.id}));const inClub=new Set(members.map(x=>x.playerId));
  const reload=()=>roster(host,club);
- const setStatus=(mem,status)=>auditedSet(['clubs',club.id,'memberships',mem.playerId],{playerId:mem.playerId,status,joinedAt:mem.joinedAt||serverTimestamp(),...(mem.rating!=null?{rating:mem.rating,ratingSource:mem.ratingSource||'',ratingAt:mem.ratingAt||null}:{})},'membership.'+(status==='active'?'reactivate':'deactivate'),mem).then(()=>{toast('Roster updated');reload()}).catch(e=>alert('Could not update: '+why(e)));
+ const setStatus=(mem,status)=>auditedSet(['clubs',club.id,'memberships',mem.playerId],{playerId:mem.playerId,status,joinedAt:mem.joinedAt||serverTimestamp(),...keepRating(mem)},'membership.'+(status==='active'?'reactivate':'deactivate'),mem).then(()=>{toast('Roster updated');reload()}).catch(e=>alert('Could not update: '+why(e)));
  const addMember=async()=>{const avail=players.filter(x=>!inClub.has(x.id)&&x.status!=='inactive').sort((a,b)=>pName(a).localeCompare(pName(b)));
   await formDialog('Add member to '+(club.name||'club'),[{k:'playerId',label:'Player',type:'select',value:avail[0]?.id||'',options:avail.map(x=>[x.id,pName(x)+(x.city?' · '+x.city:'')])}],
-   async v=>{if(!v.playerId)return false;await auditedSet(['clubs',club.id,'memberships',v.playerId],{playerId:v.playerId,status:'active',joinedAt:serverTimestamp()},'membership.create',null);toast('Member added')},
+   async v=>{if(!v.playerId)return false;await auditedSet(['clubs',club.id,'memberships',v.playerId],{playerId:v.playerId,status:'active',joinedAt:serverTimestamp(),...defaultRating()},'membership.create',null);toast('Member added')},
    '<p class="muted">Player not listed? Use <b>+ New player</b> on the roster to create them and add them here in one step.</p>');reload()};
  const newPlayer=()=>playerForm(null,players,reload,club.id);
  host.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(club.name||club.id)} · roster (${members.filter(x=>x.status!=='inactive').length} active)</h2><span id="addM"></span></div><div id="mtab"></div></div>`;
  $('addM').innerHTML=act('+ Add existing player',addMember,'light')+' '+act('+ New player',newPlayer,'')+' '+act('Bulk add',()=>bulkImport(club.id,reload),'light');bindActions($('addM'));
- searchTable($('mtab'),members.sort((a,b)=>(b.rating??-1)-(a.rating??-1)),[['Player',r=>esc(byId[r.playerId]?pName(byId[r.playerId]):r.playerId)],['Hub Rating',r=>r.rating!=null?`<b>${r.rating}</b>`:'<span class="muted">—</span>'],['City',r=>esc(byId[r.playerId]?.city||'')],['Joined',r=>esc(r.joinedAt?.toDate?r.joinedAt.toDate().toLocaleDateString():'—')],['Status',r=>statusBadge(r.status)],
+ searchTable($('mtab'),members.sort((a,b)=>(b.rating??-1)-(a.rating??-1)),[['Player',r=>esc(byId[r.playerId]?pName(byId[r.playerId]):r.playerId)],['Hub Rating',r=>r.rating!=null?`<b>${r.rating}</b>${r.ratingSource==='play'?' <span class="muted" title="Updated through match play">🔒</span>':r.ratingSource==='import'?' <span class="muted" title="Starting rating from an import">(imported)</span>':r.ratingSource==='default'?' <span class="muted" title="Standard starting rating — no rating was imported for this player yet">(default)</span>':''}`:'<span class="muted">—</span>'],['City',r=>esc(byId[r.playerId]?.city||'')],['Joined',r=>esc(r.joinedAt?.toDate?r.joinedAt.toDate().toLocaleDateString():'—')],['Status',r=>statusBadge(r.status)],
   ['',r=>r.status==='inactive'?act('Reactivate',()=>setStatus(r,'active')):act('Deactivate',()=>setStatus(r,'inactive'))]],'No members yet.');
 }
 async function clubsView(v){
@@ -884,20 +889,23 @@ async function bulkImport(preClub,after){
    const exact=all.filter(x=>normalize(pName(x))===normalize(n));
    const similar=exact.length?[]:all.map(x=>({x,why:matchReasons({displayName:n},x)})).filter(c=>c.why.length);
    const match=exact[0]||similar[0]?.x||null;
-   const cur=match&&club?memDocs.get(match.id)?.rating:undefined;
-   return {name:n,rating:club?rating:null,curRating:cur??null,exact:exact.length>0,match,why:exact.length?['Same name']:(similar[0]?.why||[]),choice:exact.length?'existing':similar.length?'skip':'new'};
+   const md=match&&club?memDocs.get(match.id):null,cur=md?.rating;const locked=md?.ratingSource==='play';
+   return {name:n,rating:club?rating:null,curRating:cur??null,curSource:md?.ratingSource||'',locked,exact:exact.length>0,match,why:exact.length?['Same name']:(similar[0]?.why||[]),choice:exact.length?'existing':similar.length?'skip':'new'};
   });
   const counts=()=>({n:rows.filter(r=>r.choice==='new').length,e:rows.filter(r=>r.choice==='existing').length,s:rows.filter(r=>r.choice==='skip').length});
   let updRatings=true;
   const draw=()=>{const c=counts();
-   const rc=rows.filter(r=>r.choice==='existing'&&r.match&&members.get(r.match.id)==='active'&&r.rating!=null&&r.rating!==r.curRating).length;
+   const rc=rows.filter(r=>r.choice==='existing'&&r.match&&members.get(r.match.id)==='active'&&!r.locked&&r.rating!=null&&(r.rating!==r.curRating||r.curSource==='default')).length;
+   const lockedN=rows.filter(r=>r.locked&&r.choice==='existing').length;
+   const joinN=rows.filter(r=>r.choice==='new'||(r.choice==='existing'&&r.match&&members.get(r.match.id)!=='active')).length;
+   const joinRated=rows.filter(r=>r.rating!=null&&(r.choice==='new'||(r.choice==='existing'&&r.match&&members.get(r.match.id)!=='active'))).length;
    f.innerHTML=`<h3>Review ${rows.length} names</h3>
    <p class="muted">Exact matches link to the existing player. <b>Possible matches are skipped</b> until you choose — the Hub never merges people automatically.</p>
-   <div style="max-height:50vh;overflow:auto"><table><thead><tr><th>Name</th>${club&&hasRatings?'<th>Hub Rating</th>':''}<th>In the Hub</th><th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.match&&!r.exact?' style="background:#fff6e0"':''}><td>${esc(r.name)}</td>${club&&hasRatings?`<td>${r.rating==null?'<span class="muted">—</span>':r.choice==='existing'&&r.match&&members.get(r.match.id)==='active'&&r.curRating!==r.rating?`<s class="muted">${r.curRating??'none'}</s> → <b>${r.rating}</b>`:r.rating}</td>`:''}
+   <div style="max-height:50vh;overflow:auto"><table><thead><tr><th>Name</th>${club&&hasRatings?'<th>Hub Rating</th>':''}<th>In the Hub</th><th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.match&&!r.exact?' style="background:#fff6e0"':''}><td>${esc(r.name)}</td>${club&&hasRatings?`<td>${r.rating==null?(r.curRating!=null?`<span class="muted">${r.curRating} (kept)</span>`:r.choice==='skip'?'<span class="muted">—</span>':'<span class="muted">none → 1500 (default)</span>'):r.choice==='skip'?`<span class="muted">${r.rating}</span>`:r.locked?`<b>${r.curRating}</b> <span class="badge" title="This rating has been updated through match play and can no longer be changed by an import.">locked · from play</span>`:r.curRating===r.rating&&r.curSource!=='default'?`${r.rating} <span class="muted">(no change)</span>`:`<span class="muted">${r.curRating??'none'}${r.curSource==='default'?' (default)':''}</span> → <b>${r.rating}</b>`}</td>`:''}
     <td>${r.match?`${esc(pName(r.match))}${r.match.city?' · '+esc(r.match.city):''} <span class="badge">${esc(r.why.join(', '))}</span>${club&&members.get(r.match.id)==='active'?' <span class="muted">(already in club)</span>':''}`:'<span class="muted">—</span>'}</td>
     <td><select data-row="${i}" style="width:auto">${r.match?`<option value="existing" ${r.choice==='existing'?'selected':''}>Use existing</option>`:''}<option value="new" ${r.choice==='new'?'selected':''}>Create new player</option><option value="skip" ${r.choice==='skip'?'selected':''}>Skip</option></select></td></tr>`).join('')}</tbody></table></div>
-   ${club&&hasRatings?`<label><input type="checkbox" id="bulkRate" ${updRatings?'checked':''}> Update Hub Ratings for players already in this club (${rc} change${rc===1?'':'s'})</label>`:''}
-   <p><b>${c.n}</b> new · <b>${c.e}</b> existing · <b>${c.s}</b> skipped${club?` · will be added to <b>${esc(clubOpts.find(x=>x[0]===club)?.[1]||'club')}</b>`:''}</p><div id="bulkMsg"></div>
+   ${club&&hasRatings?`<label><input type="checkbox" id="bulkRate" ${updRatings?'checked':''}> Update Hub Ratings for players already in this club (${rc} change${rc===1?'':'s'})</label>${lockedN?`<p class="muted">${lockedN} rating(s) are locked because they have been updated through match play — imports never change those.</p>`:''}`:''}
+   <p><b>${c.n}</b> new · <b>${c.e}</b> existing · <b>${c.s}</b> skipped${club?`<br><b>${joinN}</b> will join <b>${esc(clubOpts.find(x=>x[0]===club)?.[1]||'club')}</b>${joinRated?` with their Hub Rating (${joinRated})`:''} · <b>${rows.filter(r=>r.choice==='existing'&&r.match&&members.get(r.match.id)==='active').length}</b> already members`:''}</p><div id="bulkMsg"></div>
    <div class="actions"><button type="button" class="light" id="bulkBack">Back</button><button type="button" id="bulkGo">Import</button></div>`;
    f.querySelectorAll('[data-row]').forEach(s=>s.onchange=()=>{rows[+s.dataset.row].choice=s.value;draw()});
    if($('bulkRate'))$('bulkRate').onchange=e=>{updRatings=e.target.checked};
@@ -915,11 +923,12 @@ async function bulkImport(preClub,after){
         stageSet(b,['players',pid],{displayName:r.name,normalizedName:normalize(r.name),city:'',email:'',notes:'',status:'active',createdBy:me.uid,createdAt:serverTimestamp()},'player.create',null);made++}
        else pid=r.match.id;
        if(club){const prevDoc=memDocs.get(pid),prev=members.get(pid);
-        const rate=r.rating!=null?{rating:r.rating,ratingSource:'import',ratingAt:serverTimestamp()}:{};
-        const keep=prevDoc&&prevDoc.rating!=null?{rating:prevDoc.rating,ratingSource:prevDoc.ratingSource||'',ratingAt:prevDoc.ratingAt||null}:{};
+        const isLocked=prevDoc?.ratingSource==='play';
+        const rate=r.rating!=null&&!isLocked?{rating:r.rating,ratingSource:'import',ratingAt:serverTimestamp()}:{};
+        const keep=keepRating(prevDoc);
         if(prev!=='active'){
          stageSet(b,['clubs',club,'memberships',pid],{playerId:pid,status:'active',joinedAt:prevDoc?.joinedAt||serverTimestamp(),...keep,...rate},prev?'membership.reactivate':'membership.create',prevDoc?{playerId:pid,status:prev,rating:prevDoc.rating??null}:null);if(r.choice==='existing')linked++}
-        else if(updRatings&&r.rating!=null&&r.rating!==prevDoc?.rating){
+        else if(updRatings&&!isLocked&&r.rating!=null&&(r.rating!==prevDoc?.rating||prevDoc?.ratingSource==='default')){
          stageSet(b,['clubs',club,'memberships',pid],{playerId:pid,status:'active',joinedAt:prevDoc.joinedAt||serverTimestamp(),...rate},'membership.rating',{rating:prevDoc.rating??null});rated++}}
       }
       await b.commit();
