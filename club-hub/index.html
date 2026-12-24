@@ -37,7 +37,7 @@ label{display:block;font-size:.85rem;color:#53677f;margin:10px 0 4px}
  <section id="signin" class="card"><h2>Sign in</h2><p>Directors and administrators sign in with Google.</p><button id="login" disabled>Loading…</button><p id="status" class="muted"></p></section>
  <section id="noaccess" class="card hidden"><h2>No director access</h2><p>You're signed in, but this account doesn't have active director access. Send this ID to a platform administrator so they can add you:</p><p><code id="myuid"></code></p></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v0.4 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v0.5 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -194,10 +194,36 @@ async function directorsView(v){
 }
 
 // ================= Audit log (admin) =================
+const LABELS={displayName:'Name',city:'City',email:'Email',phone:'Phone',notes:'Notes',status:'Status',name:'Club name',active:'Access active',platformAdmin:'Platform admin',clubIds:'Clubs'};
+const HIDDEN=new Set(['id','normalizedName','createdBy','createdAt','updatedBy','updatedAt','playerId','joinedAt','_members']);
 async function auditView(v){
- const a=await loadAudit();
+ const [a,p,c,g]=await Promise.all([loadAudit(),loadPlayers(),loadClubs(),loadGrants()]);
  v.innerHTML=`<div class="card"><h2>Audit log (latest 200)</h2>${a.ok?'<div id="atab"></div>':errBox(a)}</div>`;if(!a.ok)return;
- searchTable($('atab'),a.data,[['When',r=>esc(r.at?.toDate?r.at.toDate().toLocaleString():'')],['Who',r=>esc(r.actorEmail||r.actorUid)],['Action',r=>`<span class="badge">${esc(r.action)}</span>`],['Record',r=>`<code>${esc(r.target)}</code>`],['Change',r=>`<details><summary class="muted">view</summary><pre style="white-space:pre-wrap;font-size:.75rem">Before: ${esc(JSON.stringify(r.before,null,1))}\nAfter: ${esc(JSON.stringify(r.after,null,1))}</pre></details>`]],'No changes recorded yet.');
+ const pN=Object.fromEntries((p.ok?p.data:[]).map(x=>[x.id,pName(x)]));
+ const cN=Object.fromEntries((c.ok?c.data:[]).map(x=>[x.id,x.name||'Unnamed club']));
+ const gN=Object.fromEntries((g.ok?g.data:[]).map(x=>[x.id,x.displayName||x.email||'a director']));
+ const fmt=(k,v)=>{if(v===null||v===undefined||v==='')return '(blank)';if(typeof v==='boolean')return v?'Yes':'No';
+  if(k==='clubIds')return (v||[]).filter(Boolean).map(id=>cN[id]||id).join(', ')||'None';return String(v)};
+ const describe=r=>{const t=(r.target||'').split('/');const after=r.after||{},before=r.before||{};
+  const player=id=>pN[id]||after.displayName||before.displayName||'a player';
+  const club=id=>cN[id]||after.name||before.name||'a club';
+  switch(r.action){
+   case 'player.create':return `Added player <b>${esc(after.displayName||player(t[1]))}</b>`;
+   case 'player.update':return `Updated player <b>${esc(player(t[1]))}</b>`;
+   case 'club.create':return `Added club <b>${esc(after.name||club(t[1]))}</b>`;
+   case 'club.update':return `Updated club <b>${esc(club(t[1]))}</b>`;
+   case 'membership.create':return `Added <b>${esc(player(t[3]))}</b> to <b>${esc(club(t[1]))}</b>`;
+   case 'membership.deactivate':return `Deactivated <b>${esc(player(t[3]))}</b> in <b>${esc(club(t[1]))}</b>`;
+   case 'membership.reactivate':return `Reactivated <b>${esc(player(t[3]))}</b> in <b>${esc(club(t[1]))}</b>`;
+   case 'grant.create':return `Gave director access to <b>${esc(after.displayName||after.email||gN[t[1]]||'a user')}</b>`;
+   case 'grant.update':return `Changed director access for <b>${esc(after.displayName||gN[t[1]]||'a user')}</b>`;
+   default:return esc(r.action||'Change')}};
+ const changes=r=>{const after=r.after||{},before=r.before||{};const keys=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>!HIDDEN.has(k));
+  const lines=r.before?keys.filter(k=>JSON.stringify(before[k]??'')!==JSON.stringify(after[k]??'')).map(k=>`${esc(LABELS[k]||k)}: <s class="muted">${esc(fmt(k,before[k]))}</s> → ${esc(fmt(k,after[k]))}`)
+   :keys.filter(k=>after[k]!==''&&after[k]!==undefined&&!(Array.isArray(after[k])&&!after[k].filter(Boolean).length)).map(k=>`${esc(LABELS[k]||k)}: ${esc(fmt(k,after[k]))}`);
+  return lines.length?lines.join('<br>'):'<span class="muted">No visible changes</span>'};
+ const rows=a.data.map(r=>({...r,_who:gN[r.actorUid]||r.actorEmail||'Unknown',_what:describe(r),_chg:changes(r)}));
+ searchTable($('atab'),rows,[['When',r=>esc(r.at?.toDate?r.at.toDate().toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'')],['Who',r=>esc(r._who)],['What happened',r=>r._what],['Details',r=>r._chg]],'No changes recorded yet.');
 }
 
 // ================= Overview & director dashboards =================
