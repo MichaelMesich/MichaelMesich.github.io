@@ -1,0 +1,75 @@
+/*!
+ * First Round Consolation — connected bracket view (display only)
+ * Drawing code ported from first_round_consolation_stage1_integrated.html (renderCombined, zoom, route highlight).
+ * It only draws; results still come from FRCEngine and are saved by Club Hub.
+ */
+(function(root){'use strict';
+const CSS=`.frcv .bracket-scale-holder{position:relative;flex:none}.frcv .connected-canvas{position:relative;min-width:max-content}
+.frcv .match{border:1px solid #c9d6e6;border-radius:9px;background:#fff;padding:9px;min-height:91px;box-sizing:border-box}
+.frcv .match.ready{border-color:#2478d2;background:#f1f7ff}.frcv .match.done{border-color:#9cdbb4;background:#f3fff7}
+.frcv .match small{display:block;color:#667b96;margin-bottom:6px;font-size:12px}
+.frcv .slot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px;border-radius:5px;font-size:13px}
+.frcv .slot.win{background:#d5f5df;font-weight:750}.frcv .slot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.frcv .slot button{padding:3px 7px;font-size:11px;border:0;border-radius:6px;background:#2059ae;color:#fff;cursor:pointer;font-weight:650}
+.frcv .connected-canvas .match{position:absolute;width:215px;z-index:2;min-height:88px;margin:0}
+.frcv .connected-canvas .round-label{position:absolute;top:9px;font-size:13px;font-weight:750;color:#49617d}
+.frcv .match{cursor:pointer}.frcv .match:focus-visible{outline:4px solid #e5a321;outline-offset:3px}
+.frcv .match.route-focus{outline:3px solid #e5a321;outline-offset:2px;z-index:5}.frcv .match.route-dim{opacity:.38}
+.frcv .connector-lines{position:absolute;inset:0;z-index:1;pointer-events:none}
+.frcv .connector-lines path.route-dim{opacity:.1}.frcv .connector-lines path.route-focus{stroke-width:5}
+.frcv .connector-lines path.route-halo{stroke:#fff;stroke-width:6;opacity:.95}.frcv .connector-lines path.route-halo.route-focus{stroke-width:9}
+.frcv .me-hl{background:#ffe9a8!important}
+.frcv .scroll{overflow:auto}`;
+function ensureCss(){if(document.getElementById('frcv-css'))return;const st=document.createElement('style');st.id='frcv-css';st.textContent=CSS;document.head.appendChild(st)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* render(container, state, evaluated, nameOf(slot)->string, {readOnly, onWin(matchId, playerIndex)}) */
+function render(container,state,v,nameOf,opts){
+ ensureCss();opts=opts||{};
+ const rounds=state.rounds,nodes=state.nodes,RO=!!opts.readOnly;
+ let selectedMatch=null,manualZoom=root.__frcvZoom??null;
+ container.classList.add('frcv');
+ container.innerHTML=`<p class="frcv-legend" style="margin:0 0 6px;font-size:.88rem;color:#53677f">Click any match to highlight its routes. <b style="color:#2163a5">Blue solid = Main</b>; <b style="color:#aa542d">orange dashed = Consolation</b>; <b style="color:#7840b2">purple dotted = conditional first-loss entry</b>.</p>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><button type="button" class="light" data-fit>Fit to window</button><label style="display:flex;align-items:center;gap:6px;margin:0;color:#18304e">Zoom <input type="range" min="30" max="130" step="5" value="100" data-zoom style="width:160px"></label><span data-zl class="muted"></span></div>
+  <div class="scroll" data-host></div>`;
+ const H=container.querySelector('[data-host]'),Z={label:container.querySelector('[data-zl]'),range:container.querySelector('[data-zoom]')};
+ const display=s=>nameOf(s);
+function renderCombined(v,display){
+const mCount=rounds.M.length,cCount=rounds.C.length,step=242,cardW=215,cardH=92,rowH=112,openingX=cCount*step+30,positions={};
+const maxLeaf=Math.max(rounds.M[0].length,rounds.C[0].length,rounds.O[0].length);const height=130+maxLeaf*rowH,width=(cCount+mCount)*step+cardW+70;
+rounds.O[0].forEach((id,j)=>positions[id]={x:openingX,y:100+(j+.5)*rowH-cardH/2});
+for(const [stage,levels,sign] of [['M',rounds.M,1],['C',rounds.C,-1]]){
+levels.forEach((rr,k)=>{const desired=rr.map((id,j)=>{const n=nodes[id];const feeds=[n.a,n.b].filter(Boolean).flatMap(q=>q.id&&positions[q.id]?[positions[q.id].y+cardH/2]:[]);return {id,cy:feeds.length?feeds.reduce((a,b)=>a+b,0)/feeds.length:100+(j+.5)*2**k*rowH}});
+for(let j=1;j<desired.length;j++)desired[j].cy=Math.max(desired[j].cy,desired[j-1].cy+cardH+13);
+for(let j=desired.length-2;j>=0;j--)desired[j].cy=Math.min(desired[j].cy,desired[j+1].cy-cardH-13);
+desired.forEach(({id,cy})=>positions[id]={x:openingX+sign*(k+1)*step,y:cy-cardH/2});});}
+const actualHeight=Math.max(height,...Object.values(positions).map(p=>p.y+cardH+30));const canvas=document.createElement('div');canvas.className='connected-canvas';canvas.style.width=width+'px';canvas.style.height=actualHeight+'px';
+const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','connector-lines');svg.setAttribute('width',width);svg.setAttribute('height',actualHeight);svg.setAttribute('aria-hidden','true');
+function line(a,b,color,sourceKind,targetIndex,conditional=false){if(!positions[a]||!positions[b])return;const A=positions[a],B=positions[b],right=B.x>A.x,x1=right?A.x+cardW:A.x,x2=right?B.x:B.x+cardW,y1=A.y+(sourceKind==='W'?46:sourceKind==='L'?74:cardH/2),y2=B.y+(targetIndex===0?46:targetIndex===1?74:cardH/2);
+// Separate the vertical lanes so unrelated routes don't visually merge.
+const sourceNumber=Number(a.split('-').at(-1))||0;
+const mid=(x1+x2)/2+((sourceNumber%5)-2)*9;
+const d=`M ${x1} ${y1} H ${mid} V ${y2} H ${x2}`;
+for(const halo of [true,false]){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',halo?'#fff':color);path.setAttribute('stroke-width',halo?'6':'2.8');path.setAttribute('stroke-linejoin','round');if(!halo&&(color==='#bd6d4b'||conditional))path.setAttribute('stroke-dasharray',conditional?'3 6':'9 5');path.dataset.from=a;path.dataset.to=b;if(halo)path.classList.add('route-halo');svg.appendChild(path)}}
+for(const stage of ['M','C']){const levels=rounds[stage];levels.forEach((rr,k)=>rr.forEach(id=>{const n=nodes[id];for(const [idx,slot] of [n.a,n.b].entries()){if(slot&&slot.id&&positions[slot.id])line(slot.id,id,stage==='M'?'#3677b7':'#bd6d4b',slot.kind||'W',idx);if(slot&&slot.conditional&&positions[slot.conditional])line(slot.conditional,id,'#7840b2','L',idx,true)}}))}
+canvas.appendChild(svg);
+for(const [stage,levels] of [['C',rounds.C],['O',rounds.O],['M',rounds.M]]){
+levels.forEach((rr,k)=>{const label=document.createElement('div');label.className='round-label';const first=positions[rr[0]];label.style.left=first.x+'px';label.textContent=stage==='O'?'OPENING ROUND':(stage==='M'?'MAIN':'CONSOLATION')+' · ROUND '+(k+1);canvas.appendChild(label);
+rr.forEach(id=>{const m=v[id],p=positions[id],box=document.createElement('div');box.className='match '+(m.ready?'ready':m.state==='done'?'done':'');box.style.left=p.x+'px';box.style.top=p.y+'px';box.dataset.match=id;box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label','Highlight routes for '+id);let lines='';for(const [slotIndex,slot] of [m.a,m.b].entries()){const spec=[nodes[id].a,nodes[id].b][slotIndex];const pendingLabel=spec&&spec.conditional&&slot.state==='pending'?'Waiting on '+spec.conditional+' (first loss only)':null;const won=slot.state==='known'&&slot.id===m.winner;lines+='<div class="slot '+(won?'win':'')+'"><span title="'+esc(display(slot))+'">'+esc(pendingLabel||display(slot))+'</span>'+(!RO&&m.ready&&slot.state==='known'?'<button type="button" data-win="'+id+'" data-player="'+slot.id+'">Won</button>':'')+'</div>'}box.innerHTML='<small>'+esc(id)+(nodes[id].a&&nodes[id].a.conditional||nodes[id].b&&nodes[id].b.conditional?' · conditional entry':'')+(m.bye?' · bye':m.ready?' · ready':m.state==='done'?' · complete':' · waiting')+'</small>'+lines;canvas.appendChild(box)})})}
+H.replaceChildren(canvas);applyBracketZoom();highlightRoutes();
+}
+function applyBracketZoom(){const host=H;const canvas=host.querySelector('.connected-canvas');if(!canvas)return;const width=parseFloat(canvas.style.width),height=parseFloat(canvas.style.height);const available=Math.max(260,host.clientWidth-12);const fit=Math.min(1,available/width);const scale=manualZoom===null?fit:manualZoom;let holder=host.querySelector('.bracket-scale-holder');if(!holder){holder=document.createElement('div');holder.className='bracket-scale-holder';canvas.replaceWith(holder);holder.appendChild(canvas)}holder.style.width=(width*scale)+'px';holder.style.height=(height*scale)+'px';canvas.style.transform='scale('+scale+')';canvas.style.transformOrigin='top left';Z.label.textContent=Math.round(scale*100)+'%'+(manualZoom===null?' (fit)':'');Z.range.value=Math.max(30,Math.min(130,Math.round(scale*100/5)*5))}
+
+function highlightRoutes(){const root=H;if(!root)return;const paths=[...root.querySelectorAll('path[data-from]')],cards=[...root.querySelectorAll('.match[data-match]')];const related=new Set(selectedMatch?[selectedMatch]:[]);if(selectedMatch){for(const p of paths){if(p.dataset.from===selectedMatch||p.dataset.to===selectedMatch){related.add(p.dataset.from);related.add(p.dataset.to)}}}for(const p of paths){const active=!selectedMatch||p.dataset.from===selectedMatch||p.dataset.to===selectedMatch;p.classList.toggle('route-focus',!!selectedMatch&&active);p.classList.toggle('route-dim',!!selectedMatch&&!active)}for(const c of cards){c.classList.toggle('route-focus',!!selectedMatch&&c.dataset.match===selectedMatch);c.classList.toggle('route-dim',!!selectedMatch&&!related.has(c.dataset.match))}}
+
+ renderCombined(v,display);
+ container.querySelector('[data-fit]').onclick=()=>{manualZoom=null;root.__frcvZoom=null;applyBracketZoom()};
+ Z.range.oninput=e=>{manualZoom=Number(e.target.value)/100;root.__frcvZoom=manualZoom;applyBracketZoom()};
+ H.addEventListener('click',e=>{const b=e.target.closest('button[data-win]');
+  if(b){if(!RO&&opts.onWin)opts.onWin(b.dataset.win,Number(b.dataset.player));return}
+  const card=e.target.closest('.match[data-match]');selectedMatch=card?(selectedMatch===card.dataset.match?null:card.dataset.match):null;highlightRoutes()});
+ H.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(e.target.closest('button'))return;const card=e.target.closest('.match[data-match]');if(card){e.preventDefault();selectedMatch=selectedMatch===card.dataset.match?null:card.dataset.match;highlightRoutes()}});
+ const onResize=()=>{if(!document.body.contains(H)){window.removeEventListener('resize',onResize);return}if(manualZoom===null)applyBracketZoom()};window.addEventListener('resize',onResize);
+ return {highlightName(q){q=(q||'').trim().toLowerCase();H.querySelectorAll('.slot').forEach(sl=>sl.classList.toggle('me-hl',!!q&&sl.textContent.toLowerCase().includes(q)))}};
+}
+root.FRCView={render};
+})(typeof globalThis!=='undefined'?globalThis:this);
