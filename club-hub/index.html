@@ -54,7 +54,7 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  <section id="signin">
   <div class="hero"><h2>Find a backgammon club near you</h2><p>Backgammon Club Hub connects players, clubs and tournament directors.</p></div>
   <div class="grid2">
-   <div class="card"><div class="row"><h3 class="grow" style="margin:0">Club directory</h3><input type="search" id="dirSearch" placeholder="Search by name or city…"></div><div id="directory" class="muted">Loading clubs…</div></div>
+   <div id="liveList"></div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Club directory</h3><input type="search" id="dirSearch" placeholder="Search by name or city…"></div><div id="directory" class="muted">Loading clubs…</div></div>
    <div>
     <div class="card"><h3 style="margin-top:0">Director sign in</h3><p class="muted">Already a director or administrator? Sign in to your dashboard.</p>
      <button id="login" class="sso" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Sign in with Google</span></button>
@@ -70,14 +70,16 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v1.8 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v2.1 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
+<script src="engines/first-round-consolation.js"></script>
+<script src="engines/tournament-money.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,OAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import {getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import {getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit,writeBatch,serverTimestamp,onSnapshot} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 const config={apiKey:'AIzaSyDFBeQSQSM7dWTsi4Qix8Wix6qE25I1Yns',authDomain:'backgammon-tournament-hu-11904.firebaseapp.com',projectId:'backgammon-tournament-hu-11904',storageBucket:'backgammon-tournament-hu-11904.firebasestorage.app',messagingSenderId:'671718454942',appId:'1:671718454942:web:42e8740b54027dac202d8f',measurementId:'G-WC2VFYCEYW'};
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 const LIMIT=500;
@@ -226,7 +228,7 @@ async function playersView(v){
  const p=await loadPlayers();if(!p.ok){v.innerHTML=`<div class="card">${errBox(p)}</div>`;return}
  const rows=p.data.sort((a,b)=>pName(a).localeCompare(pName(b)));
  v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Players (${rows.length})</h2><span id="addP"></span></div><div id="ptab"></div></div>`;
- $('addP').innerHTML=act('+ Add player',()=>playerForm(null,rows,render),'');bindActions($('addP'));
+ $('addP').innerHTML=act('+ Add player',()=>playerForm(null,rows,render),'')+' '+act('Bulk add',()=>bulkImport('',render),'light');bindActions($('addP'));
  searchTable($('ptab'),rows,[['Name',r=>esc(pName(r))],['City',r=>esc(r.city||'')],['Email',r=>esc(r.email||'')],...(PHONE?[['Phone',r=>esc(r.phone||'')]]:[]),['Hub rating',r=>'<span class="muted">coming later</span>'],['Status',r=>statusBadge(r.status)],['',r=>act('Edit',()=>playerForm(r,rows,render))]],'No players yet.');
 }
 
@@ -266,7 +268,7 @@ async function roster(host,club){
    '<p class="muted">Player not listed? Use <b>+ New player</b> on the roster to create them and add them here in one step.</p>');reload()};
  const newPlayer=()=>playerForm(null,players,reload,club.id);
  host.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(club.name||club.id)} · roster (${members.filter(x=>x.status!=='inactive').length} active)</h2><span id="addM"></span></div><div id="mtab"></div></div>`;
- $('addM').innerHTML=act('+ Add existing player',addMember,'light')+' '+act('+ New player',newPlayer,'');bindActions($('addM'));
+ $('addM').innerHTML=act('+ Add existing player',addMember,'light')+' '+act('+ New player',newPlayer,'')+' '+act('Bulk add',()=>bulkImport(club.id,reload),'light');bindActions($('addM'));
  searchTable($('mtab'),members,[['Player',r=>esc(byId[r.playerId]?pName(byId[r.playerId]):r.playerId)],['City',r=>esc(byId[r.playerId]?.city||'')],['Joined',r=>esc(r.joinedAt?.toDate?r.joinedAt.toDate().toLocaleDateString():'—')],['Status',r=>statusBadge(r.status)],
   ['',r=>r.status==='inactive'?act('Reactivate',()=>setStatus(r,'active')):act('Deactivate',()=>setStatus(r,'inactive'))]],'No members yet.');
 }
@@ -295,7 +297,7 @@ async function directorsView(v){
 }
 
 // ================= Audit log (admin) =================
-const LABELS={phone:'Phone',meetingInfo:'Meets',website:'Website',contactName:'Contact',contactPhone:'Contact phone',description:'Description',listed:'Shown in public directory',type:'Request type',clubName:'Club',decisionReason:'Reason',displayName:'Name',city:'City',email:'Email',phone:'Phone',notes:'Notes',status:'Status',name:'Club name',active:'Access active',platformAdmin:'Platform admin',clubIds:'Clubs'};
+const LABELS={order:'Seed order',players:'Players',amount:'Amount',pct:'Percentages',roundTo:'Rounding',phone:'Phone',meetingInfo:'Meets',website:'Website',contactName:'Contact',contactPhone:'Contact phone',description:'Description',listed:'Shown in public directory',type:'Request type',clubName:'Club',decisionReason:'Reason',displayName:'Name',city:'City',email:'Email',phone:'Phone',notes:'Notes',status:'Status',name:'Club name',active:'Access active',platformAdmin:'Platform admin',clubIds:'Clubs'};
 const HIDDEN=new Set(['uid','club','clubId','decidedBy','decidedAt','submittedAt','status_','normalizedName','createdBy','createdAt','updatedBy','updatedAt','playerId','joinedAt','_members']);
 async function auditView(v){
  const [a,p,c,g]=await Promise.all([loadAudit(),loadPlayers(),loadClubs(),loadGrants()]);
@@ -317,6 +319,16 @@ async function auditView(v){
    case 'membership.deactivate':return `Deactivated <b>${esc(player(t[3]))}</b> in <b>${esc(club(t[1]))}</b>`;
    case 'membership.reactivate':return `Reactivated <b>${esc(player(t[3]))}</b> in <b>${esc(club(t[1]))}</b>`;
    case 'grant.create':return `Gave director access to <b>${esc(after.displayName||after.email||gN[t[1]]||'a user')}</b>`;
+   case 'tournament.create':return `Created tournament <b>${esc(after.name||'')}</b>`;
+   case 'tournament.start':return `Started tournament <b>${esc(after.name||'')}</b> (${esc(after.players||'')} players)`;
+   case 'tournament.complete':return `Tournament <b>${esc(after.name||'')}</b> completed`;
+   case 'tournament.seeds.roll':return `Rolled seeds for <b>${esc(after.name||'')}</b>`;
+   case 'tournament.seeds.undo':return `Undid seed roll for <b>${esc(after.name||'')}</b>`;
+   case 'tournament.results.reset':return `Reset all results in <b>${esc(after.name||'')}</b>`;
+   case 'tournament.settings':return `Changed settings for <b>${esc(after.name||'')}</b>`;
+   case 'tournament.status':return `Changed status of <b>${esc(after.name||'')}</b> to ${esc(after.status||'')}`;
+   case 'tournament.fees.submitted':return `Marked club fees submitted for <b>${esc(after.name||'')}</b>`;
+   case 'tournament.fees.unsubmitted':return `Unmarked club fees submitted for <b>${esc(after.name||'')}</b>`;
    case 'request.create':return `<b>${esc(after.displayName||'Someone')}</b> requested director access (${esc(TYPE_LABEL[after.type]||'')})`;
    case 'request.resubmit':return `<b>${esc(after.displayName||'Someone')}</b> updated their director request`;
    case 'request.approve':return `Approved director request from <b>${esc(after.displayName||before.displayName||'a user')}</b>`;
@@ -365,7 +377,8 @@ async function directorHome(v,target){
  v.innerHTML=`${target?`<div class="card" style="border-left:4px solid #2368b5"><b>Viewing as ${esc(target.label)}</b><span class="muted"> — this is exactly what they see. Any changes you make here are saved under your own name in the audit log.</span></div>`:''}
   <div class="kpis">${kpi(ids.length,'My clubs')}${kpi(t.ok?t.data.length:'—','My tournaments')}${kpi(t.ok?t.data.filter(x=>x.status==='draft').length:'—','Drafts')}</div>
   <div class="card"><h2>My clubs</h2><div id="myc"></div></div><div id="clubDetail"></div>
-  <div class="card"><h2>My tournaments</h2>${t.ok?table(t.data,tCols,'No tournaments yet.'):errBox(t)}<p><button disabled title="Available once a format is connected">+ New tournament</button></p></div>`;
+  <div class="card"><div class="row"><h2 class="grow" style="margin:0">My tournaments</h2><span id="newT"></span></div>${t.ok?await tournamentsTable(t.data):errBox(t)}</div>`;
+ if(!target){$('newT').innerHTML=act('+ New tournament',()=>newTournament(),'');}
  $('myc').innerHTML=table(list,[['Club',x=>x.r.ok?(x.r.data?esc(x.r.data.name||'Unnamed'):'<span class="err">Not found</span>'):`<span class="err">${esc(x.r.error)}</span>`],['',x=>x.r.ok&&x.r.data?act('Roster',()=>roster($('clubDetail'),x.r.data))+' '+act('Edit details',()=>clubForm(x.r.data,render)):'']],'No clubs assigned. You can still run independent tournaments.');
  bindActions($('myc'));
 }
@@ -506,6 +519,312 @@ async function decide(q,approve,existingGrant,clubs){
  render();
 }
 
+// ================= Tournaments (shared features; format engines plug in) =================
+const FORMATS={frc:{label:'First Round Consolation',engine:()=>globalThis.FRCEngine,min:4,max:64}};
+const tRef=id=>doc(db,'tournaments',id);
+const STATUS_LABEL={draft:'Draft',inprogress:'In progress',complete:'Complete',cancelled:'Cancelled'};
+const statusBadgeT=s=>`<span class="badge ${s==='inprogress'?'dir':s==='cancelled'?'off':''}">${esc(STATUS_LABEL[s]||s)}</span>`;
+const money$=x=>'$'+(Math.round(x*100)/100).toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(Math.round(x*100)/100)?0:2,maximumFractionDigits:2});
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let T=null,Tid=null,tHistory=[],tTab='players',tUnsub=null,tRolled=null;
+
+function tDerive(t){
+ const F=FORMATS[t.format],E=F.engine(),n=t.players.length;
+ let state=null,sum=null,err='';
+ if(n>=F.min&&n<=F.max){try{state=E.create(n);sum=E.summary(state,t.results||{})}catch(e){err=e.message}}
+ const money=TournamentMoney.frc(n,t.money,sum);
+ return {E,state,sum,money,n,err};
+}
+async function saveT(extraAudit){
+ const data={...T,updatedBy:me.uid,updatedAt:serverTimestamp()};delete data.id;
+ const b=writeBatch(db);b.set(tRef(Tid),data);
+ if(extraAudit)b.set(doc(collection(db,'auditEvents')),{action:extraAudit.action,target:'tournaments/'+Tid,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:clean(extraAudit.before||null),after:clean(extraAudit.after||{name:T.name})});
+ try{await b.commit()}catch(e){toast('Could not save: '+why(e));throw e}
+}
+async function newTournament(after){
+ const clubs=await addableClubs();
+ await formDialog('New tournament',[
+  {k:'name',label:'Tournament name',value:'',required:true,placeholder:'e.g. Tuesday Club Night'},
+  {k:'date',label:'Date',type:'date',value:todayStr()},
+  {k:'format',label:'Format',type:'select',value:'frc',options:[['frc','First Round Consolation']]},
+  {k:'clubId',label:'Club',type:'select',value:clubs[0]?.[0]||'',options:[...clubs,['','Independent (no club)']]},
+  {k:'entry',label:'Entry fee ($)',type:'number',value:'15'},
+  {k:'r2spFee',label:'Round 2 SP fee ($, 0 = no Round 2 SP)',type:'number',value:'0'},
+  {k:'clubFee',label:'Club fee per player ($, separate from entry)',type:'number',value:'0'},
+  {k:'stipend',label:'Director stipend ($, paid from club fees)',type:'number',value:'0'}
+ ],async v=>{
+  const id=doc(collection(db,'tournaments')).id;
+  const t={name:v.name,date:v.date||todayStr(),format:v.format,clubId:v.clubId||null,directorUid:me.uid,directorName:me.displayName||me.email||'',status:'draft',players:[],seedsRolled:false,results:{},
+   money:{...TournamentMoney.DEFAULTS,entry:+v.entry||0,r2spFee:+v.r2spFee||0,clubFee:+v.clubFee||0,stipend:+v.stipend||0},createdAt:serverTimestamp()};
+  const b=writeBatch(db);b.set(tRef(id),{...t,updatedBy:me.uid,updatedAt:serverTimestamp()});
+  b.set(doc(collection(db,'auditEvents')),{action:'tournament.create',target:'tournaments/'+id,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:null,after:clean({name:t.name,format:t.format})});
+  await b.commit();toast('Tournament created');setTimeout(()=>openTournament(id),0);
+ });
+}
+async function openTournament(id){
+ if(tUnsub){tUnsub();tUnsub=null}
+ Tid=id;tHistory=[];tRolled=null;tTab='players';
+ const s=await getDoc(tRef(id));if(!s.exists()){toast('Tournament not found');return}
+ T={id,...s.data()};T.money=TournamentMoney.withDefaults(T.money);T.results=T.results||{};
+ if(T.status!=='draft')tTab='bracket';
+ tab='tournament';$('nav').querySelectorAll('button').forEach(b=>b.classList.remove('active'));renderTournament();
+}
+async function renderTournament(){
+ const v=$('view');actions={};if(!T){v.innerHTML='';return}
+ const D=tDerive(T),F=FORMATS[T.format];
+ const link=location.origin+location.pathname+'?t='+Tid;
+ v.innerHTML=`<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${esc(T.name)}</h2><div class="muted">${esc(F.label)} · ${esc(T.date||'')} · ${D.n} players · ${statusBadgeT(T.status)}</div></div>
+  <span id="tTop"></span></div>
+  ${T.status!=='draft'?`<p class="muted" style="margin:10px 0 0">Player link (view only): <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a> ${act('Copy link',()=>navigator.clipboard.writeText(link).then(()=>toast('Link copied')))}</p>`:''}
+  </div>
+  <nav class="card" style="padding:0 12px;display:flex;gap:4px;flex-wrap:wrap" id="tTabs"></nav><div id="tBody"></div>`;
+ $('tTop').innerHTML=act('← Back',()=>{T=null;buildNav()},'light')+' '+act('Settings',tSettings,'light');
+ $('tTabs').innerHTML=[['players','Players & seeds'],['bracket','Bracket'],['money','Payouts & fees']].map(([k,l])=>`<button type="button" class="${tTab===k?'active':''}" style="background:none;color:#18304e;border-radius:0;border-bottom:3px solid ${tTab===k?'#2368b5':'transparent'};padding:12px 14px" data-ttab="${k}">${l}</button>`).join('');
+ $('tTabs').querySelectorAll('[data-ttab]').forEach(b=>b.onclick=()=>{tTab=b.dataset.ttab;renderTournament()});
+ const body=$('tBody');
+ if(tTab==='players')await tPlayersView(body,D);else if(tTab==='bracket')tBracketView(body,D,false);else tMoneyView(body,D,false);
+ bindActions(v);
+}
+// ---- Players & seeds ----
+async function tPlayersView(body,D){
+ const draft=T.status==='draft',m=T.money,r2=m.r2spFee>0;
+ const rows=T.players.map((p,i)=>({...p,i}));
+ body.innerHTML=`<div class="card"><div class="row"><h3 class="grow" style="margin:0">Players in seed order (${T.players.length})</h3><span id="tpBtns"></span></div>
+  ${draft?'<p class="muted">Seed order is the entry order. Opening matches are seed 1 v 2, 3 v 4 and so on; with an odd number of players the last seed gets the opening bye.</p>':'<p class="muted">The roster and seeds are locked because the tournament has started.</p>'}
+  ${tRolled&&draft?`<div class="dup">Seeds rolled. ${act('Undo roll',()=>{T.players=tRolled.players;T.seedsRolled=tRolled.flag;T.money=tRolled.money;tRolled=null;saveT({action:'tournament.seeds.undo',after:{name:T.name}}).then(renderTournament)})}</div>`:''}
+  <div id="tpTable"></div></div>`;
+ const btns=[];
+ if(draft){btns.push(act('+ Add players',tAddPlayers,''));btns.push(act(T.seedsRolled?'Roll seeds again':'Roll seeds',tRollSeeds,'light',T.players.length<2));
+  btns.push(act('Start tournament',tStart,'',!(T.players.length>=FORMATS[T.format].min&&T.players.length<=FORMATS[T.format].max)))}
+ $('tpBtns').innerHTML=btns.join(' ');
+ const mv=(i,d)=>{const j=i+d;if(j<0||j>=T.players.length)return;const a=T.players;[a[i],a[j]]=[a[j],a[i]];remapIdx(i,j);saveT().then(renderTournament)};
+ $('tpTable').innerHTML=table(rows,[
+  ['Seed',r=>r.i+1],['Player',r=>esc(r.name)+(D.state&&D.state.openingBye===r.i?' <span class="badge">opening bye</span>':'')],
+  ['Entry paid',r=>`<input type="checkbox" data-paid="${r.i}" ${m.paid[r.i]?'checked':''}>`],
+  ...(r2?[['Round 2 SP',r=>`<input type="checkbox" data-r2="${r.i}" ${m.r2sp.includes(r.i)?'checked':''} ${draft?'':'disabled'}>`]]:[]),
+  ...(draft?[['',r=>act('↑',()=>mv(r.i,-1),'light',r.i===0)+' '+act('↓',()=>mv(r.i,1),'light',r.i===T.players.length-1)+' '+act('Remove',()=>tRemove(r.i),'light')]]:[])
+ ],draft?'No players yet. Click “+ Add players”.':'No players.');
+ $('tpTable').querySelectorAll('[data-paid]').forEach(c=>c.onchange=()=>{const i=+c.dataset.paid;if(c.checked)T.money.paid[i]=true;else delete T.money.paid[i];saveT()});
+ $('tpTable').querySelectorAll('[data-r2]').forEach(c=>c.onchange=()=>{const i=+c.dataset.r2;const s=new Set(T.money.r2sp);c.checked?s.add(i):s.delete(i);T.money.r2sp=[...s].sort((a,b)=>a-b);saveT()});
+}
+// keep per-player money flags attached to the right person when seed positions change
+function remapIdx(i,j){const m=T.money;const sw=x=>x===i?j:x===j?i:x;
+ const np={};Object.keys(m.paid).forEach(k=>{if(m.paid[k])np[sw(+k)]=true});m.paid=np;m.r2sp=m.r2sp.map(sw).sort((a,b)=>a-b)}
+function applyPermutation(order){ // order[newIndex]=oldIndex
+ const m=T.money,inv={};order.forEach((o,ni)=>inv[o]=ni);
+ const np={};Object.keys(m.paid).forEach(k=>{if(m.paid[k])np[inv[+k]]=true});m.paid=np;m.r2sp=m.r2sp.map(x=>inv[x]).sort((a,b)=>a-b);
+ T.players=order.map(o=>T.players[o]);
+}
+function tRemove(i){const order=T.players.map((_,k)=>k).filter(k=>k!==i);
+ const m=T.money;delete m.paid[i];m.r2sp=m.r2sp.filter(x=>x!==i);applyPermutation(order);saveT().then(renderTournament)}
+function secureRandom(){const a=new Uint32Array(2);crypto.getRandomValues(a);return (a[0]*2097152+(a[1]>>>11))/9007199254740992}
+async function tRollSeeds(){
+ if(Object.keys(T.results||{}).length){alert('Clear all results before re-rolling seeds.');return}
+ if(T.seedsRolled&&!confirm('Seeds were already rolled. Roll again and replace the current seeds?'))return;
+ tRolled={players:T.players.map(p=>({...p})),flag:T.seedsRolled,money:JSON.parse(JSON.stringify(T.money))};
+ const keys=T.players.map((_,k)=>({k,r:secureRandom()})).sort((a,b)=>a.r-b.r).map(x=>x.k);
+ applyPermutation(keys);T.seedsRolled=true;
+ await saveT({action:'tournament.seeds.roll',after:{name:T.name,order:T.players.map(p=>p.name)}});
+ renderTournament();
+}
+async function tAddPlayers(){
+ const [p]=await Promise.all([loadPlayers()]);const all=p.ok?p.data.filter(x=>x.status!=='inactive'):[];
+ let members=new Set();if(T.clubId){const m=await loadMembers(T.clubId);if(m.ok)m.data.forEach(x=>{if(x.status!=='inactive')members.add(x.playerId||x.id)})}
+ const inT=new Set(T.players.map(x=>x.pid));
+ const avail=all.filter(x=>!inT.has(x.id)).sort((a,b)=>(members.has(b.id)-members.has(a.id))||pName(a).localeCompare(pName(b)));
+ await formDialog('Add players to '+T.name,[
+  {k:'pids',label:T.clubId?'Club members are listed first':'Players',type:'checks',value:[],options:avail.map(x=>[x.id,pName(x)+(x.city?' · '+x.city:'')+(members.has(x.id)?' ★':'')])}
+ ],async v=>{const add=v.pids.map(id=>{const x=all.find(y=>y.id===id);return {pid:id,name:pName(x)}});
+  if(T.players.length+add.length>FORMATS[T.format].max){alert('Too many players for this format.');return false}
+  T.players=[...T.players,...add];await saveT();toast(add.length+' player(s) added')},
+  '<p class="muted">★ = member of this club. Player not in the Hub yet? Close this box and add them under Players first.</p>');
+ renderTournament();
+}
+async function tStart(){
+ const D=tDerive(T);if(!D.state){alert(D.err||'This format needs '+FORMATS[T.format].min+'–'+FORMATS[T.format].max+' players.');return}
+ const unpaid=T.players.filter((_,i)=>!T.money.paid[i]).length;
+ if(!confirm(`Start ${T.name} with ${T.players.length} players?${unpaid?`\n\n${unpaid} player(s) are not marked as paid.`:''}\n\nThe roster and seeds will be locked and the Player link becomes public.`))return;
+ T.status='inprogress';await saveT({action:'tournament.start',after:{name:T.name,players:T.players.length}});tTab='bracket';renderTournament();
+}
+async function tSettings(){
+ const m=T.money,started=T.status!=='draft';
+ const clubs=await addableClubs();
+ await formDialog('Tournament settings',[
+  {k:'name',label:'Name',value:T.name,required:true},{k:'date',label:'Date',type:'date',value:T.date||''},
+  {k:'entry',label:'Entry fee ($)',type:'number',value:String(m.entry),readonly:started},
+  {k:'roundTo',label:'Round prizes to',type:'select',value:String(m.roundTo),options:[['5','Nearest $5 (standard)'],['1','Nearest $1']]},
+  {k:'main2',label:'Main 2nd (% of main pool)',type:'number',value:String(m.pct.main2)},
+  {k:'cons1',label:'Consolation 1st (% of main pool)',type:'number',value:String(m.pct.cons1)},
+  {k:'r2spFee',label:'Round 2 SP fee ($, 0 = none)',type:'number',value:String(m.r2spFee),readonly:started},
+  {k:'clubFee',label:'Club fee per player ($)',type:'number',value:String(m.clubFee)},
+  {k:'stipend',label:'Director stipend ($)',type:'number',value:String(m.stipend)},
+  {k:'status',label:'Status',type:'select',value:T.status,options:[[T.status,STATUS_LABEL[T.status]],...(T.status!=='cancelled'?[['cancelled','Cancel this tournament']]:[]),...(T.status==='cancelled'?[['draft','Restore as draft']]:[])]}
+ ],async v=>{
+  const m2=+v.main2,c1=+v.cons1;if(!(m2>=0&&c1>=0&&m2+c1<100)){alert('Main 2nd + Consolation 1st must be less than 100%. Main 1st gets the rest.');return false}
+  const before={...T.money,status:T.status};
+  T.name=v.name;T.date=v.date;Object.assign(T.money,{entry:+v.entry||0,roundTo:+v.roundTo===1?1:5,pct:{main1:100-m2-c1,main2:m2,cons1:c1},r2spFee:+v.r2spFee||0,clubFee:+v.clubFee||0,stipend:+v.stipend||0});
+  const st=v.status!==T.status;if(st)T.status=v.status;
+  await saveT({action:st?'tournament.status':'tournament.settings',before,after:{name:T.name,status:T.status,pct:T.money.pct,roundTo:T.money.roundTo}});toast('Settings saved');
+ },'<p class="muted">Main 1st automatically gets the remainder (standard 50 / 25 / 25).</p>');
+ renderTournament();
+}
+// ---- Bracket ----
+function slotName(t,D,nd,slot,s){
+ if(s.state==='known')return t.players[s.id]?.name||('Seed '+(s.id+1));
+ if(s.state==='empty')return 'BYE / vacant';
+ if(slot&&slot.conditional)return 'Waiting on '+slot.conditional+' (first loss only)';
+ return 'TBD';
+}
+function tBracketView(body,D,readOnly){
+ if(!D.state){body.innerHTML=`<div class="card muted">${D.n<4?'Add at least 4 players and start the tournament to see the bracket.':esc(D.err)}</div>`;return}
+ const v=D.sum.v,st=D.state,live=T.status==='inprogress'&&!readOnly;
+ const stage=(key,title,cls)=>{const levels=st.rounds[key];return `<div class="card"><h3 style="margin-top:0">${title}</h3><div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:6px">${levels.map((rr,k)=>`<div style="min-width:220px"><div class="muted" style="font-weight:700;margin-bottom:6px">${key==='O'?'Opening round':'Round '+(k+1)}</div>${rr.map(id=>{const m=v[id],nd=st.nodes[id];
+   const cls2=m.ready?'border-color:#2368b5;background:#f1f7ff':m.state==='done'?'border-color:#9cdbb4;background:#f3fff7':'';
+   const line=(s,slot)=>{const won=m.winner!==null&&s.state==='known'&&s.id===m.winner;return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;${won?'background:#d5f5df;font-weight:700':''}"><span>${won?'🏆 ':''}${esc(slotName(T,D,nd,slot,s))}</span>${live&&m.ready&&s.state==='known'?`<button type="button" data-win="${id}" data-p="${s.id}" style="padding:2px 8px;font-size:.8rem">Won</button>`:''}</div>`};
+   return `<div style="border:1px solid #c9d6e6;border-radius:9px;padding:6px;margin-bottom:8px;${cls2}"><div class="muted" style="font-size:.75rem">${esc(id)}${m.bye?' · bye':m.ready?' · ready':m.state==='done'?' · complete':' · waiting'}</div>${line(m.a,nd.a)}${line(m.b,nd.b)}</div>`}).join('')}</div>`).join('')}</div></div>`};
+ const sm=D.sum;
+ body.innerHTML=`${readOnly?'':`<div class="card"><div class="row"><div class="grow muted">${T.status==='draft'?'Preview — results can be entered once the tournament is started.':T.status==='complete'?'Tournament complete.':`${sm.ready.length} match(es) ready. Click “Won” next to the winner.`}</div><span id="tbBtns"></span></div></div>`}
+  ${stage('O','Opening round')}${stage('M','Main')}${stage('C','Consolation')}
+  <div class="card"><h3 style="margin-top:0">Player records</h3>${table(T.players.map((p,i)=>({p,i})),[['Seed',r=>r.i+1],['Player',r=>esc(r.p.name)],['Won',r=>sm.w[r.i]],['Lost',r=>sm.l[r.i]],['Byes',r=>sm.byes[r.i]],['Status',r=>esc(sm.status[r.i])]])}</div>`;
+ if(!readOnly){
+  $('tbBtns').innerHTML=live?act('Undo last result',tUndo,'light',!tHistory.length)+' '+act('Reset all results',tReset,'light',!Object.keys(T.results).length):'';
+  body.querySelectorAll('[data-win]').forEach(b=>b.onclick=async()=>{const id=b.dataset.win,p=+b.dataset.p;const cur=D.E.evaluate(D.state,T.results)[id];if(!cur.ready)return;
+   tHistory.push({...T.results});T.results={...T.results,[id]:p};
+   const S2=D.E.summary(D.state,T.results);let audit=null;if(S2.complete&&T.status==='inprogress'){T.status='complete';audit={action:'tournament.complete',after:{name:T.name}}}
+   await saveT(audit);renderTournament()});
+ }
+}
+async function tUndo(){if(!tHistory.length)return;T.results=tHistory.pop();if(T.status==='complete')T.status='inprogress';await saveT();renderTournament()}
+async function tReset(){if(!confirm('Clear ALL match results for this tournament?'))return;const before={results:T.results};tHistory.push({...T.results});T.results={};if(T.status==='complete')T.status='inprogress';await saveT({action:'tournament.results.reset',before,after:{name:T.name}});renderTournament()}
+// ---- Payouts & fees ----
+function tMoneyView(body,D,readOnly){
+ const M=D.money,m=M.m,name=i=>i==null?'<span class="muted">to be decided</span>':esc(T.players[i]?.name||'?');
+ const r2=M.r2;
+ let r2html='';
+ if(m.r2spFee>0){
+  if(!r2.entrants)r2html='<p class="muted">No players entered the Round 2 SP.</p>';
+  else if(!r2.sides||r2.pending.length)r2html=`<p>${r2.entrants} entrants · pool ${money$(r2.pool)}. Sides are set once every Round 2 SP player has played their first match${r2.pending&&r2.pending.length?` (${r2.pending.length} still to play)`:''}.</p>`;
+  else r2html=['W','L'].map(k=>{const s=r2.sides[k];const nm=k==='W'?'Winners’ side (Main)':'Losers’ side (Consolation)';
+   if(!s.players.length)return `<p><b>${nm}:</b> nobody — the whole pool goes to the other side.</p>`;
+   return `<p><b>${nm}:</b> ${money$(s.share)} · ${s.players.length} player(s): ${s.players.map(i=>esc(T.players[i].name)).join(', ')}<br>${s.collect?`<span class="ok">Collects: ${s.collect.map(i=>esc(T.players[i].name)).join(', ')} — ${money$(s.each)}${s.collect.length>1?' each':''}</span>`:'<span class="muted">Still being decided.</span>'}</p>`}).join('')+(r2.leftover?`<p class="muted">Rounding leftover: ${money$(r2.leftover)}</p>`:'');
+ }
+ const f=M.fees,feeTxt={none:'No club fees to submit.',due:`${money$(f.net)} due to the Treasurer.`,submitted:`✓ ${money$(f.net)} submitted to the Treasurer.`,changed:`⚠ ${money$(f.submittedAmt)} was submitted but the amount is now ${money$(f.net)}.`}[f.state];
+ const paidN=T.players.filter((_,i)=>m.paid[i]).length;
+ body.innerHTML=`<div class="kpis">${kpi(money$(M.main.pool),'Main prize pool')}${m.r2spFee>0?kpi(money$(r2.pool),'Round 2 SP pool'):''}${kpi(money$(f.net),'Club fees to Treasurer')}${readOnly?'':kpi(paidN+' / '+T.players.length,'Entries paid')}</div>
+ <div class="card"><h3 style="margin-top:0">Main prizes <span class="muted" style="font-weight:400">· ${m.pct.main1}/${m.pct.main2}/${m.pct.cons1}, rounded to $${m.roundTo}</span></h3>
+  ${table(M.main.prizes,[['Place',p=>esc(p.label)],['Amount',p=>money$(p.amount)],['Player',p=>name(p.player)]])}
+  ${M.main.leftover?`<p class="muted">Rounding leftover: ${money$(M.main.leftover)} — add it to a prize or the club fund.</p>`:''}</div>
+ ${m.r2spFee>0?`<div class="card"><h3 style="margin-top:0">Round 2 SP <span class="muted" style="font-weight:400">· ${money$(m.r2spFee)} per entrant, split by headcount</span></h3>${r2html}</div>`:''}
+ ${readOnly?'':`<div class="card"><h3 style="margin-top:0">Club fees</h3><p>${f.gross?`${T.players.length} × ${money$(m.clubFee)} = ${money$(f.gross)}, less director stipend ${money$(f.stipend)}.`:''} <b>${feeTxt}</b></p>
+  ${f.net>0?`<label><input type="checkbox" id="feeSub" ${m.feesSubmitted?'checked':''}> Submitted to the Treasurer</label>`:''}
+  <p class="muted">Total collected: ${money$(M.collected)} (entries ${money$(M.main.pool)}${m.r2spFee>0?` + Round 2 SP ${money$(r2.pool)}`:''} + club fees ${money$(f.gross)}).</p></div>`}`;
+ if(!readOnly&&$('feeSub'))$('feeSub').onchange=e=>{T.money.feesSubmitted=e.target.checked;T.money.feesSubmittedAt=e.target.checked?new Date().toISOString():null;T.money.feesSubmittedAmt=e.target.checked?f.net:0;saveT({action:'tournament.fees.'+(e.target.checked?'submitted':'unsubmitted'),after:{name:T.name,amount:f.net}}).then(renderTournament)};
+}
+// ---- Lists ----
+async function tournamentsTable(list){
+ return table(list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')),[['Date',t=>esc(t.date||'')],['Name',t=>esc(t.name)],['Format',t=>esc(FORMATS[t.format]?.label||t.format)],['Players',t=>(t.players||[]).length],['Status',t=>statusBadgeT(t.status)],['',t=>act('Open',()=>openTournament(t.id))]],'No tournaments yet.');
+}
+// ---- Public live Player view (?t=ID) ----
+async function livePlayerView(id){
+ document.body.querySelector('nav').classList.add('hidden');$('signin').classList.add('hidden');
+ const v=$('view');v.innerHTML='<div class="card muted">Connecting to the live results…</div>';
+ onSnapshot(tRef(id),s=>{
+  if(!s.exists()){v.innerHTML='<div class="card">This tournament could not be found.</div>';return}
+  T={id,...s.data()};T.money=TournamentMoney.withDefaults(T.money);T.results=T.results||{};Tid=id;
+  const D=tDerive(T),F=FORMATS[T.format];
+  v.innerHTML=`<div class="card"><h2 style="margin:0">${esc(T.name)}</h2><div class="muted">${esc(F.label)} · ${esc(T.date||'')} · ${D.n} players · ${statusBadgeT(T.status)} · <span class="ok">● updates live · view only</span></div>
+   <input type="search" id="pvFind" placeholder="🔎 Find your name" style="margin-top:10px"></div><div id="pvB"></div><div id="pvM"></div>
+   <p class="muted" style="text-align:center"><a href="${esc(location.pathname)}">Backgammon Club Hub</a></p>`;
+  tBracketView($('pvB'),D,true);tMoneyView($('pvM'),D,true);
+  const find=$('pvFind');find.oninput=()=>{const q=find.value.trim().toLowerCase();$('pvB').querySelectorAll('span').forEach(sp=>{sp.style.background=q&&sp.textContent.toLowerCase().includes(q)?'#ffe9a8':''})};
+ },e=>{v.innerHTML=`<div class="card err">${esc(why(e))}</div>`});
+}
+async function showLiveList(){
+ const host=$('liveList');if(!host)return;
+ const r=await safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('status','==','inprogress'),limit(50)))));
+ const list=(r.ok?r.data:[]).filter(t=>(t.players||[]).length>0);
+ if(!list.length){host.innerHTML='';return}
+ const clubs=Object.fromEntries((await loadDirectory()).map(c=>[c.id,c.name]));
+ host.innerHTML=`<div class="card"><h3 style="margin-top:0">Tournaments in progress</h3>${table(list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')),[['Tournament',t=>`<b>${esc(t.name)}</b>`],['Club',t=>esc(t.clubId?(clubs[t.clubId]||'Club event'):'Independent')],['Format',t=>esc(FORMATS[t.format]?.label||t.format)],['Date',t=>esc(t.date||'')],['Players',t=>t.players.length],['',t=>`<a href="?t=${esc(t.id)}"><button type="button">View live</button></a>`]])}</div>`;
+}
+
+
+// ================= Bulk player import (paste a list) =================
+const HEADER_WORDS=/^(rank|#|no\.?|name|player|players|points|master|events|place|won|lost|win|club|rating|standings|matches)$/i;
+function parseNameList(text){
+ const out=[],seen=new Set();
+ for(let line of String(text||'').split(/\r?\n/)){
+  line=line.replace(/\u00a0/g,' ').trim();if(!line)continue;
+  const cells=line.split(/\t|\s{2,}|;|\|/).map(c=>c.trim()).filter(Boolean);
+  // pick the first cell that looks like a name: has letters, isn't a number/percentage/header
+  let name=cells.find(c=>/[A-Za-zÀ-ÿ]/.test(c)&&!/^[\d.,%()\s*-]+$/.test(c)&&!HEADER_WORDS.test(c));
+  if(!name)continue;
+  name=name.replace(/^\s*\d+[.)\s]+/,'').replace(/\s*\(online\)\s*$/i,'').replace(/\s+/g,' ').trim();
+  if(!name||HEADER_WORDS.test(name)||name.split(' ').every(w=>HEADER_WORDS.test(w)))continue;
+  if(/^[a-z ,.'-]+,\s*[a-z]/i.test(name)&&name.split(',').length===2){const [l,f]=name.split(',').map(x=>x.trim());name=f+' '+l} // "Smith, John" → "John Smith"
+  name=name.split(' ').map(w=>w&&w===w.toLowerCase()?w[0].toUpperCase()+w.slice(1):w).join(' ');
+  const key=normalize(name);if(!key||seen.has(key))continue;seen.add(key);out.push(name);
+ }
+ return out;
+}
+async function bulkImport(preClub,after){
+ const [p,clubOpts]=await Promise.all([loadPlayers(),addableClubs()]);
+ const all=p.ok?p.data:[];
+ const f=$('dlgForm');
+ f.innerHTML=`<h3>Bulk add players</h3>
+  <p class="muted">Paste a list of names — one per line, or copy a whole standings table straight from a website or spreadsheet. Ranks, numbers and headings are ignored.</p>
+  <textarea id="bulkText" rows="8" placeholder="Kevin Ahtou&#10;Corey Smith&#10;Jeff Spencer"></textarea>
+  <label>Add them to club</label><select id="bulkClub"><option value="">No club (players only)</option>${clubOpts.map(c=>`<option value="${esc(c[0])}" ${c[0]===preClub?'selected':''}>${esc(c[1])}</option>`).join('')}</select>
+  <div class="actions"><button type="button" class="light" id="bulkCancel">Cancel</button><button type="button" id="bulkNext">Preview</button></div>`;
+ $('dlg').showModal();
+ $('bulkCancel').onclick=()=>$('dlg').close();
+ $('bulkNext').onclick=async()=>{
+  const names=parseNameList($('bulkText').value),club=$('bulkClub').value;
+  if(!names.length){alert('No names found in that text.');return}
+  let members=new Map();if(club){const m=await loadMembers(club);if(m.ok)m.data.forEach(x=>members.set(x.playerId||x.id,x.status))}
+  const rows=names.map(n=>{
+   const exact=all.filter(x=>normalize(pName(x))===normalize(n));
+   const similar=exact.length?[]:all.map(x=>({x,why:matchReasons({displayName:n},x)})).filter(c=>c.why.length);
+   const match=exact[0]||similar[0]?.x||null;
+   return {name:n,exact:exact.length>0,match,why:exact.length?['Same name']:(similar[0]?.why||[]),choice:exact.length?'existing':similar.length?'skip':'new'};
+  });
+  const counts=()=>({n:rows.filter(r=>r.choice==='new').length,e:rows.filter(r=>r.choice==='existing').length,s:rows.filter(r=>r.choice==='skip').length});
+  const draw=()=>{const c=counts();
+   f.innerHTML=`<h3>Review ${rows.length} names</h3>
+   <p class="muted">Exact matches link to the existing player. <b>Possible matches are skipped</b> until you choose — the Hub never merges people automatically.</p>
+   <div style="max-height:50vh;overflow:auto"><table><thead><tr><th>Name</th><th>In the Hub</th><th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.match&&!r.exact?' style="background:#fff6e0"':''}><td>${esc(r.name)}</td>
+    <td>${r.match?`${esc(pName(r.match))}${r.match.city?' · '+esc(r.match.city):''} <span class="badge">${esc(r.why.join(', '))}</span>${club&&members.get(r.match.id)==='active'?' <span class="muted">(already in club)</span>':''}`:'<span class="muted">—</span>'}</td>
+    <td><select data-row="${i}" style="width:auto">${r.match?`<option value="existing" ${r.choice==='existing'?'selected':''}>Use existing</option>`:''}<option value="new" ${r.choice==='new'?'selected':''}>Create new player</option><option value="skip" ${r.choice==='skip'?'selected':''}>Skip</option></select></td></tr>`).join('')}</tbody></table></div>
+   <p><b>${c.n}</b> new · <b>${c.e}</b> existing · <b>${c.s}</b> skipped${club?` · will be added to <b>${esc(clubOpts.find(x=>x[0]===club)?.[1]||'club')}</b>`:''}</p><div id="bulkMsg"></div>
+   <div class="actions"><button type="button" class="light" id="bulkBack">Back</button><button type="button" id="bulkGo">Import</button></div>`;
+   f.querySelectorAll('[data-row]').forEach(s=>s.onchange=()=>{rows[+s.dataset.row].choice=s.value;draw()});
+   $('bulkBack').onclick=()=>bulkImport(club,after);
+   $('bulkGo').onclick=async()=>{
+    const todo=rows.filter(r=>r.choice!=='skip');if(!todo.length){$('dlg').close();return}
+    $('bulkGo').disabled=true;$('bulkMsg').innerHTML='<p class="muted">Importing…</p>';
+    let made=0,linked=0;
+    try{
+     for(let k=0;k<todo.length;k+=100){
+      const b=writeBatch(db);
+      for(const r of todo.slice(k,k+100)){
+       let pid;
+       if(r.choice==='new'){pid=doc(collection(db,'players')).id;
+        stageSet(b,['players',pid],{displayName:r.name,normalizedName:normalize(r.name),city:'',email:'',notes:'',status:'active',createdBy:me.uid,createdAt:serverTimestamp()},'player.create',null);made++}
+       else pid=r.match.id;
+       if(club&&members.get(pid)!=='active'){const prev=members.get(pid);
+        stageSet(b,['clubs',club,'memberships',pid],{playerId:pid,status:'active',joinedAt:serverTimestamp()},prev?'membership.reactivate':'membership.create',prev?{playerId:pid,status:prev}:null);if(r.choice==='existing')linked++}
+      }
+      await b.commit();
+     }
+     $('dlg').close();toast(`${made} new player(s)${club?`, ${made+linked} added to the club`:''}`);after&&after();
+    }catch(e){$('bulkGo').disabled=false;$('bulkMsg').innerHTML=`<p class="err">Import stopped: ${esc(why(e))}. Players saved before the error are kept — run the import again and they'll show as existing.</p>`}
+   };
+  };
+  draw();
+ };
+}
+
+
 const TABS={admin:[['overview','Overview'],['requests','Requests'],['players','Players'],['clubs','Clubs'],['directors','Directors'],['tournaments','Tournaments'],['audit','Audit log'],['viewas','View as director'],['directory','Directory']],
  director:[['director','My dashboard'],['players','Players'],['directory','Directory']]};
 async function render(){
@@ -513,7 +832,7 @@ async function render(){
  $('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
  if(tab==='directory')await directoryView(v);else if(tab==='viewas')await viewAsView(v);else if(tab==='overview')await overview(v);else if(tab==='requests')await requestsView(v);else if(tab==='players')await playersView(v);else if(tab==='clubs')await clubsView(v);
  else if(tab==='directors')await directorsView(v);else if(tab==='audit')await auditView(v);
- else if(tab==='tournaments'){const t=await loadAllTournaments();v.innerHTML=`<div class="card"><h2>All tournaments</h2>${t.ok?table(t.data,tCols,'No tournaments yet. They will appear once a format is connected.'):errBox(t)}</div>`}
+ else if(tab==='tournaments'){const t=await loadAllTournaments();v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">All tournaments</h2><span id="newT2"></span></div>${t.ok?await tournamentsTable(t.data):errBox(t)}</div>`;$('newT2').innerHTML=act('+ New tournament',()=>newTournament(),'')}
  else await directorHome(v);
  bindActions(v);if(tab==='requests')refreshPending();
 }
@@ -521,11 +840,14 @@ async function refreshPending(){if(!isAdmin())return;const r=await loadRequests(
 function buildNav(){$('nav').innerHTML=TABS[role].map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join('');$('nav').classList.remove('hidden');
  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});tab=TABS[role][0][0];render();refreshPending()}
 
+const LIVE_ID=new URLSearchParams(location.search).get('t');
+if(LIVE_ID){livePlayerView(LIVE_ID)}
 onAuthStateChanged(auth,async user=>{
+ if(LIVE_ID){$('signin').classList.add('hidden');return}
  me=user;$('login').disabled=false;
  ['apply','nav'].forEach(x=>$(x).classList.add('hidden'));$('view').innerHTML='';
  $('signin').classList.toggle('hidden',!!user);$('logout').classList.toggle('hidden',!user);$('who').textContent='';
- if(!user){showDirectory();return}
+ if(!user){showDirectory();showLiveList();return}
  const g=await safe(async()=>{const s=await getDoc(doc(db,'directorGrants',user.uid));return s.exists()?s.data():null});
  grant=g.ok?g.data:null;
  if(!grant||grant.active!==true){$('who').textContent=user.email||'';await applyView();const d=document.createElement('div');$('apply').append(d);directoryView(d);return}
