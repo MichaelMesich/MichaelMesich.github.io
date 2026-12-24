@@ -2,116 +2,238 @@
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,Arial;background:#eff4fa;color:#18304e;margin:0}
 header{background:#183e6c;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header h1{margin:0;font-size:1.35rem;flex:1}header .who{font-size:.9rem;opacity:.9}
+header h1{margin:0;font-size:1.35rem;flex:1}header .who{font-size:.9rem;opacity:.95}
 nav{background:#fff;border-bottom:1px solid #d6e0ec;padding:0 24px;display:flex;gap:4px;flex-wrap:wrap}
 nav button{background:none;color:#18304e;border-radius:0;border-bottom:3px solid transparent;padding:12px 14px}
 nav button.active{border-bottom-color:#2368b5;font-weight:600}
-main{max-width:1100px;margin:24px auto;padding:0 16px}
+main{max-width:1150px;margin:24px auto;padding:0 16px}
 .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 12px #12324a14;margin-bottom:16px}
-button{border:0;background:#2368b5;color:#fff;border-radius:8px;padding:9px 14px;cursor:pointer;font-size:.95rem}
-button.light{background:#e3ecf6;color:#18304e}button:disabled{opacity:.5}
+button{border:0;background:#2368b5;color:#fff;border-radius:8px;padding:8px 13px;cursor:pointer;font-size:.92rem}
+button.light{background:#e3ecf6;color:#18304e}button.warn{background:#b3261e}button:disabled{opacity:.45;cursor:default}
 .hidden{display:none!important}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 .kpi{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 12px #12324a14}.kpi b{display:block;font-size:1.8rem}.kpi span{font-size:.85rem;color:#53677f}
-table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;padding:8px;border-bottom:1px solid #e3ebf4;vertical-align:top}th{color:#53677f;font-weight:600}
-.err{color:#b3261e}.muted{color:#53677f;font-size:.88rem}.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.78rem;background:#e3ecf6}
-.badge.admin{background:#183e6c;color:#fff}.badge.dir{background:#2e7d32;color:#fff}
-input[type=search]{padding:8px 10px;border:1px solid #c7d4e3;border-radius:8px;width:260px;max-width:100%}
-.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;padding:8px;border-bottom:1px solid #e3ebf4;vertical-align:top}th{color:#53677f;font-weight:600}
+.err{color:#b3261e}.ok{color:#1b7a2f}.muted{color:#53677f;font-size:.86rem}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.76rem;background:#e3ecf6}
+.badge.admin{background:#183e6c;color:#fff}.badge.dir{background:#2e7d32;color:#fff}.badge.off{background:#f3d9d7;color:#8c1d18}
+input,select,textarea{padding:8px 10px;border:1px solid #c7d4e3;border-radius:8px;font:inherit;width:100%}
+input[type=checkbox]{width:auto}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.row input[type=search]{width:260px}
+.grow{flex:1}
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);box-shadow:0 10px 40px #0004}
+dialog form{padding:22px}dialog h3{margin-top:0}
+label{display:block;font-size:.85rem;color:#53677f;margin:10px 0 4px}
+.dup{background:#fff6e0;border:1px solid #f0c36d;border-radius:8px;padding:10px;margin-top:12px;font-size:.88rem}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#18304e;color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:.3s;pointer-events:none}
+#toast.show{opacity:1}
+.checks{max-height:160px;overflow:auto;border:1px solid #e3ebf4;border-radius:8px;padding:6px 10px}
+.checks label{display:flex;gap:8px;align-items:center;color:#18304e;margin:4px 0}
 </style></head><body>
 <header><h1>Backgammon Club Hub</h1><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
 <nav id="nav" class="hidden"></nav>
 <main>
  <section id="signin" class="card"><h2>Sign in</h2><p>Directors and administrators sign in with Google.</p><button id="login" disabled>Loading…</button><p id="status" class="muted"></p></section>
- <section id="noaccess" class="card hidden"><h2>No director access</h2><p>You're signed in, but this account doesn't have an active director record. Ask a platform administrator to grant access and share this ID:</p><p><code id="myuid"></code></p></section>
+ <section id="noaccess" class="card hidden"><h2>No director access</h2><p>You're signed in, but this account doesn't have active director access. Send this ID to a platform administrator so they can add you:</p><p><code id="myuid"></code></p></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">Read-only preview · v0.3 · Editing will be added after security rules for writes are approved.</p>
+ <p class="muted" style="text-align:center">v0.4 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+<div id="toast"></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import {getFirestore,doc,getDoc,collection,getDocs,query,where,limit} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import {getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 const config={apiKey:'AIzaSyDFBeQSQSM7dWTsi4Qix8Wix6qE25I1Yns',authDomain:'backgammon-tournament-hu-11904.firebaseapp.com',projectId:'backgammon-tournament-hu-11904',storageBucket:'backgammon-tournament-hu-11904.firebasestorage.app',messagingSenderId:'671718454942',appId:'1:671718454942:web:42e8740b54027dac202d8f',measurementId:'G-WC2VFYCEYW'};
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-const LIMIT=200;
+const LIMIT=500;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const why=e=>e?.code==='permission-denied'?'Not permitted by the current security rules.':(e?.code||'Error')+': '+(e?.message||'');
-let me=null,grant=null,tab=null,cache={};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)};
+let me=null,grant=null,role=null,tab=null;
+const isAdmin=()=>role==='admin';
 
-// ---------- data access (read-only) ----------
+// ================= Data (reads) =================
 async function safe(fn){try{return {ok:true,data:await fn()}}catch(e){return {ok:false,error:why(e)}}}
 const docsOf=s=>s.docs.map(d=>({id:d.id,...d.data()}));
 const loadPlayers=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'players'),limit(LIMIT)))));
 const loadClubs=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'clubs'),limit(LIMIT)))));
 const loadClub=id=>safe(async()=>{const s=await getDoc(doc(db,'clubs',id));return s.exists()?{id:s.id,...s.data()}:null});
 const loadMembers=id=>safe(async()=>docsOf(await getDocs(query(collection(db,'clubs',id,'memberships'),limit(LIMIT)))));
+const loadGrants=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'directorGrants'),limit(LIMIT)))));
 const loadAllTournaments=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),limit(LIMIT)))));
 const loadMyTournaments=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('directorUid','==',me.uid),limit(LIMIT)))));
+const loadAudit=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'auditEvents'),orderBy('at','desc'),limit(200)))));
 const myClubIds=()=>(grant?.clubIds||[]).filter(x=>typeof x==='string'&&x.trim());
 
-// ---------- rendering helpers ----------
+// ================= Writes (always with an audit entry) =================
+const clean=o=>{const seen=new WeakSet();return JSON.parse(JSON.stringify(o??null,(k,v)=>{if(v&&typeof v==='object'){if(v.toDate)return v.toDate().toISOString();if(typeof v._methodName==='string'||v.constructor?.name?.includes('FieldValue'))return '(server time)';if(seen.has(v))return undefined;seen.add(v)}return v}))};
+async function auditedSet(path,data,action,before){
+ const ref=doc(db,...path);const b=writeBatch(db);
+ const full={...data,updatedBy:me.uid,updatedAt:serverTimestamp()};
+ b.set(ref,full);
+ b.set(doc(collection(db,'auditEvents')),{action,target:path.join('/'),actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:clean(before),after:clean(data)});
+ await b.commit();return ref.id;
+}
+const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const pName=p=>p?.displayName||p?.name||[p?.firstName,p?.lastName].filter(Boolean).join(' ')||'Unnamed';
+
+// ================= UI helpers =================
 const kpi=(n,l)=>`<div class="kpi"><b>${esc(n)}</b><span>${esc(l)}</span></div>`;
 const errBox=r=>`<p class="err">${esc(r.error)}</p>`;
-const name=p=>p.displayName||p.name||[p.firstName,p.lastName].filter(Boolean).join(' ')||'Unnamed';
+const statusBadge=s=>s==='inactive'?'<span class="badge off">inactive</span>':'<span class="badge">active</span>';
 function table(rows,cols,empty='No records yet.'){if(!rows.length)return `<p class="muted">${empty}</p>`;
  return `<table><thead><tr>${cols.map(c=>`<th>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
-const tCols=[['Name',t=>esc(t.name||'Untitled')],['Format',t=>esc(t.format||t.engine||'—')],['Status',t=>`<span class="badge">${esc(t.status||'—')}</span>`],['Club',t=>esc(t.clubId||'Independent')],['ID',t=>`<code>${esc(t.id)}</code>`]];
-function searchable(id,rows,cols){return `<div class="row"><input type="search" placeholder="Search…" data-filter="${id}"></div><div id="${id}">${table(rows,cols)}</div>`}
-function wireSearch(id,rows,cols){const i=document.querySelector(`[data-filter="${id}"]`);if(!i)return;i.oninput=()=>{const q=i.value.toLowerCase();$(id).innerHTML=table(rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q)),cols)}}
+function searchTable(host,rows,cols,empty){host.innerHTML=`<div class="row"><input type="search" placeholder="Search…"></div><div class="tb">${table(rows,cols,empty)}</div>`;
+ const i=host.querySelector('input'),tb=host.querySelector('.tb');const draw=()=>{const q=i.value.toLowerCase();tb.innerHTML=table(rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q)),cols,empty);bindActions(tb)};i.oninput=draw;bindActions(tb)}
+let actions={};let actSeq=0;
+const act=(label,fn,cls='light',disabled=false)=>{const k='a'+(++actSeq);actions[k]=fn;return `<button type="button" class="${cls}" data-act="${k}" ${disabled?'disabled':''}>${esc(label)}</button>`};
+function bindActions(root){root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>actions[b.dataset.act]?.())}
+const tCols=[['Name',t=>esc(t.name||'Untitled')],['Format',t=>esc(t.format||t.engine||'—')],['Status',t=>`<span class="badge">${esc(t.status||'—')}</span>`],['Club',t=>esc(t.clubId||'Independent')]];
 
-// ---------- views ----------
-const TABS={
- admin:[['overview','Admin overview'],['players','Players'],['clubs','Clubs'],['tournaments','All tournaments'],['director','Director view']],
- director:[['director','My dashboard'],['dclubs','My clubs'],['dtourn','My tournaments']]
-};
-async function render(){
- const v=$('view');v.innerHTML='<div class="card muted">Loading…</div>';
- $('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- if(tab==='overview'){
-  const [p,c,t]=await Promise.all([loadPlayers(),loadClubs(),loadAllTournaments()]);cache={p,c,t};
-  v.innerHTML=`<div class="kpis">${kpi(p.ok?p.data.length:'—','Players (global)')}${kpi(c.ok?c.data.length:'—','Clubs')}${kpi(t.ok?t.data.length:'—','Tournaments')}${kpi(myClubIds().length,'Clubs on your grant')}</div>
-  <div class="card"><h2>Platform administrator</h2><p>Signed in as platform admin. Players have one global identity; clubs keep their own rosters. Identities are never merged automatically.</p>
-  <h3>Data access</h3>${table([['Players',p],['Clubs',c],['Tournaments',t]],[['Collection',r=>r[0]],['Status',r=>r[1].ok?'✔ readable':`<span class="err">✘ ${esc(r[1].error)}</span>`]])}</div>`;
- } else if(tab==='players'){
-  const p=await loadPlayers();if(!p.ok){v.innerHTML=`<div class="card">${errBox(p)}</div>`;return}
-  const cols=[['Name',r=>esc(name(r))],['Player ID',r=>`<code>${esc(r.id)}</code>`],['Details',r=>`<span class="muted">${esc(Object.entries(r).filter(([k])=>!['id','displayName','name'].includes(k)).map(([k,x])=>k+': '+(typeof x==='object'?JSON.stringify(x):x)).join(' · '))}</span>`]];
-  v.innerHTML=`<div class="card"><h2>Global players (${p.data.length})</h2>${searchable('pl',p.data,cols)}</div>`;wireSearch('pl',p.data,cols);
- } else if(tab==='clubs'){
-  const c=await loadClubs();if(!c.ok){v.innerHTML=`<div class="card">${errBox(c)}</div>`;return}
-  const counts=await Promise.all(c.data.map(x=>loadMembers(x.id)));c.data.forEach((x,i)=>x._members=counts[i]);
-  const cols=[['Club',r=>esc(r.name||'Unnamed')],['Members',r=>r._members.ok?r._members.data.length:`<span class="err">—</span>`],['Club ID',r=>`<code>${esc(r.id)}</code>`],['',r=>`<button class="light" data-club="${esc(r.id)}">Open</button>`]];
-  v.innerHTML=`<div class="card"><h2>Clubs (${c.data.length})</h2>${table(c.data,cols)}</div><div id="clubDetail"></div>`;
-  v.querySelectorAll('[data-club]').forEach(b=>b.onclick=()=>clubDetail(b.dataset.club,c.data.find(x=>x.id===b.dataset.club)));
- } else if(tab==='tournaments'){
-  const t=await loadAllTournaments();v.innerHTML=`<div class="card"><h2>All tournaments</h2>${t.ok?table(t.data,tCols,'No tournaments yet. They will appear here once a format is connected.'):errBox(t)}</div>`;
- } else if(tab==='director'||tab==='dclubs'||tab==='dtourn'){
-  await directorView(v);
- }
+// Generic form dialog. fields: [{k,label,type,value,options,required}]
+function formDialog(title,fields,onSave,extraHtml=''){
+ return new Promise(res=>{const f=$('dlgForm');
+  f.innerHTML=`<h3>${esc(title)}</h3>${fields.map(x=>{const v=x.value??'';const id='f_'+x.k;
+   if(x.type==='textarea')return `<label for="${id}">${esc(x.label)}</label><textarea id="${id}" rows="3">${esc(v)}</textarea>`;
+   if(x.type==='select')return `<label for="${id}">${esc(x.label)}</label><select id="${id}">${x.options.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+   if(x.type==='checkbox')return `<label><input type="checkbox" id="${id}" ${v?'checked':''}> ${esc(x.label)}</label>`;
+   if(x.type==='checks')return `<label>${esc(x.label)}</label><div class="checks">${x.options.length?x.options.map(o=>`<label><input type="checkbox" name="${id}" value="${esc(o[0])}" ${v.includes(o[0])?'checked':''}> ${esc(o[1])}</label>`).join(''):'<span class="muted">None available</span>'}</div>`;
+   return `<label for="${id}">${esc(x.label)}${x.required?' *':''}</label><input id="${id}" type="${x.type||'text'}" value="${esc(v)}" ${x.readonly?'readonly':''}>`}).join('')}
+   ${extraHtml}<div id="dlgMsg"></div><div class="actions"><button type="button" class="light" id="dlgCancel">Cancel</button><button type="button" id="dlgSave">Save</button></div>`;
+  const read=()=>Object.fromEntries(fields.map(x=>{const id='f_'+x.k;if(x.type==='checkbox')return [x.k,$(id).checked];if(x.type==='checks')return [x.k,[...f.querySelectorAll(`[name="${id}"]:checked`)].map(c=>c.value)];return [x.k,$(id).value.trim()]}));
+  $('dlgCancel').onclick=()=>{$('dlg').close();res(false)};
+  $('dlgSave').onclick=async()=>{const vals=read();const miss=fields.find(x=>x.required&&!vals[x.k]);if(miss){$('dlgMsg').innerHTML=`<p class="err">${esc(miss.label)} is required.</p>`;return}
+   $('dlgSave').disabled=true;try{const r=await onSave(vals,$('dlgMsg'));if(r!==false){$('dlg').close();res(true)}}catch(e){$('dlgMsg').innerHTML=`<p class="err">Could not save: ${esc(why(e))}</p>`}finally{$('dlgSave').disabled=false}};
+  $('dlg').showModal()});
 }
-async function clubDetail(id,club){
- const box=$('clubDetail');box.innerHTML='<div class="card muted">Loading members…</div>';
- const [m,p]=await Promise.all([loadMembers(id),loadPlayers()]);const byId=Object.fromEntries((p.ok?p.data:[]).map(x=>[x.id,x]));
- const cols=[['Player',r=>esc(byId[r.playerId||r.id]?name(byId[r.playerId||r.id]):(r.playerId||r.id))],['Status',r=>esc(r.status||'—')],['Joined',r=>esc(r.joinedAt?.toDate?r.joinedAt.toDate().toLocaleDateString():(r.joinedAt||'—'))],['Player ID',r=>`<code>${esc(r.playerId||r.id)}</code>`]];
- box.innerHTML=`<div class="card"><h2>${esc(club?.name||id)} · roster</h2>${m.ok?table(m.data,cols,'No members yet.'):errBox(m)}</div>`;
+
+// ================= Players =================
+async function playerForm(existing,allPlayers,after){
+ const p=existing||{};let confirmedDistinct=false;
+ await formDialog(existing?'Edit player':'Add player',[
+  {k:'displayName',label:'Display name',value:p.displayName||pName(existing||{displayName:''}),required:true},
+  {k:'city',label:'City or area',value:p.city||''},
+  {k:'email',label:'Email',type:'email',value:p.email||''},
+  {k:'phone',label:'Phone',value:p.phone||''},
+  {k:'notes',label:'Notes (directors and admins only)',type:'textarea',value:p.notes||''},
+  {k:'status',label:'Status',type:'select',value:p.status||'active',options:[['active','Active'],['inactive','Inactive']]}
+ ],async(v,msg)=>{
+  const norm=normalize(v.displayName);
+  if(!confirmedDistinct){
+   const cands=allPlayers.filter(x=>x.id!==existing?.id&&((normalize(pName(x))===norm)||(v.email&&x.email&&x.email.toLowerCase()===v.email.toLowerCase())));
+   if(cands.length){confirmedDistinct=true;
+    msg.innerHTML=`<div class="dup"><b>Possible match found.</b> Same name or email as:<ul>${cands.map(c=>`<li>${esc(pName(c))}${c.city?' · '+esc(c.city):''}${c.email?' · '+esc(c.email):''} <code>${esc(c.id)}</code></li>`).join('')}</ul>If this is the same person, cancel and use the existing record. If they are different people, click <b>Save</b> again to continue. Players are never merged automatically.</div>`;
+    return false}}
+  const data={displayName:v.displayName,normalizedName:norm,city:v.city,email:v.email,phone:v.phone,notes:v.notes,status:v.status};
+  if(existing){if(existing.createdBy)data.createdBy=existing.createdBy;if(existing.createdAt)data.createdAt=existing.createdAt;
+   await auditedSet(['players',existing.id],data,'player.update',existing);toast('Player updated')}
+  else{data.createdBy=me.uid;data.createdAt=serverTimestamp();const id=doc(collection(db,'players')).id;await auditedSet(['players',id],data,'player.create',null);toast('Player added')}
+ });
+ after&&after();
 }
-async function directorView(v){
- const ids=myClubIds();const admin=grant.platformAdmin===true;
+async function playersView(v){
+ const p=await loadPlayers();if(!p.ok){v.innerHTML=`<div class="card">${errBox(p)}</div>`;return}
+ const rows=p.data.sort((a,b)=>pName(a).localeCompare(pName(b)));
+ v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Players (${rows.length})</h2><span id="addP"></span></div><div id="ptab"></div></div>`;
+ $('addP').innerHTML=act('+ Add player',()=>playerForm(null,rows,render),'');bindActions($('addP'));
+ searchTable($('ptab'),rows,[['Name',r=>esc(pName(r))],['City',r=>esc(r.city||'')],['Email',r=>esc(r.email||'')],['Phone',r=>esc(r.phone||'')],['Hub rating',r=>'<span class="muted">coming later</span>'],['Status',r=>statusBadge(r.status)],['',r=>act('Edit',()=>playerForm(r,rows,render))]],'No players yet.');
+}
+
+// ================= Clubs & rosters =================
+async function clubForm(existing,after){
+ const c=existing||{};
+ await formDialog(existing?'Edit club':'Add club',[
+  {k:'name',label:'Club name',value:c.name||'',required:true},{k:'city',label:'City or area',value:c.city||''},
+  {k:'status',label:'Status',type:'select',value:c.status||'active',options:[['active','Active'],['inactive','Inactive']]}
+ ],async v=>{const data={name:v.name,city:v.city,status:v.status};
+  if(existing){await auditedSet(['clubs',existing.id],data,'club.update',existing);toast('Club updated')}
+  else{const id=doc(collection(db,'clubs')).id;await auditedSet(['clubs',id],data,'club.create',null);toast('Club added')}});
+ after&&after();
+}
+async function roster(host,club){
+ host.innerHTML='<div class="card muted">Loading roster…</div>';
+ const [m,p]=await Promise.all([loadMembers(club.id),loadPlayers()]);
+ const players=p.ok?p.data:[];const byId=Object.fromEntries(players.map(x=>[x.id,x]));
+ if(!m.ok){host.innerHTML=`<div class="card"><h2>${esc(club.name||club.id)}</h2>${errBox(m)}</div>`;return}
+ const members=m.data.map(x=>({...x,playerId:x.playerId||x.id}));const inClub=new Set(members.map(x=>x.playerId));
+ const reload=()=>roster(host,club);
+ const setStatus=(mem,status)=>auditedSet(['clubs',club.id,'memberships',mem.playerId],{playerId:mem.playerId,status,joinedAt:mem.joinedAt||serverTimestamp()},'membership.'+(status==='active'?'reactivate':'deactivate'),mem).then(()=>{toast('Roster updated');reload()}).catch(e=>alert('Could not update: '+why(e)));
+ const addMember=async()=>{const avail=players.filter(x=>!inClub.has(x.id)&&x.status!=='inactive').sort((a,b)=>pName(a).localeCompare(pName(b)));
+  await formDialog('Add member to '+(club.name||'club'),[{k:'playerId',label:'Player',type:'select',value:avail[0]?.id||'',options:avail.map(x=>[x.id,pName(x)+(x.city?' · '+x.city:'')])}],
+   async v=>{if(!v.playerId)return false;await auditedSet(['clubs',club.id,'memberships',v.playerId],{playerId:v.playerId,status:'active',joinedAt:serverTimestamp()},'membership.create',null);toast('Member added')},
+   '<p class="muted">Player not listed? Add them first under Players, then add them here.</p>');reload()};
+ host.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(club.name||club.id)} · roster (${members.filter(x=>x.status!=='inactive').length} active)</h2><span id="addM"></span></div><div id="mtab"></div></div>`;
+ $('addM').innerHTML=act('+ Add member',addMember,'');bindActions($('addM'));
+ searchTable($('mtab'),members,[['Player',r=>esc(byId[r.playerId]?pName(byId[r.playerId]):r.playerId)],['City',r=>esc(byId[r.playerId]?.city||'')],['Joined',r=>esc(r.joinedAt?.toDate?r.joinedAt.toDate().toLocaleDateString():'—')],['Status',r=>statusBadge(r.status)],
+  ['',r=>r.status==='inactive'?act('Reactivate',()=>setStatus(r,'active')):act('Deactivate',()=>setStatus(r,'inactive'))]],'No members yet.');
+}
+async function clubsView(v){
+ const c=await loadClubs();if(!c.ok){v.innerHTML=`<div class="card">${errBox(c)}</div>`;return}
+ v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Clubs (${c.data.length})</h2><span id="addC"></span></div><div id="ctab"></div></div><div id="clubDetail"></div>`;
+ $('addC').innerHTML=act('+ Add club',()=>clubForm(null,render),'');bindActions($('addC'));
+ searchTable($('ctab'),c.data,[['Club',r=>esc(r.name||'Unnamed')],['City',r=>esc(r.city||'')],['Status',r=>statusBadge(r.status)],['',r=>act('Roster',()=>roster($('clubDetail'),r))+' '+act('Edit',()=>clubForm(r,render))]],'No clubs yet.');
+}
+
+// ================= Directors (admin) =================
+async function directorsView(v){
+ const [g,c]=await Promise.all([loadGrants(),loadClubs()]);
+ if(!g.ok){v.innerHTML=`<div class="card">${errBox(g)}</div>`;return}
+ const clubs=c.ok?c.data:[];const cName=id=>clubs.find(x=>x.id===id)?.name||id;
+ const form=async ex=>{const d=ex||{};await formDialog(ex?'Edit director access':'Add director',[
+   {k:'uid',label:'Account ID (shown to them after they sign in)',value:ex?.id||'',required:true,readonly:!!ex},
+   {k:'displayName',label:'Name',value:d.displayName||''},{k:'email',label:'Email',type:'email',value:d.email||''},
+   {k:'active',label:'Access active',type:'checkbox',value:ex?d.active===true:true},
+   {k:'platformAdmin',label:'Platform administrator (full access)',type:'checkbox',value:d.platformAdmin===true},
+   {k:'clubIds',label:'Clubs they direct',type:'checks',value:(d.clubIds||[]).filter(Boolean),options:clubs.map(x=>[x.id,x.name||x.id])}
+  ],async val=>{await auditedSet(['directorGrants',val.uid],{active:val.active,platformAdmin:val.platformAdmin,clubIds:val.clubIds,displayName:val.displayName,email:val.email},ex?'grant.update':'grant.create',ex||null);toast('Director access saved')});render()};
+ v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Directors (${g.data.length})</h2><span id="addD"></span></div><div id="dtab"></div><p class="muted">To add someone: ask them to sign in once, then copy the account ID shown on their screen. You can't edit your own access, to prevent accidental lock-out.</p></div>`;
+ $('addD').innerHTML=act('+ Add director',()=>form(null),'');bindActions($('addD'));
+ searchTable($('dtab'),g.data,[['Name',r=>esc(r.displayName||'')+(r.id===me.uid?' <span class="muted">(you)</span>':'')],['Email',r=>esc(r.email||'')],['Role',r=>r.platformAdmin?'<span class="badge admin">Platform admin</span>':'<span class="badge dir">Director</span>'],['Clubs',r=>esc((r.clubIds||[]).filter(Boolean).map(cName).join(', ')||'Independent')],['Access',r=>r.active?'<span class="badge">active</span>':'<span class="badge off">inactive</span>'],['',r=>act('Edit',()=>form(r),'light',r.id===me.uid)]],'No directors yet.');
+}
+
+// ================= Audit log (admin) =================
+async function auditView(v){
+ const a=await loadAudit();
+ v.innerHTML=`<div class="card"><h2>Audit log (latest 200)</h2>${a.ok?'<div id="atab"></div>':errBox(a)}</div>`;if(!a.ok)return;
+ searchTable($('atab'),a.data,[['When',r=>esc(r.at?.toDate?r.at.toDate().toLocaleString():'')],['Who',r=>esc(r.actorEmail||r.actorUid)],['Action',r=>`<span class="badge">${esc(r.action)}</span>`],['Record',r=>`<code>${esc(r.target)}</code>`],['Change',r=>`<details><summary class="muted">view</summary><pre style="white-space:pre-wrap;font-size:.75rem">Before: ${esc(JSON.stringify(r.before,null,1))}\nAfter: ${esc(JSON.stringify(r.after,null,1))}</pre></details>`]],'No changes recorded yet.');
+}
+
+// ================= Overview & director dashboards =================
+async function overview(v){
+ const [p,c,t,g]=await Promise.all([loadPlayers(),loadClubs(),loadAllTournaments(),loadGrants()]);
+ const n=r=>r.ok?r.data.length:'—';
+ v.innerHTML=`<div class="kpis">${kpi(n(p),'Players')}${kpi(n(c),'Clubs')}${kpi(g.ok?g.data.filter(x=>x.active).length:'—','Active directors')}${kpi(n(t),'Tournaments')}</div>
+ <div class="card"><h2>Platform administrator</h2><p>Players have one global identity; clubs keep their own rosters. Identities are never merged automatically, and every change is recorded in the audit log.</p>
+ <h3>Data access</h3>${table([['Players',p],['Clubs',c],['Director access',g],['Tournaments',t]],[['Area',r=>r[0]],['Status',r=>r[1].ok?'<span class="ok">✔ readable</span>':`<span class="err">✘ ${esc(r[1].error)}</span>`]])}</div>`;
+}
+async function directorHome(v){
+ const ids=myClubIds();
  const [clubs,t]=await Promise.all([Promise.all(ids.map(loadClub)),loadMyTournaments()]);
- const clubRows=clubs.map((r,i)=>({id:ids[i],r}));
- const clubTable=table(clubRows,[['Club',x=>x.r.ok?(x.r.data?esc(x.r.data.name||'Unnamed'):'<span class="err">Not found</span>'):`<span class="err">${esc(x.r.error)}</span>`],['Club ID',x=>`<code>${esc(x.id)}</code>`]],'No clubs assigned. You can still run independent tournaments.');
- const tourn=t.ok?table(t.data,tCols,'You have no tournaments yet. Creating tournaments is the next step once a format is connected.'):errBox(t);
- const parts={
-  director:`${admin?'<div class="card muted">You are viewing the director dashboard as a platform administrator. This shows what a director with your grant would see.</div>':''}
-   <div class="kpis">${kpi(ids.length,'My clubs')}${kpi(t.ok?t.data.length:'—','My tournaments')}${kpi(t.ok?t.data.filter(x=>x.status==='draft').length:'—','Drafts')}</div>
-   <div class="card"><h2>My clubs</h2>${clubTable}</div><div class="card"><h2>My tournaments</h2>${tourn}<p><button disabled title="Available once a format is connected">+ New tournament</button></p></div>`,
-  dclubs:`<div class="card"><h2>My clubs</h2>${clubTable}</div>`,
-  dtourn:`<div class="card"><h2>My tournaments</h2>${tourn}</div>`};
- v.innerHTML=parts[tab];
+ const list=clubs.map((r,i)=>({id:ids[i],r}));
+ v.innerHTML=`${isAdmin()?'<div class="card muted">You are viewing the director dashboard as a platform administrator.</div>':''}
+  <div class="kpis">${kpi(ids.length,'My clubs')}${kpi(t.ok?t.data.length:'—','My tournaments')}${kpi(t.ok?t.data.filter(x=>x.status==='draft').length:'—','Drafts')}</div>
+  <div class="card"><h2>My clubs</h2><div id="myc"></div></div><div id="clubDetail"></div>
+  <div class="card"><h2>My tournaments</h2>${t.ok?table(t.data,tCols,'No tournaments yet.'):errBox(t)}<p><button disabled title="Available once a format is connected">+ New tournament</button></p></div>`;
+ $('myc').innerHTML=table(list,[['Club',x=>x.r.ok?(x.r.data?esc(x.r.data.name||'Unnamed'):'<span class="err">Not found</span>'):`<span class="err">${esc(x.r.error)}</span>`],['',x=>x.r.ok&&x.r.data?act('Roster',()=>roster($('clubDetail'),x.r.data)):'']],'No clubs assigned. You can still run independent tournaments.');
+ bindActions($('myc'));
 }
-function buildNav(role){$('nav').innerHTML=TABS[role].map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join('');$('nav').classList.remove('hidden');
+
+const TABS={admin:[['overview','Overview'],['players','Players'],['clubs','Clubs'],['directors','Directors'],['tournaments','Tournaments'],['audit','Audit log'],['director','Director view']],
+ director:[['director','My dashboard'],['players','Players']]};
+async function render(){
+ actions={};const v=$('view');v.innerHTML='<div class="card muted">Loading…</div>';
+ $('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ if(tab==='overview')await overview(v);else if(tab==='players')await playersView(v);else if(tab==='clubs')await clubsView(v);
+ else if(tab==='directors')await directorsView(v);else if(tab==='audit')await auditView(v);
+ else if(tab==='tournaments'){const t=await loadAllTournaments();v.innerHTML=`<div class="card"><h2>All tournaments</h2>${t.ok?table(t.data,tCols,'No tournaments yet. They will appear once a format is connected.'):errBox(t)}</div>`}
+ else await directorHome(v);
+ bindActions(v);
+}
+function buildNav(){$('nav').innerHTML=TABS[role].map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join('');$('nav').classList.remove('hidden');
  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});tab=TABS[role][0][0];render()}
 
-// ---------- auth ----------
 onAuthStateChanged(auth,async user=>{
  me=user;$('login').disabled=false;$('login').textContent='Sign in with Google';
  ['noaccess','nav'].forEach(x=>$(x).classList.add('hidden'));$('view').innerHTML='';
@@ -120,9 +242,9 @@ onAuthStateChanged(auth,async user=>{
  const g=await safe(async()=>{const s=await getDoc(doc(db,'directorGrants',user.uid));return s.exists()?s.data():null});
  grant=g.ok?g.data:null;
  if(!grant||grant.active!==true){$('myuid').textContent=user.uid;$('noaccess').classList.remove('hidden');$('who').textContent=user.email||'';return}
- const role=grant.platformAdmin===true?'admin':'director';
+ role=grant.platformAdmin===true?'admin':'director';
  $('who').innerHTML=`${esc(user.displayName||user.email)} <span class="badge ${role==='admin'?'admin':'dir'}">${role==='admin'?'Platform admin':'Director'}</span>`;
- buildNav(role);
+ buildNav();
 },e=>$('status').textContent=e.message);
 $('login').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$('status').textContent='Sign-in error: '+(e.code||e.message)}};
 $('logout').onclick=()=>signOut(auth);
