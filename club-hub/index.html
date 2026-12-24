@@ -56,6 +56,21 @@ header,nav{padding-left:clamp(12px,2.2vw,40px)!important;padding-right:clamp(12p
 @media(min-width:1500px){.wide2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}}
 .hero{padding:clamp(20px,2.5vw,36px)}
 .spdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:4px;vertical-align:middle;border:1px solid #0003}
+body.live main{padding:0!important;margin:0!important}
+.dirmode .frcv .slot button{padding:9px 14px;font-size:14px;border-radius:8px}
+.dirmode .frcv .slot{padding:6px 4px}
+.lb-exit{color:#fff;margin-left:6px;font-weight:600}
+.tc-ov{position:fixed;inset:0;background:#0008;z-index:100;display:flex;align-items:center;justify-content:center}
+.tc-box{background:#fff;color:#18304e;border-radius:16px;padding:28px 32px;min-width:min(420px,90vw);text-align:center;box-shadow:0 10px 40px #0006}
+.tc-btns{display:flex;gap:14px;justify-content:center;margin-top:22px}.tc-btns button{min-height:56px;min-width:140px;font-size:1.15rem;border-radius:12px}
+body.live main>p.muted{display:none}
+.livebar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#183e6c;color:#fff;padding:10px clamp(10px,2vw,24px)}
+.livebar .muted{color:#d4e2f5!important;display:block;font-size:.9rem}.livebar .ok{color:#8ff0b0}
+.lb-title b{font-size:1.25rem}.lb-ctrl{display:flex;gap:8px;align-items:center}
+.lb-ctrl select{min-height:48px;font-size:1.05rem;min-width:240px;border-radius:10px}
+.lb-btn{min-height:48px;min-width:48px;font-size:1.2rem;font-weight:700;border-radius:10px}
+.livebracket{padding:8px clamp(6px,1.5vw,20px)}
+.livebracket .frcv .slot{font-size:14px}
 </style></head><body>
 <header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub</h1><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
 <nav id="nav" class="hidden"></nav>
@@ -79,7 +94,7 @@ header,nav{padding-left:clamp(12px,2.2vw,40px)!important;padding-right:clamp(12p
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v4.9 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v5.2 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -842,7 +857,8 @@ function tBracketView(body,D,readOnly){
   const clearable=Object.keys(T.results).filter(id=>!deps(id).some(d=>T.results[d]!==undefined));
   const pn=i=>T.players[i]?.name||'?';
   const fixHtml=(T.status==='inprogress'||T.status==='complete')&&clearable.length?`<span style="display:inline-flex;gap:6px;align-items:center">Correct a result: <select id="fixSel" style="width:auto">${clearable.map(id=>`<option value="${esc(id)}">${esc(id)} — ${esc(pn(T.results[id]))} won</option>`).join('')}</select><button type="button" class="light" id="fixBtn">Clear it</button></span>`:'';
-  $('tbBtns').innerHTML=(T.status==='complete'?fixHtml:'')+(live?act('Undo last result',tUndo,'light',!tHistory.length)+' '+act('Reset all results',tReset,'light',!anyRes)+' '+act('Back to setup',tUnstart,'light',anyRes)+' '+fixHtml:'');
+  const launch=T.status!=='draft'?`<a href="?t=${esc(Tid)}&mode=director" target="_blank" rel="noopener"><button type="button">⛶ Full-screen director view</button></a> <a href="?t=${esc(Tid)}" target="_blank" rel="noopener"><button type="button" class="light">Player link</button></a> `:'';
+  $('tbBtns').innerHTML=launch+(T.status==='complete'?fixHtml:'')+(live?act('Undo last result',tUndo,'light',!tHistory.length)+' '+act('Reset all results',tReset,'light',!anyRes)+' '+act('Back to setup',tUnstart,'light',anyRes)+' '+fixHtml:'');
   if(live&&anyRes){const b=$('tbBtns').querySelector('button:last-child');if(b)b.title='Results have been entered. Use “Reset all results” first — adding or removing a player redraws the bracket.'}
   if($('fixBtn'))$('fixBtn').onclick=async()=>{const id=$('fixSel').value,w=T.results[id];
    if(!confirm(`Clear the result of ${id} (${pn(w)} won)?\n\nThe match becomes ready again so you can enter the correct winner.${T.status==='complete'?'\n\nThe tournament will be reopened.':''}`))return;
@@ -854,6 +870,11 @@ function tBracketView(body,D,readOnly){
  body.querySelectorAll('[data-bmode]').forEach(a=>a.onclick=e=>{e.preventDefault();bracketMode=a.dataset.bmode;readOnly?livePlayerRefresh():renderTournament()});
  if(bracketMode==='connected'&&globalThis.FRCView&&body.querySelector('#frcConn')){
   const nm=s=>s.state==='known'?(T.players[s.id]?.name||('Seed '+(s.id+1))):s.state==='empty'?'BYE / vacant':'TBD';
+  const prizes=bracketPrizes(D);
+  tView=FRCView.render(body.querySelector('#frcConn'),D.state,D.sum.v,nm,{readOnly:readOnly||T.status!=='inprogress',onWin:(id,p)=>tRecordWin(D,id,p),prizes,dots:(i,st)=>spDots(T,i,st,D.sum)});
+ }
+}
+function bracketPrizes(D){
   const M=D.money,m=M.m,pn=i=>T.players[i]?.name||'?';
   const whoOf=list=>list==null?null:!list.length?'unclaimed':list.map(pn).join(', ');
   const prize=p=>({label:p.label,amount:money$(p.amount),who:whoOf(p.players)||'TBD',won:!!(p.players&&p.players.length)});
@@ -862,8 +883,7 @@ function tBracketView(body,D,readOnly){
    return {dot:spDot('r2sp'),label:k==='W'?'Round 2 SP · winners':'Round 2 SP · losers',amount:sd&&sd.share!=null?money$(sd.share):'by headcount',who:sd&&sd.collect?sd.collect.map(pn).join(', '):sd&&!sd.players.length?'nobody on this side':'TBD',won:!!(sd&&sd.collect)}};
   const prizes={M:[...M.main.prizes.filter(p=>p.bracket==='M').map(prize),pool(M.spA,'Side Pool A',m.spAFee),pool(M.spB,'Side Pool B',m.spBFee),r2s('W')].filter(Boolean),
                 C:[...M.main.prizes.filter(p=>p.bracket==='C').map(prize),r2s('L')].filter(Boolean)};
-  tView=FRCView.render(body.querySelector('#frcConn'),D.state,D.sum.v,nm,{readOnly:readOnly||T.status!=='inprogress',onWin:(id,p)=>tRecordWin(D,id,p),prizes,dots:(i,st)=>spDots(T,i,st,D.sum)});
- }
+  return prizes;
 }
 let bracketMode='connected',tView=null,livePlayerRefresh=()=>{};
 async function tRecordWin(D,id,p){const cur=D.E.evaluate(D.state,T.results)[id];if(!cur||!cur.ready||T.status!=='inprogress')return;
@@ -921,20 +941,59 @@ async function tournamentsTable(list){
  return table(list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')),[['Date',t=>esc(t.date||'')],['Name',t=>esc(t.name)],['Format',t=>esc(FORMATS[t.format]?.label||t.format)],['Players',t=>(t.players||[]).length],['Status',t=>statusBadgeT(t.status)],['',t=>act('Open',()=>openTournament(t.id))]],'No tournaments yet.');
 }
 // ---- Public live Player view (?t=ID) ----
-async function livePlayerView(id){
- document.body.querySelector('nav').classList.add('hidden');$('signin').classList.add('hidden');
- const v=$('view');v.innerHTML='<div class="card muted">Connecting to the live results…</div>';
- onSnapshot(tRef(id),s=>{
-  if(!s.exists()){v.innerHTML='<div class="card">This tournament could not be found.</div>';return}
+// ---- Public live Player link (?t=ID): full-screen, touch-friendly bracket only ----
+async function livePlayerView(id,opt){
+ const DIR=!!(opt&&opt.director);let dirHist=[];
+ document.body.classList.add('live');
+ for(const sel of ['header','nav','#signin'])document.querySelector(sel)?.classList.add('hidden');
+ const v=$('view');v.innerHTML='<div class="card muted" style="margin:16px">Connecting to the live results…</div>';
+ let selName='',view=null,firstRender=true;
+ onSnapshot(tRef(id),async s=>{
+  if(!s.exists()){v.innerHTML='<div class="card" style="margin:16px">This tournament could not be found.</div>';return}
   T={id,...s.data()};T.money=TournamentMoney.withDefaults(T.money);T.results=T.results||{};Tid=id;
+  if(firstRender){T._series=T.clubId&&T.seriesId?(await seriesFor(T.clubId)).find(x=>x.id===T.seriesId)||null:null}
   const D=tDerive(T),F=FORMATS[T.format];
-  v.innerHTML=`<div class="card"><h2 style="margin:0">${esc(T.name)}</h2><div class="muted">${esc(F.label)} · ${esc(T.date||'')} · ${D.n} players · ${statusBadgeT(T.status)} · <span class="ok">● updates live · view only</span></div>
-   <input type="search" id="pvFind" placeholder="🔎 Find your name" style="margin-top:10px"></div><div id="pvB"></div><div id="pvM"></div>
-   <p class="muted" style="text-align:center"><a href="${esc(location.pathname)}">Backgammon Club Hub</a></p>`;
-  livePlayerRefresh=()=>{tBracketView($('pvB'),tDerive(T),true)};tBracketView($('pvB'),D,true);tMoneyView($('pvM'),D,true);
-  const find=$('pvFind');find.oninput=()=>{const q=find.value.trim().toLowerCase();if(tView&&bracketMode==='connected')tView.highlightName(q);$('pvB').querySelectorAll('span').forEach(sp=>{if(sp.closest('.frcv'))return;sp.style.background=q&&sp.textContent.toLowerCase().includes(q)?'#ffe9a8':''})};
- },e=>{v.innerHTML=`<div class="card err">${esc(why(e))}</div>`});
+  const names=T.players.map(p=>p.name).sort((a,b)=>a.localeCompare(b));
+  if(selName&&!names.includes(selName))selName='';
+  const done=D.sum?Object.values(D.sum.v).filter(x=>x.state==='done'&&!x.bye).length:0,ready=D.sum?D.sum.ready.length:0;
+  v.innerHTML=`<div class="livebar">
+    <div class="lb-title"><b>${DIR?'🎯 Director · ':''}${esc(T.name)}</b><span class="muted">${T._series?esc(T._series.name)+' · ':''}${esc(T.date||'')} · ${D.n} players · ${T.status==='complete'?'🏁 Complete':`${ready} match${ready===1?'':'es'} ready · ${done} played`} <span class="ok">● live</span></span>${spLegend(T)}</div>
+    <div class="lb-ctrl">
+     <select id="pvPick" aria-label="Find your player"><option value="">👤 Find your player…</option>${names.map(n=>`<option ${n===selName?'selected':''}>${esc(n)}</option>`).join('')}</select>
+     <button type="button" class="light lb-btn" id="pvClear" ${selName?'':'disabled'} aria-label="Clear player">✕</button>
+     ${DIR?`<button type="button" class="light lb-btn" id="dvUndo" ${dirHist.length?'':'disabled'} style="font-size:1rem">↶ Undo</button><a href="${esc(location.pathname)}" class="lb-exit">Exit</a>`:''}
+     <button type="button" class="light lb-btn" id="pvOut" aria-label="Zoom out">−</button>
+     <button type="button" class="light lb-btn" id="pvFit">Fit</button>
+     <button type="button" class="light lb-btn" id="pvIn" aria-label="Zoom in">+</button>
+    </div></div>
+   <div id="pvB" class="livebracket"></div>`;
+  const host=$('pvB');
+  if(globalThis.FRCView&&D.state){
+   const nm=s2=>s2.state==='known'?(T.players[s2.id]?.name||('Seed '+(s2.id+1))):s2.state==='empty'?'BYE / vacant':'TBD';
+   if(DIR)host.classList.add('dirmode');
+   view=FRCView.render(host,D.state,D.sum.v,nm,{readOnly:!(DIR&&T.status==='inprogress'),onWin:(mid,p)=>dirReport(D,mid,p),compact:true,fitHeight:true,prizes:bracketPrizes(D),dots:(i,st)=>spDots(T,i,st,D.sum)});
+   if(selName)view.highlightPlayer(selName); // keep the highlight across live updates without jumping around
+  }else{tBracketView(host,D,true);view=null}
+  $('pvPick').onchange=e=>{selName=e.target.value;$('pvClear').disabled=!selName;if(view)view.highlightPlayer(selName)};
+  $('pvClear').onclick=()=>{selName='';$('pvPick').value='';$('pvClear').disabled=true;if(view)view.highlightPlayer('')};
+  if(DIR&&$('dvUndo'))$('dvUndo').onclick=async()=>{if(!dirHist.length)return;const prev=dirHist.pop();T.results=prev;if(T.status==='complete')T.status='inprogress';try{await saveT()}catch(e){}};
+  $('pvIn').onclick=()=>view&&view.zoomBy(1.2);$('pvOut').onclick=()=>view&&view.zoomBy(1/1.2);$('pvFit').onclick=()=>view&&view.fit();
+  firstRender=false;
+ },e=>{v.innerHTML=`<div class="card err" style="margin:16px">${esc(why(e))}${DIR?'<br>Only the tournament’s director, its club’s directors or an administrator can open the director view.':''}</div>`});
+ // big touch-friendly confirmation before saving a result
+ async function dirReport(D,mid,p){
+  const cur=D.E.evaluate(D.state,T.results)[mid];if(!cur||!cur.ready||T.status!=='inprogress')return;
+  const other=cur.a.id===p?cur.b.id:cur.a.id,pn=i=>T.players[i]?.name||'?';
+  const ok=await touchConfirm(`<div class="muted">${esc(mid)}</div><div style="font-size:1.6rem;font-weight:800;margin:10px 0">🏆 ${esc(pn(p))}</div><div>beat ${esc(pn(other))}</div>`,'Record win');
+  if(!ok)return;
+  dirHist.push({...T.results});T.results={...T.results,[mid]:p};
+  const S2=D.E.summary(D.state,T.results);let audit=null;if(S2.complete){T.status='complete';audit={action:'tournament.complete',after:{name:T.name}}}
+  try{await saveT(audit);toast('Saved: '+pn(p)+' won '+mid)}catch(e){dirHist.pop()}
+ }
 }
+function touchConfirm(html,okLabel){return new Promise(res=>{const o=document.createElement('div');o.className='tc-ov';
+ o.innerHTML=`<div class="tc-box">${html}<div class="tc-btns"><button type="button" class="light" data-no>Cancel</button><button type="button" data-yes>${esc(okLabel)}</button></div></div>`;
+ document.body.appendChild(o);const done=v=>{o.remove();res(v)};o.querySelector('[data-no]').onclick=()=>done(false);o.querySelector('[data-yes]').onclick=()=>done(true);o.onclick=e=>{if(e.target===o)done(false)}})}
 async function showLiveList(){
  const host=$('liveList');if(!host)return;
  const r=await safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('status','==','inprogress'),limit(50)))));
@@ -1066,10 +1125,18 @@ async function refreshPending(){if(!isAdmin())return;const r=await loadRequests(
 function buildNav(){$('nav').innerHTML=TABS[role].map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join('');$('nav').classList.remove('hidden');
  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});tab=TABS[role][0][0];render();refreshPending()}
 
-const LIVE_ID=new URLSearchParams(location.search).get('t');
-if(LIVE_ID){livePlayerView(LIVE_ID)}
+const LIVE_ID=new URLSearchParams(location.search).get('t'),LIVE_MODE=new URLSearchParams(location.search).get('mode');
+let dirStarted=false;
+if(LIVE_ID&&LIVE_MODE!=='director'){livePlayerView(LIVE_ID)}
 onAuthStateChanged(auth,async user=>{
- if(LIVE_ID){$('signin').classList.add('hidden');return}
+ if(LIVE_ID){$('signin').classList.add('hidden');
+  if(LIVE_MODE==='director'){me=user;
+   if(!user){document.body.classList.add('live');for(const sel of ['header','nav'])document.querySelector(sel)?.classList.add('hidden');
+    $('view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center"><h2>Director view</h2><p class="muted">Sign in to report match results.</p>
+     <button type="button" class="sso" id="dvG" style="margin:8px auto">Sign in with Google</button><button type="button" class="sso" id="dvM" style="margin:8px auto">Sign in with Microsoft</button><p id="dvS" class="muted"></p></div>`;
+    $('dvG').onclick=()=>doSignIn('google','signin','dvS');$('dvM').onclick=()=>doSignIn('microsoft','signin','dvS');}
+   else if(!dirStarted){dirStarted=true;livePlayerView(LIVE_ID,{director:true})}}
+  return}
  me=user;$('login').disabled=false;
  ['apply','nav'].forEach(x=>$(x).classList.add('hidden'));$('view').innerHTML='';
  $('signin').classList.toggle('hidden',!!user);$('logout').classList.toggle('hidden',!user);$('who').textContent='';
