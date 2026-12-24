@@ -72,7 +72,7 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v2.5 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v2.6 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -231,7 +231,7 @@ async function playersView(v){
  const rows=p.data.sort((a,b)=>pName(a).localeCompare(pName(b)));
  v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Players (${rows.length})</h2><span id="addP"></span></div><div id="ptab"></div></div>`;
  $('addP').innerHTML=act('+ Add player',()=>playerForm(null,rows,render),'')+' '+act('Bulk add',()=>bulkImport('',render),'light');bindActions($('addP'));
- searchTable($('ptab'),rows,[['Name',r=>esc(pName(r))],['City',r=>esc(r.city||'')],['Email',r=>esc(r.email||'')],...(PHONE?[['Phone',r=>esc(r.phone||'')]]:[]),['Hub rating',r=>'<span class="muted">coming later</span>'],['Status',r=>statusBadge(r.status)],['',r=>act('Edit',()=>playerForm(r,rows,render))]],'No players yet.');
+ searchTable($('ptab'),rows,[['Name',r=>esc(pName(r))],['City',r=>esc(r.city||'')],['Email',r=>esc(r.email||'')],...(PHONE?[['Phone',r=>esc(r.phone||'')]]:[]),['Status',r=>statusBadge(r.status)],['',r=>act('Edit',()=>playerForm(r,rows,render))]],'No players yet.');
 }
 
 // ================= Clubs & rosters =================
@@ -263,7 +263,7 @@ async function roster(host,club){
  if(!m.ok){host.innerHTML=`<div class="card"><h2>${esc(club.name||club.id)}</h2>${errBox(m)}</div>`;return}
  const members=m.data.map(x=>({...x,playerId:x.playerId||x.id}));const inClub=new Set(members.map(x=>x.playerId));
  const reload=()=>roster(host,club);
- const setStatus=(mem,status)=>auditedSet(['clubs',club.id,'memberships',mem.playerId],{playerId:mem.playerId,status,joinedAt:mem.joinedAt||serverTimestamp()},'membership.'+(status==='active'?'reactivate':'deactivate'),mem).then(()=>{toast('Roster updated');reload()}).catch(e=>alert('Could not update: '+why(e)));
+ const setStatus=(mem,status)=>auditedSet(['clubs',club.id,'memberships',mem.playerId],{playerId:mem.playerId,status,joinedAt:mem.joinedAt||serverTimestamp(),...(mem.rating!=null?{rating:mem.rating,ratingSource:mem.ratingSource||'',ratingAt:mem.ratingAt||null}:{})},'membership.'+(status==='active'?'reactivate':'deactivate'),mem).then(()=>{toast('Roster updated');reload()}).catch(e=>alert('Could not update: '+why(e)));
  const addMember=async()=>{const avail=players.filter(x=>!inClub.has(x.id)&&x.status!=='inactive').sort((a,b)=>pName(a).localeCompare(pName(b)));
   await formDialog('Add member to '+(club.name||'club'),[{k:'playerId',label:'Player',type:'select',value:avail[0]?.id||'',options:avail.map(x=>[x.id,pName(x)+(x.city?' · '+x.city:'')])}],
    async v=>{if(!v.playerId)return false;await auditedSet(['clubs',club.id,'memberships',v.playerId],{playerId:v.playerId,status:'active',joinedAt:serverTimestamp()},'membership.create',null);toast('Member added')},
@@ -271,7 +271,7 @@ async function roster(host,club){
  const newPlayer=()=>playerForm(null,players,reload,club.id);
  host.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(club.name||club.id)} · roster (${members.filter(x=>x.status!=='inactive').length} active)</h2><span id="addM"></span></div><div id="mtab"></div></div>`;
  $('addM').innerHTML=act('+ Add existing player',addMember,'light')+' '+act('+ New player',newPlayer,'')+' '+act('Bulk add',()=>bulkImport(club.id,reload),'light');bindActions($('addM'));
- searchTable($('mtab'),members,[['Player',r=>esc(byId[r.playerId]?pName(byId[r.playerId]):r.playerId)],['City',r=>esc(byId[r.playerId]?.city||'')],['Joined',r=>esc(r.joinedAt?.toDate?r.joinedAt.toDate().toLocaleDateString():'—')],['Status',r=>statusBadge(r.status)],
+ searchTable($('mtab'),members.sort((a,b)=>(b.rating??-1)-(a.rating??-1)),[['Player',r=>esc(byId[r.playerId]?pName(byId[r.playerId]):r.playerId)],['Hub Rating',r=>r.rating!=null?`<b>${r.rating}</b>`:'<span class="muted">—</span>'],['City',r=>esc(byId[r.playerId]?.city||'')],['Joined',r=>esc(r.joinedAt?.toDate?r.joinedAt.toDate().toLocaleDateString():'—')],['Status',r=>statusBadge(r.status)],
   ['',r=>r.status==='inactive'?act('Reactivate',()=>setStatus(r,'active')):act('Deactivate',()=>setStatus(r,'inactive'))]],'No members yet.');
 }
 async function clubsView(v){
@@ -299,8 +299,8 @@ async function directorsView(v){
 }
 
 // ================= Audit log (admin) =================
-const LABELS={order:'Seed order',players:'Players',amount:'Amount',pct:'Percentages',roundTo:'Rounding',phone:'Phone',meetingInfo:'Meets',website:'Website',contactName:'Contact',contactPhone:'Contact phone',description:'Description',listed:'Shown in public directory',type:'Request type',clubName:'Club',decisionReason:'Reason',displayName:'Name',city:'City',email:'Email',phone:'Phone',notes:'Notes',status:'Status',name:'Club name',active:'Access active',platformAdmin:'Platform admin',clubIds:'Clubs'};
-const HIDDEN=new Set(['uid','club','clubId','decidedBy','decidedAt','submittedAt','status_','normalizedName','createdBy','createdAt','updatedBy','updatedAt','playerId','joinedAt','_members']);
+const LABELS={rating:'Hub Rating',ratingSource:'Rating source',order:'Seed order',players:'Players',amount:'Amount',pct:'Percentages',roundTo:'Rounding',phone:'Phone',meetingInfo:'Meets',website:'Website',contactName:'Contact',contactPhone:'Contact phone',description:'Description',listed:'Shown in public directory',type:'Request type',clubName:'Club',decisionReason:'Reason',displayName:'Name',city:'City',email:'Email',phone:'Phone',notes:'Notes',status:'Status',name:'Club name',active:'Access active',platformAdmin:'Platform admin',clubIds:'Clubs'};
+const HIDDEN=new Set(['ratingAt','uid','club','clubId','decidedBy','decidedAt','submittedAt','status_','normalizedName','createdBy','createdAt','updatedBy','updatedAt','playerId','joinedAt','_members']);
 async function auditView(v){
  const [a,p,c,g]=await Promise.all([loadAudit(),loadPlayers(),loadClubs(),loadGrants()]);
  v.innerHTML=`<div class="card"><h2>Audit log (latest 200)</h2>${a.ok?'<div id="atab"></div>':errBox(a)}</div>`;if(!a.ok)return;
@@ -321,6 +321,7 @@ async function auditView(v){
    case 'membership.deactivate':return `Deactivated <b>${esc(player(t[3]))}</b> in <b>${esc(club(t[1]))}</b>`;
    case 'membership.reactivate':return `Reactivated <b>${esc(player(t[3]))}</b> in <b>${esc(club(t[1]))}</b>`;
    case 'grant.create':return `Gave director access to <b>${esc(after.displayName||after.email||gN[t[1]]||'a user')}</b>`;
+   case 'membership.rating':return `Updated Hub Rating of <b>${esc(player(t[3]))}</b> in <b>${esc(club(t[1]))}</b>`;
    case 'tournament.create':return `Created tournament <b>${esc(after.name||'')}</b>`;
    case 'tournament.start':return `Started tournament <b>${esc(after.name||'')}</b> (${esc(after.players||'')} players)`;
    case 'tournament.complete':return `Tournament <b>${esc(after.name||'')}</b> completed`;
@@ -796,7 +797,9 @@ function parseNameList(text){
   if(!name||HEADER_WORDS.test(name)||name.split(' ').every(w=>HEADER_WORDS.test(w)))continue;
   if(/^[a-z ,.'-]+,\s*[a-z]/i.test(name)&&name.split(',').length===2){const [l,f]=name.split(',').map(x=>x.trim());name=f+' '+l} // "Smith, John" → "John Smith"
   name=name.split(' ').map(w=>w&&w===w.toLowerCase()?w[0].toUpperCase()+w.slice(1):w).join(' ');
-  const key=normalize(name);if(!key||seen.has(key))continue;seen.add(key);out.push(name);
+  // Hub Rating: the LAST number on the line between 100 and 4000 (e.g. a club Elo of 1711.40). Percentages are ignored.
+  let rating=null;for(const c of cells.slice().reverse()){if(/%/.test(c))continue;const t=c.replace(/,/g,'');if(/^\d{3,4}(\.\d+)?$/.test(t)){const x=+t;if(x>=100&&x<=4000){rating=Math.round(x*100)/100;break}}}
+  const key=normalize(name);if(!key||seen.has(key))continue;seen.add(key);out.push({name,rating});
  }
  return out;
 }
@@ -812,30 +815,37 @@ async function bulkImport(preClub,after){
  $('dlg').showModal();
  $('bulkCancel').onclick=()=>$('dlg').close();
  $('bulkNext').onclick=async()=>{
-  const names=parseNameList($('bulkText').value),club=$('bulkClub').value;
-  if(!names.length){alert('No names found in that text.');return}
-  let members=new Map();if(club){const m=await loadMembers(club);if(m.ok)m.data.forEach(x=>members.set(x.playerId||x.id,x.status))}
-  const rows=names.map(n=>{
+  const parsed=parseNameList($('bulkText').value),club=$('bulkClub').value;
+  if(!parsed.length){alert('No names found in that text.');return}
+  const hasRatings=parsed.some(x=>x.rating!=null);
+  if(hasRatings&&!club&&!confirm('This list includes ratings. Hub Ratings are kept per club, so they will only be saved if you choose a club.\n\nContinue without saving ratings?'))return;
+  let members=new Map(),memDocs=new Map();if(club){const m=await loadMembers(club);if(m.ok)m.data.forEach(x=>{members.set(x.playerId||x.id,x.status);memDocs.set(x.playerId||x.id,x)})}
+  const rows=parsed.map(({name:n,rating})=>{
    const exact=all.filter(x=>normalize(pName(x))===normalize(n));
    const similar=exact.length?[]:all.map(x=>({x,why:matchReasons({displayName:n},x)})).filter(c=>c.why.length);
    const match=exact[0]||similar[0]?.x||null;
-   return {name:n,exact:exact.length>0,match,why:exact.length?['Same name']:(similar[0]?.why||[]),choice:exact.length?'existing':similar.length?'skip':'new'};
+   const cur=match&&club?memDocs.get(match.id)?.rating:undefined;
+   return {name:n,rating:club?rating:null,curRating:cur??null,exact:exact.length>0,match,why:exact.length?['Same name']:(similar[0]?.why||[]),choice:exact.length?'existing':similar.length?'skip':'new'};
   });
   const counts=()=>({n:rows.filter(r=>r.choice==='new').length,e:rows.filter(r=>r.choice==='existing').length,s:rows.filter(r=>r.choice==='skip').length});
+  let updRatings=true;
   const draw=()=>{const c=counts();
+   const rc=rows.filter(r=>r.choice==='existing'&&r.rating!=null&&r.curRating!=null&&r.rating!==r.curRating).length;
    f.innerHTML=`<h3>Review ${rows.length} names</h3>
    <p class="muted">Exact matches link to the existing player. <b>Possible matches are skipped</b> until you choose — the Hub never merges people automatically.</p>
-   <div style="max-height:50vh;overflow:auto"><table><thead><tr><th>Name</th><th>In the Hub</th><th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.match&&!r.exact?' style="background:#fff6e0"':''}><td>${esc(r.name)}</td>
+   <div style="max-height:50vh;overflow:auto"><table><thead><tr><th>Name</th>${club&&hasRatings?'<th>Hub Rating</th>':''}<th>In the Hub</th><th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.match&&!r.exact?' style="background:#fff6e0"':''}><td>${esc(r.name)}</td>${club&&hasRatings?`<td>${r.rating==null?'<span class="muted">—</span>':r.choice==='existing'&&r.curRating!=null&&r.curRating!==r.rating?`<s class="muted">${r.curRating}</s> → <b>${r.rating}</b>`:r.rating}</td>`:''}
     <td>${r.match?`${esc(pName(r.match))}${r.match.city?' · '+esc(r.match.city):''} <span class="badge">${esc(r.why.join(', '))}</span>${club&&members.get(r.match.id)==='active'?' <span class="muted">(already in club)</span>':''}`:'<span class="muted">—</span>'}</td>
     <td><select data-row="${i}" style="width:auto">${r.match?`<option value="existing" ${r.choice==='existing'?'selected':''}>Use existing</option>`:''}<option value="new" ${r.choice==='new'?'selected':''}>Create new player</option><option value="skip" ${r.choice==='skip'?'selected':''}>Skip</option></select></td></tr>`).join('')}</tbody></table></div>
+   ${club&&hasRatings?`<label><input type="checkbox" id="bulkRate" ${updRatings?'checked':''}> Update Hub Ratings for players already in this club (${rc} change${rc===1?'':'s'})</label>`:''}
    <p><b>${c.n}</b> new · <b>${c.e}</b> existing · <b>${c.s}</b> skipped${club?` · will be added to <b>${esc(clubOpts.find(x=>x[0]===club)?.[1]||'club')}</b>`:''}</p><div id="bulkMsg"></div>
    <div class="actions"><button type="button" class="light" id="bulkBack">Back</button><button type="button" id="bulkGo">Import</button></div>`;
    f.querySelectorAll('[data-row]').forEach(s=>s.onchange=()=>{rows[+s.dataset.row].choice=s.value;draw()});
+   if($('bulkRate'))$('bulkRate').onchange=e=>{updRatings=e.target.checked};
    $('bulkBack').onclick=()=>bulkImport(club,after);
    $('bulkGo').onclick=async()=>{
     const todo=rows.filter(r=>r.choice!=='skip');if(!todo.length){$('dlg').close();return}
     $('bulkGo').disabled=true;$('bulkMsg').innerHTML='<p class="muted">Importing…</p>';
-    let made=0,linked=0;
+    let made=0,linked=0,rated=0;
     try{
      for(let k=0;k<todo.length;k+=100){
       const b=writeBatch(db);
@@ -844,12 +854,17 @@ async function bulkImport(preClub,after){
        if(r.choice==='new'){pid=doc(collection(db,'players')).id;
         stageSet(b,['players',pid],{displayName:r.name,normalizedName:normalize(r.name),city:'',email:'',notes:'',status:'active',createdBy:me.uid,createdAt:serverTimestamp()},'player.create',null);made++}
        else pid=r.match.id;
-       if(club&&members.get(pid)!=='active'){const prev=members.get(pid);
-        stageSet(b,['clubs',club,'memberships',pid],{playerId:pid,status:'active',joinedAt:serverTimestamp()},prev?'membership.reactivate':'membership.create',prev?{playerId:pid,status:prev}:null);if(r.choice==='existing')linked++}
+       if(club){const prevDoc=memDocs.get(pid),prev=members.get(pid);
+        const rate=r.rating!=null?{rating:r.rating,ratingSource:'import',ratingAt:serverTimestamp()}:{};
+        const keep=prevDoc&&prevDoc.rating!=null?{rating:prevDoc.rating,ratingSource:prevDoc.ratingSource||'',ratingAt:prevDoc.ratingAt||null}:{};
+        if(prev!=='active'){
+         stageSet(b,['clubs',club,'memberships',pid],{playerId:pid,status:'active',joinedAt:prevDoc?.joinedAt||serverTimestamp(),...keep,...rate},prev?'membership.reactivate':'membership.create',prevDoc?{playerId:pid,status:prev,rating:prevDoc.rating??null}:null);if(r.choice==='existing')linked++}
+        else if(updRatings&&r.rating!=null&&r.rating!==prevDoc?.rating){
+         stageSet(b,['clubs',club,'memberships',pid],{playerId:pid,status:'active',joinedAt:prevDoc.joinedAt||serverTimestamp(),...rate},'membership.rating',{rating:prevDoc.rating??null});rated++}}
       }
       await b.commit();
      }
-     $('dlg').close();toast(`${made} new player(s)${club?`, ${made+linked} added to the club`:''}`);after&&after();
+     $('dlg').close();toast(`${made} new player(s)${club?`, ${made+linked} added to the club`:''}${rated?`, ${rated} rating(s) updated`:''}`);after&&after();
     }catch(e){$('bulkGo').disabled=false;$('bulkMsg').innerHTML=`<p class="err">Import stopped: ${esc(why(e))}. Players saved before the error are kept — run the import again and they'll show as existing.</p>`}
    };
   };
