@@ -19,7 +19,12 @@ const CSS=`.frcv .bracket-scale-holder{position:relative;flex:none}.frcv .connec
 .frcv .connector-lines path.route-dim{opacity:.1}.frcv .connector-lines path.route-focus{stroke-width:5}
 .frcv .connector-lines path.route-halo{stroke:#fff;stroke-width:6;opacity:.95}.frcv .connector-lines path.route-halo.route-focus{stroke-width:9}
 .frcv .me-hl{background:#ffe9a8!important}
-.frcv .scroll{overflow:auto}`;
+.frcv .scroll{overflow:auto}
+.frcv .prizebox{position:absolute;width:215px;z-index:3;box-sizing:border-box;border:2px solid #d9a521;background:#fffbea;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.35;color:#3a2a00;box-shadow:0 2px 8px #0001}
+.frcv .prizebox h5{margin:0 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#8a6400}
+.frcv .prizebox .pr{display:flex;justify-content:space-between;gap:6px}.frcv .prizebox .pr b{white-space:nowrap}
+.frcv .prizebox .who{color:#5b4a1a;font-size:12px;margin:0 0 4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frcv .prizebox .who.won{color:#14532d;font-weight:700}`;
 function ensureCss(){if(document.getElementById('frcv-css'))return;const st=document.createElement('style');st.id='frcv-css';st.textContent=CSS;document.head.appendChild(st)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* render(container, state, evaluated, nameOf(slot)->string, {readOnly, onWin(matchId, playerIndex)}) */
@@ -33,6 +38,16 @@ function render(container,state,v,nameOf,opts){
   <div class="scroll" data-host></div>`;
  const H=container.querySelector('[data-host]'),Z={label:container.querySelector('[data-zl]'),range:container.querySelector('[data-zoom]')};
  const display=s=>nameOf(s);
+ function addPrizes(pz){if(!pz)return;const canvas=H.querySelector('.connected-canvas');if(!canvas)return;
+  for(const [st,title] of [['M','Main prizes'],['C','Consolation prizes']]){const items=pz[st];if(!items||!items.length)continue;
+   const lv=rounds[st],fid=lv[lv.length-1][0],card=canvas.querySelector(`.match[data-match="${fid}"]`);if(!card)continue;
+   const box=document.createElement('div');box.className='prizebox';
+   box.innerHTML=`<h5>🏆 ${esc(title)}</h5>`+items.map(it=>`<div class="pr"><span>${esc(it.label)}</span><b>${esc(it.amount)}</b></div><div class="who${it.won?' won':''}">${esc(it.who||'TBD')}</div>`).join('');
+   box.style.left=card.style.left;canvas.appendChild(box);
+   const ct=parseFloat(card.style.top),h=box.offsetHeight||(26+items.length*34);
+   let top=ct-h-14;if(top<36)top=ct+card.offsetHeight+14||ct+110;box.style.top=top+'px';
+   const need=top+h+20;if(need>parseFloat(canvas.style.height))canvas.style.height=need+'px';}
+ }
 function renderCombined(v,display){
 const mCount=rounds.M.length,cCount=rounds.C.length,step=242,cardW=215,cardH=92,rowH=112,openingX=cCount*step+30,positions={};
 const maxLeaf=Math.max(rounds.M[0].length,rounds.C[0].length,rounds.O[0].length);const height=130+maxLeaf*rowH,width=(cCount+mCount)*step+cardW+70;
@@ -62,6 +77,7 @@ function applyBracketZoom(){const host=H;const canvas=host.querySelector('.conne
 function highlightRoutes(){const root=H;if(!root)return;const paths=[...root.querySelectorAll('path[data-from]')],cards=[...root.querySelectorAll('.match[data-match]')];const related=new Set(selectedMatch?[selectedMatch]:[]);if(selectedMatch){for(const p of paths){if(p.dataset.from===selectedMatch||p.dataset.to===selectedMatch){related.add(p.dataset.from);related.add(p.dataset.to)}}}for(const p of paths){const active=!selectedMatch||p.dataset.from===selectedMatch||p.dataset.to===selectedMatch;p.classList.toggle('route-focus',!!selectedMatch&&active);p.classList.toggle('route-dim',!!selectedMatch&&!active)}for(const c of cards){c.classList.toggle('route-focus',!!selectedMatch&&c.dataset.match===selectedMatch);c.classList.toggle('route-dim',!!selectedMatch&&!related.has(c.dataset.match))}}
 
  renderCombined(v,display);
+ addPrizes(opts.prizes);applyBracketZoom();
  container.querySelector('[data-fit]').onclick=()=>{manualZoom=null;root.__frcvZoom=null;applyBracketZoom()};
  Z.range.oninput=e=>{manualZoom=Number(e.target.value)/100;root.__frcvZoom=manualZoom;applyBracketZoom()};
  H.addEventListener('click',e=>{const b=e.target.closest('button[data-win]');
