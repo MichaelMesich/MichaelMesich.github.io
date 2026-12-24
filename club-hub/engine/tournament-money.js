@@ -5,10 +5,10 @@
  */
 (function(root){'use strict';
 const floorTo=(x,rt)=>Math.floor(x/rt+1e-9)*rt;
-const DEFAULTS={entry:15,roundTo:5,pct:{main1:50,main2:25,cons1:25},r2spFee:0,clubFee:0,stipend:0,
-  feesSubmitted:false,feesSubmittedAt:null,feesSubmittedAmt:0,paid:{},r2sp:[]};
+const DEFAULTS={entry:15,roundTo:5,pct:{main1:50,main2:25,cons1:25},spAFee:20,spBFee:0,r2spFee:20,clubFee:0,stipend:0,
+  feesSubmitted:false,feesSubmittedAt:null,feesSubmittedAmt:0,paid:{},spA:[],spB:[],r2sp:[]};
 function withDefaults(m){m=Object.assign({},DEFAULTS,m||{});m.pct=Object.assign({},DEFAULTS.pct,m.pct||{});
-  m.paid=m.paid||{};m.r2sp=Array.isArray(m.r2sp)?m.r2sp:[];m.roundTo=m.roundTo===1?1:5;return m}
+  m.paid=m.paid||{};for(const k of ['spA','spB','r2sp'])m[k]=Array.isArray(m[k])?m[k]:[];m.roundTo=m.roundTo===1?1:5;return m}
 
 /* Main prizes: every place except the first is rounded DOWN; first place gets the remainder (rounded down);
    anything still left (only when the pool isn't a multiple of the rounding) is reported as leftover. */
@@ -43,6 +43,23 @@ function round2SP(m,sum){
   return res;
 }
 
+/* Side Pool A / B (FRC): winner-take-all for the entrant who finishes highest in the MAIN bracket
+   (furthest round; the champion beats the runner-up); ties split equally. If no entrant reached Main
+   (all lost their opening match), the pool goes to the entrant who gets furthest in Consolation. */
+function sidePool(entrants,fee,m,sum){
+  const ent=entrants.filter(i=>i>=0&&i<sum.w.length),pool=ent.length*fee,rt=m.roundTo;
+  const res={pool,entrants:ent.length,collect:null,each:null,leftover:0,bracket:null};
+  if(!ent.length||!(fee>0))return res;
+  const pick=(br,outAt)=>{const inB=ent.filter(i=>sum.reach[br][i]>=0);if(!inB.length)return null;
+    const alive=inB.filter(i=>sum.l[i]<outAt);if(alive.length>1)return 'pending';
+    const score=i=>sum.reach[br][i]*2+(sum.l[i]<outAt?1:0);let best=-1;inB.forEach(i=>{best=Math.max(best,score(i))});
+    return inB.filter(i=>score(i)===best)};
+  if(ent.some(i=>sum.firstPlayed[i]==null&&sum.reach.M[i]<0))return res; // someone hasn't played the opening yet
+  let top=pick('M',1),br='M';
+  if(top===null){top=pick('C',2);br='C'}
+  if(!top||top==='pending')return res;
+  res.collect=top;res.bracket=br;res.each=floorTo(pool/top.length,rt);res.leftover=pool-res.each*top.length;return res;
+}
 function clubFees(n,m){
   const gross=n*m.clubFee,net=gross-m.stipend,sub=!!m.feesSubmitted,amt=m.feesSubmittedAmt||0;
   let state;if(!(net>0))state='none';else if(sub&&Math.abs(amt-net)>0.005)state='changed';else if(sub)state='submitted';else state='due';
@@ -55,12 +72,15 @@ function frc(n,money,sum){
   const main=mainPrizes(n,m,[{key:'main1',label:'Main 1st',pct:m.pct.main1},{key:'main2',label:'Main 2nd',pct:m.pct.main2},{key:'cons1',label:'Consolation 1st',pct:m.pct.cons1}]);
   main.prizes.forEach(p=>{p.player=sum?sum.placing[p.key]:null});
   const r2=sum?round2SP(m,sum):{pool:m.r2sp.length*m.r2spFee,entrants:m.r2sp.length,sides:null,pending:[]};
+  const spA=sum?sidePool(m.spA,m.spAFee,m,sum):{pool:m.spA.length*m.spAFee,entrants:m.spA.length,collect:null};
+  const spB=sum?sidePool(m.spB,m.spBFee,m,sum):{pool:m.spB.length*m.spBFee,entrants:m.spB.length,collect:null};
   const fees=clubFees(n,m);
   const owed=n=>{let t=0;main.prizes.forEach(p=>{if(p.player===n)t+=p.amount});
-    if(r2.sides)for(const k of ['W','L']){const s=r2.sides[k];if(s.collect&&s.collect.includes(n))t+=s.each}return t};
-  const collected=n*m.entry+m.r2sp.length*m.r2spFee+n*m.clubFee;
-  return {m,main,r2,fees,owed,collected,pctOk:Math.abs(m.pct.main1+m.pct.main2+m.pct.cons1-100)<0.001};
+    if(r2.sides)for(const k of ['W','L']){const s=r2.sides[k];if(s.collect&&s.collect.includes(n))t+=s.each}
+    for(const sp of [spA,spB])if(sp.collect&&sp.collect.includes(n))t+=sp.each;return t};
+  const collected=n*m.entry+m.spA.length*m.spAFee+m.spB.length*m.spBFee+m.r2sp.length*m.r2spFee+n*m.clubFee;
+  return {m,main,r2,spA,spB,fees,owed,collected,pctOk:Math.abs(m.pct.main1+m.pct.main2+m.pct.cons1-100)<0.001};
 }
-const api={DEFAULTS,withDefaults,mainPrizes,round2SP,clubFees,frc,floorTo};
+const api={DEFAULTS,withDefaults,mainPrizes,round2SP,sidePool,clubFees,frc,floorTo};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.TournamentMoney=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
