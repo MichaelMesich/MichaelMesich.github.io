@@ -70,7 +70,7 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v1.5 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v1.7 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -81,6 +81,9 @@ import {getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit,wri
 const config={apiKey:'AIzaSyDFBeQSQSM7dWTsi4Qix8Wix6qE25I1Yns',authDomain:'backgammon-tournament-hu-11904.firebaseapp.com',projectId:'backgammon-tournament-hu-11904',storageBucket:'backgammon-tournament-hu-11904.firebasestorage.app',messagingSenderId:'671718454942',appId:'1:671718454942:web:42e8740b54027dac202d8f',measurementId:'G-WC2VFYCEYW'};
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 const LIMIT=500;
+const PHONE=false;      // PLAYER phone numbers: off (not collected, shown or saved). Set true to re-enable.
+const CLUB_PHONE=true;  // Club contact phone: shown in the public directory.
+const DIRECTOR_PHONE=true; // Director phone: internal only (admins), for questions.
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const why=e=>e?.code==='permission-denied'?'Not permitted by the current security rules.':(e?.code||'Error')+': '+(e?.message||'');
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)};
@@ -164,7 +167,7 @@ function matchReasons(v,x){
  else if(la&&la===lb&&fa&&fb&&fa[0]===fb[0]&&(fa.length<=2||fb.length<=2))r.push('Same last name and initial');
  else if(la&&lb&&fa===fb&&lev(la,lb)<=1)r.push('Very similar name');
  if(v.email&&x.email&&v.email.toLowerCase()===x.email.toLowerCase())r.push('Same email');
- const pa=digits(v.phone),pb=digits(x.phone);if(pa.length>=7&&pb.length>=7&&pa.slice(-7)===pb.slice(-7))r.push('Same phone');
+ const pa=PHONE?digits(v.phone):'',pb=PHONE?digits(x.phone):'';if(pa.length>=7&&pb.length>=7&&pa.slice(-7)===pb.slice(-7))r.push('Same phone');
  return r;
 }
 // Which readable clubs each player belongs to (admin: all clubs; director: own clubs)
@@ -184,7 +187,7 @@ async function playerForm(existing,allPlayers,after,preselectClub){
   {k:'displayName',label:'Display name',value:existing?(p.displayName||pName(existing)):'',required:true,placeholder:'e.g. Jane Smith'},
   {k:'city',label:'City or area',value:p.city||''},
   {k:'email',label:'Email',type:'email',value:p.email||''},
-  {k:'phone',label:'Phone',value:p.phone||''},
+  ...(PHONE?[{k:'phone',label:'Phone',value:p.phone||''}]:[]),
   {k:'notes',label:'Notes (directors and admins only)',type:'textarea',value:p.notes||''},
   {k:'status',label:'Status',type:'select',value:p.status||'active',options:[['active','Active'],['inactive','Inactive']]},
   ...clubField
@@ -197,7 +200,7 @@ async function playerForm(existing,allPlayers,after,preselectClub){
     const cbp=await clubsByPlayer();const sel=v.clubIds||[];const clubName=id=>clubOpts.find(o=>o[0]===id)?.[1]||id;
     msg.innerHTML=`<div class="dup"><b>This may be someone already in the Hub.</b><table style="margin-top:6px">${cands.map((c,i)=>{const cl=(cbp[c.x.id]||[]);
       const need=sel.filter(id=>!cl.some(m=>m.id===id&&m.status!=='inactive'));
-      return `<tr><td><b>${esc(pName(c.x))}</b>${c.x.status==='inactive'?' <span class="badge off">inactive</span>':''}<br><span class="muted">${esc([c.x.city,c.x.email,c.x.phone].filter(Boolean).join(' · ')||'No contact details')}</span><br><span class="muted">Clubs: ${esc(cl.map(m=>m.name+(m.status==='inactive'?' (inactive)':'')).join(', ')||'none you can see')}</span></td>
+      return `<tr><td><b>${esc(pName(c.x))}</b>${c.x.status==='inactive'?' <span class="badge off">inactive</span>':''}<br><span class="muted">${esc([c.x.city,c.x.email,PHONE&&c.x.phone].filter(Boolean).join(' · ')||'No contact details')}</span><br><span class="muted">Clubs: ${esc(cl.map(m=>m.name+(m.status==='inactive'?' (inactive)':'')).join(', ')||'none you can see')}</span></td>
        <td><span class="badge">${esc(c.why.join(', '))}</span></td>
        <td>${existing?'':(sel.length?(need.length?`<button type="button" data-use="${i}">Use this player — add to ${esc(need.map(clubName).join(', '))}</button>`:'<span class="muted">Already in the selected club(s)</span><br><button type="button" class="light" data-use="'+i+'">Use this player</button>'):`<button type="button" class="light" data-use="${i}">Use this player</button>`)}</td></tr>`}).join('')}</table>
      <p style="margin:8px 0 0">${existing?'If these are different people, click <b>Save</b> again.':'If this is a different person, click <b>Save</b> again to create a new player.'} Players are never merged automatically.</p></div>`;
@@ -209,7 +212,7 @@ async function playerForm(existing,allPlayers,after,preselectClub){
        await b.commit();toast(`${pName(c.x)} added to ${need.length} club${need.length>1?'s':''}`)}else toast(`Using existing player ${pName(c.x)} — no new record created`);
       done()}catch(e){btn.disabled=false;msg.insertAdjacentHTML('beforeend',`<p class="err">Could not add: ${esc(why(e))}</p>`)}});
     return false}}
-  const data={displayName:v.displayName,normalizedName:norm,city:v.city,email:v.email,phone:v.phone,notes:v.notes,status:v.status};
+  const data={displayName:v.displayName,normalizedName:norm,city:v.city,email:v.email,notes:v.notes,status:v.status};if(PHONE)data.phone=v.phone;
   if(existing){if(existing.createdBy)data.createdBy=existing.createdBy;if(existing.createdAt)data.createdAt=existing.createdAt;
    await auditedSet(['players',existing.id],data,'player.update',existing);toast('Player updated')}
   else{data.createdBy=me.uid;data.createdAt=serverTimestamp();const id=doc(collection(db,'players')).id;
@@ -224,7 +227,7 @@ async function playersView(v){
  const rows=p.data.sort((a,b)=>pName(a).localeCompare(pName(b)));
  v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Players (${rows.length})</h2><span id="addP"></span></div><div id="ptab"></div></div>`;
  $('addP').innerHTML=act('+ Add player',()=>playerForm(null,rows,render),'');bindActions($('addP'));
- searchTable($('ptab'),rows,[['Name',r=>esc(pName(r))],['City',r=>esc(r.city||'')],['Email',r=>esc(r.email||'')],['Phone',r=>esc(r.phone||'')],['Hub rating',r=>'<span class="muted">coming later</span>'],['Status',r=>statusBadge(r.status)],['',r=>act('Edit',()=>playerForm(r,rows,render))]],'No players yet.');
+ searchTable($('ptab'),rows,[['Name',r=>esc(pName(r))],['City',r=>esc(r.city||'')],['Email',r=>esc(r.email||'')],...(PHONE?[['Phone',r=>esc(r.phone||'')]]:[]),['Hub rating',r=>'<span class="muted">coming later</span>'],['Status',r=>statusBadge(r.status)],['',r=>act('Edit',()=>playerForm(r,rows,render))]],'No players yet.');
 }
 
 // ================= Clubs & rosters =================
@@ -234,12 +237,12 @@ const CLUB_FIELDS=c=>[
   {k:'meetingInfo',label:'Where and when you meet',value:c.meetingInfo||'',placeholder:'e.g. Tuesdays 7 pm, Oak Street Pub'},
   {k:'website',label:'Website',type:'url',value:c.website||'',placeholder:'https://'},
   {k:'contactName',label:'Contact name',value:c.contactName||''},
-  {k:'contactPhone',label:'Contact phone',value:c.contactPhone||''},
+  ...(CLUB_PHONE?[{k:'contactPhone',label:'Contact phone',value:c.contactPhone||''}]:[]),
   {k:'description',label:'Short description (shown in the public directory, up to 500 characters)',type:'textarea',value:c.description||''},
   {k:'hidden',label:'Hide from public directory',type:'checkbox',value:c.listed===false}];
 function clubData(v,status){
  let w=(v.website||'').trim();if(w&&!/^https?:\/\//i.test(w))w='https://'+w;
- return {name:v.name,city:v.city||'',meetingInfo:v.meetingInfo||'',website:w,contactName:v.contactName||'',contactPhone:v.contactPhone||'',description:(v.description||'').slice(0,500),listed:!v.hidden,status};
+ return {name:v.name,city:v.city||'',meetingInfo:v.meetingInfo||'',website:w,contactName:v.contactName||'',...(CLUB_PHONE?{contactPhone:v.contactPhone||''}:{}),description:(v.description||'').slice(0,500),listed:!v.hidden,status};
 }
 async function clubForm(existing,after){
  const c=existing||{};const admin=isAdmin();
@@ -281,18 +284,18 @@ async function directorsView(v){
  const clubs=c.ok?c.data:[];const cName=id=>clubs.find(x=>x.id===id)?.name||id;
  const form=async ex=>{const d=ex||{};await formDialog(ex?'Edit director access':'Add director',[
    {k:'uid',label:'Account ID (shown to them after they sign in)',value:ex?.id||'',required:true,readonly:!!ex},
-   {k:'displayName',label:'Name',value:d.displayName||''},{k:'email',label:'Email',type:'email',value:d.email||''},
+   {k:'displayName',label:'Name',value:d.displayName||''},{k:'email',label:'Email',type:'email',value:d.email||''},...(DIRECTOR_PHONE?[{k:'phone',label:'Phone (admins only)',value:d.phone||''}]:[]),
    {k:'active',label:'Access active',type:'checkbox',value:ex?d.active===true:true},
    {k:'platformAdmin',label:'Platform administrator (full access)',type:'checkbox',value:d.platformAdmin===true},
    {k:'clubIds',label:'Clubs they direct',type:'checks',value:(d.clubIds||[]).filter(Boolean),options:clubs.map(x=>[x.id,x.name||x.id])}
-  ],async val=>{await auditedSet(['directorGrants',val.uid],{active:val.active,platformAdmin:val.platformAdmin,clubIds:val.clubIds,displayName:val.displayName,email:val.email},ex?'grant.update':'grant.create',ex||null);toast('Director access saved')});render()};
+  ],async val=>{await auditedSet(['directorGrants',val.uid],{active:val.active,platformAdmin:val.platformAdmin,clubIds:val.clubIds,displayName:val.displayName,email:val.email,...(DIRECTOR_PHONE?{phone:val.phone||''}:{})},ex?'grant.update':'grant.create',ex||null);toast('Director access saved')});render()};
  v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Directors (${g.data.length})</h2><span id="addD"></span></div><div id="dtab"></div><p class="muted">To add someone: ask them to sign in once, then copy the account ID shown on their screen. You can't edit your own access, to prevent accidental lock-out.</p></div>`;
  $('addD').innerHTML=act('+ Add director',()=>form(null),'');bindActions($('addD'));
- searchTable($('dtab'),g.data,[['Name',r=>esc(r.displayName||'')+(r.id===me.uid?' <span class="muted">(you)</span>':'')],['Email',r=>esc(r.email||'')],['Role',r=>r.platformAdmin?'<span class="badge admin">Platform admin</span>':'<span class="badge dir">Director</span>'],['Clubs',r=>esc((r.clubIds||[]).filter(Boolean).map(cName).join(', ')||'Independent')],['Access',r=>r.active?'<span class="badge">active</span>':'<span class="badge off">inactive</span>'],['',r=>act('Edit',()=>form(r),'light',r.id===me.uid)]],'No directors yet.');
+ searchTable($('dtab'),g.data,[['Name',r=>esc(r.displayName||'')+(r.id===me.uid?' <span class="muted">(you)</span>':'')],['Email',r=>esc(r.email||'')],...(DIRECTOR_PHONE?[['Phone',r=>esc(r.phone||'')]]:[]),['Role',r=>r.platformAdmin?'<span class="badge admin">Platform admin</span>':'<span class="badge dir">Director</span>'],['Clubs',r=>esc((r.clubIds||[]).filter(Boolean).map(cName).join(', ')||'Independent')],['Access',r=>r.active?'<span class="badge">active</span>':'<span class="badge off">inactive</span>'],['',r=>act('Edit',()=>form(r),'light',r.id===me.uid)]],'No directors yet.');
 }
 
 // ================= Audit log (admin) =================
-const LABELS={meetingInfo:'Meets',website:'Website',contactName:'Contact',contactPhone:'Contact phone',description:'Description',listed:'Shown in public directory',type:'Request type',clubName:'Club',decisionReason:'Reason',displayName:'Name',city:'City',email:'Email',phone:'Phone',notes:'Notes',status:'Status',name:'Club name',active:'Access active',platformAdmin:'Platform admin',clubIds:'Clubs'};
+const LABELS={phone:'Phone',meetingInfo:'Meets',website:'Website',contactName:'Contact',contactPhone:'Contact phone',description:'Description',listed:'Shown in public directory',type:'Request type',clubName:'Club',decisionReason:'Reason',displayName:'Name',city:'City',email:'Email',phone:'Phone',notes:'Notes',status:'Status',name:'Club name',active:'Access active',platformAdmin:'Platform admin',clubIds:'Clubs'};
 const HIDDEN=new Set(['uid','club','clubId','decidedBy','decidedAt','submittedAt','status_','normalizedName','createdBy','createdAt','updatedBy','updatedAt','playerId','joinedAt','_members']);
 async function auditView(v){
  const [a,p,c,g]=await Promise.all([loadAudit(),loadPlayers(),loadClubs(),loadGrants()]);
@@ -357,7 +360,7 @@ function clubCard(c){
  const site=c.website&&/^https?:\/\//i.test(c.website)?`<a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.website.replace(/^https?:\/\//i,'').replace(/\/$/,''))}</a>`:'';
  return `<div class="clubcard"><h4>${esc(c.name)}</h4><div class="muted">${esc(c.city||'')}</div>
   ${c.description?`<p>${esc(c.description)}</p>`:''}${c.meetingInfo?`<p><b>Meets:</b> ${esc(c.meetingInfo)}</p>`:''}
-  <p class="muted">${[c.contactName&&esc(c.contactName),c.contactPhone&&esc(c.contactPhone),site].filter(Boolean).join(' · ')}</p></div>`;
+  <p class="muted">${[c.contactName&&esc(c.contactName),CLUB_PHONE&&c.contactPhone&&esc(c.contactPhone),site].filter(Boolean).join(' · ')}</p></div>`;
 }
 async function directoryView(v){
  v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Club directory</h2><input type="search" id="dirSearch2" placeholder="Search by name or city…"></div><p class="muted">This is what visitors see. Clubs marked "Hide from public directory" don't appear here.</p><div id="directory2" class="muted">Loading clubs…</div></div>`;
@@ -397,7 +400,7 @@ async function applyForm(prev){
  <fieldset><legend>About you</legend>
   <label>Your name *</label><input id="a_name" value="${esc(p.displayName||me.displayName||'')}">
   <label>Email</label><input id="a_email" type="email" value="${esc(p.email||me.email||'')}">
-  <label>Phone</label><input id="a_phone" value="${esc(p.phone||'')}">
+  ${DIRECTOR_PHONE?`<label>Phone <span class="muted">(only visible to Club Hub administrators)</span></label><input id="a_phone" type="tel" value="${esc(p.phone||'')}">`:''}
   <label>City or area</label><input id="a_city" value="${esc(p.city||'')}">
  </fieldset>
  <fieldset><legend>What would you like to do?</legend>
@@ -411,7 +414,7 @@ async function applyForm(prev){
   <label>Where and when you meet</label><input id="c_meet" value="${esc(c.meetingInfo||'')}" placeholder="e.g. Tuesdays 7 pm, Oak Street Pub">
   <label>Website</label><input id="c_web" type="url" value="${esc(c.website||'')}" placeholder="https://">
   <label>Club contact name</label><input id="c_cname" value="${esc(c.contactName||'')}">
-  <label>Club contact phone</label><input id="c_cphone" value="${esc(c.contactPhone||'')}">
+  ${CLUB_PHONE?`<label>Club contact phone</label><input id="c_cphone" value="${esc(c.contactPhone||'')}">`:''}
   <label>Short description for the public directory (up to 500 characters)</label><textarea id="c_desc" rows="3" maxlength="500">${esc(c.description||'')}</textarea>
   <label><input type="checkbox" id="c_hidden" ${c.listed===false?'checked':''}> Hide my club from the public directory</label>
  </fieldset>
@@ -428,9 +431,9 @@ async function applyForm(prev){
  $('a_submit').onclick=async()=>{
   const t=host.querySelector('[name=a_type]:checked').value;const err=m=>$('a_err').innerHTML=`<p class="err">${esc(m)}</p>`;
   const name=$('a_name').value.trim();if(!name)return err('Please enter your name.');
-  const data={uid:me.uid,displayName:name,email:$('a_email').value.trim(),phone:$('a_phone').value.trim(),city:$('a_city').value.trim(),type:t,message:$('a_msg').value.trim(),status:'pending',submittedAt:serverTimestamp(),updatedAt:serverTimestamp()};
+  const data={uid:me.uid,displayName:name,email:$('a_email').value.trim(),...(DIRECTOR_PHONE?{phone:$('a_phone').value.trim()}:{}),city:$('a_city').value.trim(),type:t,message:$('a_msg').value.trim(),status:'pending',submittedAt:serverTimestamp(),updatedAt:serverTimestamp()};
   if(t==='newClub'){const cn=$('c_name').value.trim();if(!cn)return err('Please enter your club name.');
-   data.club=clubData({name:cn,city:$('c_city').value.trim(),meetingInfo:$('c_meet').value.trim(),website:$('c_web').value.trim(),contactName:$('c_cname').value.trim(),contactPhone:$('c_cphone').value.trim(),description:$('c_desc').value.trim(),hidden:$('c_hidden').checked},'active')}
+   data.club=clubData({name:cn,city:$('c_city').value.trim(),meetingInfo:$('c_meet').value.trim(),website:$('c_web').value.trim(),contactName:$('c_cname').value.trim(),contactPhone:CLUB_PHONE?$('c_cphone').value.trim():'',description:$('c_desc').value.trim(),hidden:$('c_hidden').checked},'active')}
   if(t==='joinClub'){const sel=$('j_club');data.clubId=sel.value;data.clubName=sel.options[sel.selectedIndex]?.text||''}
   $('a_submit').disabled=true;
   try{const b=writeBatch(db);b.set(reqRef(me.uid),data);b.set(doc(collection(db,'auditEvents')),{action:prev?'request.resubmit':'request.create',target:'accessRequests/'+me.uid,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:clean(prev),after:clean(data)});
@@ -449,8 +452,8 @@ async function requestsView(v){
  v.innerHTML=`<div class="card"><h2>Director requests (${r.data.length} pending)</h2>${r.data.length?'':'<p class="muted">No pending requests.</p>'}<div id="reqs"></div></div>`;
  $('reqs').innerHTML=r.data.map(q=>{const cl=q.club||{};return `<div class="clubcard" style="margin-bottom:12px">
   <div class="row"><h3 class="grow" style="margin:0">${esc(q.displayName)}</h3><span class="badge">${esc(TYPE_LABEL[q.type]||q.type)}</span></div>
-  <p class="muted">${esc([q.email,q.phone,q.city].filter(Boolean).join(' · '))} · submitted ${esc(q.submittedAt?.toDate?q.submittedAt.toDate().toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'')}</p>
-  ${q.type==='newClub'?`<p><b>New club:</b> ${esc(cl.name)}${cl.city?' · '+esc(cl.city):''}</p>${cl.meetingInfo?`<p><b>Meets:</b> ${esc(cl.meetingInfo)}</p>`:''}${cl.description?`<p>${esc(cl.description)}</p>`:''}<p class="muted">${esc([cl.contactName,cl.contactPhone,cl.website].filter(Boolean).join(' · '))}${cl.listed===false?' · not listed publicly':''}</p>
+  <p class="muted">${esc([q.email,DIRECTOR_PHONE&&q.phone,q.city].filter(Boolean).join(' · '))} · submitted ${esc(q.submittedAt?.toDate?q.submittedAt.toDate().toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'')}</p>
+  ${q.type==='newClub'?`<p><b>New club:</b> ${esc(cl.name)}${cl.city?' · '+esc(cl.city):''}</p>${cl.meetingInfo?`<p><b>Meets:</b> ${esc(cl.meetingInfo)}</p>`:''}${cl.description?`<p>${esc(cl.description)}</p>`:''}<p class="muted">${esc([cl.contactName,CLUB_PHONE&&cl.contactPhone,cl.website].filter(Boolean).join(' · '))}${cl.listed===false?' · not listed publicly':''}</p>
      ${clubs.some(x=>normalize(x.name)===normalize(cl.name))?'<p class="err">A club with this name already exists. Check it isn\'t a duplicate before approving.</p>':''}`:''}
   ${q.type==='joinClub'?`<p><b>Club:</b> ${esc(clubs.find(x=>x.id===q.clubId)?.name||q.clubName||q.clubId)}</p>`:''}
   ${q.message?`<p><b>Message:</b> ${esc(q.message)}</p>`:''}
@@ -474,7 +477,7 @@ async function decide(q,approve,existingGrant,clubs){
  ],async v=>{
   const b=writeBatch(db);let ids=[...v.clubIds];
   if(q.type==='newClub'){const cid=doc(collection(db,'clubs')).id;stageSet(b,['clubs',cid],clubData(v,'active'),'club.create',null);ids.push(cid)}
-  const g={active:true,platformAdmin:existingGrant?.platformAdmin===true,clubIds:[...new Set(ids)],displayName:q.displayName,email:q.email||''};
+  const g={active:true,platformAdmin:existingGrant?.platformAdmin===true,clubIds:[...new Set(ids)],displayName:q.displayName,email:q.email||''};if(DIRECTOR_PHONE)g.phone=q.phone||existingGrant?.phone||'';
   stageSet(b,['directorGrants',q.uid],g,existingGrant?'grant.update':'grant.create',existingGrant||null);
   const upd={...q,status:'approved',decisionReason:'',decidedBy:me.uid,decidedAt:serverTimestamp(),updatedAt:serverTimestamp()};delete upd.id;
   b.set(reqRef(q.uid),upd);
