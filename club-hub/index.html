@@ -70,7 +70,7 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v1.7 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v1.8 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -331,6 +331,22 @@ async function auditView(v){
  searchTable($('atab'),rows,[['When',r=>esc(r.at?.toDate?r.at.toDate().toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'')],['Who',r=>esc(r._who)],['What happened',r=>r._what],['Details',r=>r._chg]],'No changes recorded yet.');
 }
 
+// ================= View as director (admin) =================
+let viewAsUid=null;
+async function viewAsView(v){
+ const g=await loadGrants();if(!g.ok){v.innerHTML=`<div class="card">${errBox(g)}</div>`;return}
+ const list=g.data.filter(x=>x.active).sort((a,b)=>(a.displayName||a.email||'').localeCompare(b.displayName||b.email||''));
+ const label=x=>(x.displayName||x.email||'Unnamed director')+(x.platformAdmin?' (admin)':'')+(x.id===me.uid?' — you':'');
+ if(!viewAsUid||!list.some(x=>x.id===viewAsUid))viewAsUid=(list.find(x=>!x.platformAdmin)||list[0])?.id||null;
+ v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">View as director</h2>
+  <select id="viewAsSel" style="width:auto;min-width:260px">${list.map(x=>`<option value="${esc(x.id)}" ${x.id===viewAsUid?'selected':''}>${esc(label(x))}</option>`).join('')}</select></div>
+  <p class="muted" style="margin:8px 0 0">Pick an active director to see their dashboard. Useful when answering their questions.</p></div><div id="viewAsBody"></div>`;
+ if(!list.length){$('viewAsBody').innerHTML='<div class="card muted">No active directors yet.</div>';return}
+ const show=async()=>{actions={};const x=list.find(y=>y.id===viewAsUid);const b=$('viewAsBody');b.innerHTML='<div class="card muted">Loading…</div>';await directorHome(b,{uid:x.id,grant:x,label:label(x)});bindActions(b)};
+ $('viewAsSel').onchange=e=>{viewAsUid=e.target.value;show()};
+ await show();
+}
+
 // ================= Overview & director dashboards =================
 async function overview(v){
  const [p,c,t,g]=await Promise.all([loadPlayers(),loadClubs(),loadAllTournaments(),loadGrants()]);
@@ -339,11 +355,14 @@ async function overview(v){
  <div class="card"><h2>Platform administrator</h2><p>Players have one global identity; clubs keep their own rosters. Identities are never merged automatically, and every change is recorded in the audit log.</p>
  <h3>Data access</h3>${table([['Players',p],['Clubs',c],['Director access',g],['Tournaments',t]],[['Area',r=>r[0]],['Status',r=>r[1].ok?'<span class="ok">✔ readable</span>':`<span class="err">✘ ${esc(r[1].error)}</span>`]])}</div>`;
 }
-async function directorHome(v){
- const ids=myClubIds();
- const [clubs,t]=await Promise.all([Promise.all(ids.map(loadClub)),loadMyTournaments()]);
+// target = {uid, grant, label} when an admin is viewing as another director
+async function directorHome(v,target){
+ const g=target?target.grant:grant,uid=target?target.uid:me.uid;
+ const ids=(g?.clubIds||[]).filter(x=>typeof x==='string'&&x.trim());
+ const loadT=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('directorUid','==',uid),limit(LIMIT)))));
+ const [clubs,t]=await Promise.all([Promise.all(ids.map(loadClub)),loadT()]);
  const list=clubs.map((r,i)=>({id:ids[i],r}));
- v.innerHTML=`${isAdmin()?'<div class="card muted">You are viewing the director dashboard as a platform administrator.</div>':''}
+ v.innerHTML=`${target?`<div class="card" style="border-left:4px solid #2368b5"><b>Viewing as ${esc(target.label)}</b><span class="muted"> — this is exactly what they see. Any changes you make here are saved under your own name in the audit log.</span></div>`:''}
   <div class="kpis">${kpi(ids.length,'My clubs')}${kpi(t.ok?t.data.length:'—','My tournaments')}${kpi(t.ok?t.data.filter(x=>x.status==='draft').length:'—','Drafts')}</div>
   <div class="card"><h2>My clubs</h2><div id="myc"></div></div><div id="clubDetail"></div>
   <div class="card"><h2>My tournaments</h2>${t.ok?table(t.data,tCols,'No tournaments yet.'):errBox(t)}<p><button disabled title="Available once a format is connected">+ New tournament</button></p></div>`;
@@ -487,12 +506,12 @@ async function decide(q,approve,existingGrant,clubs){
  render();
 }
 
-const TABS={admin:[['overview','Overview'],['requests','Requests'],['players','Players'],['clubs','Clubs'],['directors','Directors'],['tournaments','Tournaments'],['audit','Audit log'],['director','Director view'],['directory','Directory']],
+const TABS={admin:[['overview','Overview'],['requests','Requests'],['players','Players'],['clubs','Clubs'],['directors','Directors'],['tournaments','Tournaments'],['audit','Audit log'],['viewas','View as director'],['directory','Directory']],
  director:[['director','My dashboard'],['players','Players'],['directory','Directory']]};
 async function render(){
  actions={};const v=$('view');v.innerHTML='<div class="card muted">Loading…</div>';
  $('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- if(tab==='directory')await directoryView(v);else if(tab==='overview')await overview(v);else if(tab==='requests')await requestsView(v);else if(tab==='players')await playersView(v);else if(tab==='clubs')await clubsView(v);
+ if(tab==='directory')await directoryView(v);else if(tab==='viewas')await viewAsView(v);else if(tab==='overview')await overview(v);else if(tab==='requests')await requestsView(v);else if(tab==='players')await playersView(v);else if(tab==='clubs')await clubsView(v);
  else if(tab==='directors')await directorsView(v);else if(tab==='audit')await auditView(v);
  else if(tab==='tournaments'){const t=await loadAllTournaments();v.innerHTML=`<div class="card"><h2>All tournaments</h2>${t.ok?table(t.data,tCols,'No tournaments yet. They will appear once a format is connected.'):errBox(t)}</div>`}
  else await directorHome(v);
