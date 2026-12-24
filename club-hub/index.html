@@ -47,6 +47,8 @@ fieldset{border:1px solid #e3ebf4;border-radius:10px;margin:12px 0;padding:6px 1
 button.sso{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #c7d0db;font-weight:600;padding:10px 14px;font-family:system-ui,'Segoe UI',Roboto,Arial,sans-serif}
 button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso svg{width:20px;height:20px;flex:0 0 20px}
 .choice span{flex:1}
+.tipq{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e3ecf6;color:#2368b5;font-size:.75rem;font-weight:700;cursor:help;margin-left:4px;vertical-align:middle}
+.tipbox{background:#fffbe8;border:1px solid #f0c36d;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:.85rem;font-weight:400;color:#18304e;max-width:520px;white-space:normal}
 </style></head><body>
 <header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub</h1><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
 <nav id="nav" class="hidden"></nav>
@@ -70,7 +72,7 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v2.2 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v2.4 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -128,7 +130,7 @@ const kpi=(n,l)=>`<div class="kpi"><b>${esc(n)}</b><span>${esc(l)}</span></div>`
 const errBox=r=>`<p class="err">${esc(r.error)}</p>`;
 const statusBadge=s=>s==='inactive'?'<span class="badge off">inactive</span>':'<span class="badge">active</span>';
 function table(rows,cols,empty='No records yet.'){if(!rows.length)return `<p class="muted">${empty}</p>`;
- return `<table><thead><tr>${cols.map(c=>`<th>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+ return `<table><thead><tr>${cols.map(c=>`<th>${/<span class="tipq/.test(c[0])?c[0]:esc(c[0])}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 function searchTable(host,rows,cols,empty){host.innerHTML=`<div class="row"><input type="search" placeholder="Search…"></div><div class="tb">${table(rows,cols,empty)}</div>`;
  const i=host.querySelector('input'),tb=host.querySelector('.tb');const draw=()=>{const q=i.value.toLowerCase();tb.innerHTML=table(rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q)),cols,empty);bindActions(tb)};i.oninput=draw;bindActions(tb)}
 let actions={};let actSeq=0;
@@ -520,6 +522,12 @@ async function decide(q,approve,existingGrant,clubs){
 }
 
 // ================= Tournaments (shared features; format engines plug in) =================
+const TIPS={
+ spA:'Side Pool A: optional extra pool. Each entrant pays the Side Pool A fee and the whole pool (100%) goes to the entrant who finishes highest in the Main bracket. Ties split equally. If no entrant reaches Main, it goes to the entrant who gets furthest in Consolation.',
+ spB:'Side Pool B: a second optional pool that works exactly like Side Pool A, with its own fee and entrants.',
+ r2:'Round 2 Side Pool: entrants pay the fee before play. After everyone in the pool has played their first match, the pool splits between two sides by headcount. The winners’ share (entrants who WON their first match) goes to whichever of them gets furthest in the Main bracket; the losers’ share (entrants who LOST their first match) goes to whichever of them gets furthest in Consolation. Example: 8 entrants at $20 = $160; if 5 win and 3 lose their first match, the winners’ side is $100 and the losers’ side is $60. Ties split equally. An opening-bye player is placed by their first played match.'};
+const tip=k=>`<span class="tipq" tabindex="0" role="button" title="${esc(TIPS[k])}" aria-label="${esc(TIPS[k])}" data-tip="${k}">ⓘ</span>`;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tip]');if(!t)return;e.preventDefault();e.stopPropagation();const nx=t.nextElementSibling;if(nx&&nx.classList.contains('tipbox')){nx.remove();return}t.insertAdjacentHTML('afterend',`<div class="tipbox">${esc(TIPS[t.dataset.tip])}</div>`)},true);
 const FORMATS={frc:{label:'First Round Consolation',engine:()=>globalThis.FRCEngine,min:4,max:64}};
 const tRef=id=>doc(db,'tournaments',id);
 const STATUS_LABEL={draft:'Draft',inprogress:'In progress',complete:'Complete',cancelled:'Cancelled'};
@@ -541,25 +549,44 @@ async function saveT(extraAudit){
  if(extraAudit)b.set(doc(collection(db,'auditEvents')),{action:extraAudit.action,target:'tournaments/'+Tid,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:clean(extraAudit.before||null),after:clean(extraAudit.after||{name:T.name})});
  try{await b.commit()}catch(e){toast('Could not save: '+why(e));throw e}
 }
+// Last-used money settings: the most recent tournament of this format for the chosen club
+// (by any of its directors), otherwise this director's most recent one. Falls back to the standard defaults.
+const MONEY_KEYS=['entry','spAFee','spBFee','r2spFee','clubFee','stipend','roundTo','pct'];
+async function lastUsedMoney(format,clubIds){
+ const ts=x=>x.createdAt?.toMillis?x.createdAt.toMillis():0;
+ const usable=list=>list.filter(t=>t.format===format&&t.status!=='cancelled'&&t.money).sort((a,b)=>ts(b)-ts(a));
+ const mine=await loadMyTournaments();const own=usable(mine.ok?mine.data:[]);
+ const byClub={};
+ await Promise.all(clubIds.filter(Boolean).map(async cid=>{
+  const r=await safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('clubId','==',cid),limit(100)))));
+  const list=usable([...(r.ok?r.data:[]),...own.filter(t=>t.clubId===cid)]);if(list.length)byClub[cid]=list[0].money}));
+ const indep=own.find(t=>!t.clubId);
+ return cid=>{const m=(cid?byClub[cid]:indep?.money)||own[0]?.money||null;
+  return {money:TournamentMoney.withDefaults(m?Object.fromEntries(MONEY_KEYS.filter(k=>m[k]!==undefined).map(k=>[k,m[k]])):{}),from:m?((cid&&byClub[cid])?'club':'you'):null}};
+}
 async function newTournament(after){
  const clubs=await addableClubs();
- await formDialog('New tournament',[
+ const fmt='frc',pick=await lastUsedMoney(fmt,clubs.map(c=>c[0]));
+ const first=clubs[0]?.[0]||'',d0=pick(first);
+ const FEE_FIELDS=[['entry','Entry fee ($)'],['spAFee','Side Pool A ($ per entrant, 0 = off)'],['spBFee','Side Pool B ($ per entrant, 0 = off)'],['r2spFee','Round 2 Side Pool ($ per entrant, 0 = off)'],['clubFee','Club fee per player ($, separate from entry)'],['stipend','Director stipend ($, paid from club fees)']];
+ const note=d=>d.from==='club'?'Amounts filled in from this club’s last First Round Consolation tournament.':d.from==='you'?'Amounts filled in from your last First Round Consolation tournament.':'Standard amounts.';
+ let cur=d0;
+ const pr=formDialog('New tournament',[
   {k:'name',label:'Tournament name',value:'',required:true,placeholder:'e.g. Tuesday Club Night'},
   {k:'date',label:'Date',type:'date',value:todayStr()},
-  {k:'format',label:'Format',type:'select',value:'frc',options:[['frc','First Round Consolation']]},
-  {k:'clubId',label:'Club',type:'select',value:clubs[0]?.[0]||'',options:[...clubs,['','Independent (no club)']]},
-  {k:'entry',label:'Entry fee ($)',type:'number',value:'15'},
-  {k:'r2spFee',label:'Round 2 SP fee ($, 0 = no Round 2 SP)',type:'number',value:'0'},
-  {k:'clubFee',label:'Club fee per player ($, separate from entry)',type:'number',value:'0'},
-  {k:'stipend',label:'Director stipend ($, paid from club fees)',type:'number',value:'0'}
+  {k:'format',label:'Format',type:'select',value:fmt,options:[['frc','First Round Consolation']]},
+  {k:'clubId',label:'Club',type:'select',value:first,options:[...clubs,['','Independent (no club)']]},
+  ...FEE_FIELDS.map(([k,l])=>({k,label:l,type:'number',value:String(d0.money[k])}))
  ],async v=>{
   const id=doc(collection(db,'tournaments')).id;
   const t={name:v.name,date:v.date||todayStr(),format:v.format,clubId:v.clubId||null,directorUid:me.uid,directorName:me.displayName||me.email||'',status:'draft',players:[],seedsRolled:false,results:{},
-   money:{...TournamentMoney.DEFAULTS,entry:+v.entry||0,r2spFee:+v.r2spFee||0,clubFee:+v.clubFee||0,stipend:+v.stipend||0},createdAt:serverTimestamp()};
+   money:{...TournamentMoney.DEFAULTS,roundTo:cur.money.roundTo,pct:{...cur.money.pct},entry:+v.entry||0,spAFee:+v.spAFee||0,spBFee:+v.spBFee||0,r2spFee:+v.r2spFee||0,clubFee:+v.clubFee||0,stipend:+v.stipend||0},createdAt:serverTimestamp()};
   const b=writeBatch(db);b.set(tRef(id),{...t,updatedBy:me.uid,updatedAt:serverTimestamp()});
   b.set(doc(collection(db,'auditEvents')),{action:'tournament.create',target:'tournaments/'+id,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:null,after:clean({name:t.name,format:t.format})});
   await b.commit();toast('Tournament created');setTimeout(()=>openTournament(id),0);
- });
+ },`<p class="muted" id="feeSrc">${note(d0)}</p>`);
+ const sel=$('f_clubId');if(sel)sel.onchange=()=>{cur=pick(sel.value);FEE_FIELDS.forEach(([k])=>{const el=$('f_'+k);if(el)el.value=String(cur.money[k])});const n=$('feeSrc');if(n)n.textContent=note(cur)};
+ await pr;
 }
 async function openTournament(id){
  if(tUnsub){tUnsub();tUnsub=null}
@@ -588,6 +615,7 @@ async function renderTournament(){
 // ---- Players & seeds ----
 async function tPlayersView(body,D){
  const draft=T.status==='draft',m=T.money,r2=m.r2spFee>0;
+ const spCol=(key,feeKey,label,tk)=>m[feeKey]>0?[[`${label} ${tip(tk)}`,r=>`<input type="checkbox" data-sp="${key}:${r.i}" ${m[key].includes(r.i)?'checked':''} ${draft?'':'disabled'}>`]]:[];
  const rows=T.players.map((p,i)=>({...p,i}));
  body.innerHTML=`<div class="card"><div class="row"><h3 class="grow" style="margin:0">Players in seed order (${T.players.length})</h3><span id="tpBtns"></span></div>
   ${draft?'<p class="muted">Seed order is the entry order. Opening matches are seed 1 v 2, 3 v 4 and so on; with an odd number of players the last seed gets the opening bye.</p>':'<p class="muted">The roster and seeds are locked because the tournament has started.</p>'}
@@ -601,22 +629,22 @@ async function tPlayersView(body,D){
  $('tpTable').innerHTML=table(rows,[
   ['Seed',r=>r.i+1],['Player',r=>esc(r.name)+(D.state&&D.state.openingBye===r.i?' <span class="badge">opening bye</span>':'')],
   ['Entry paid',r=>`<input type="checkbox" data-paid="${r.i}" ${m.paid[r.i]?'checked':''}>`],
-  ...(r2?[['Round 2 SP',r=>`<input type="checkbox" data-r2="${r.i}" ${m.r2sp.includes(r.i)?'checked':''} ${draft?'':'disabled'}>`]]:[]),
+  ...spCol('spA','spAFee','Side Pool A','spA'),...spCol('spB','spBFee','Side Pool B','spB'),...spCol('r2sp','r2spFee','Round 2 Side Pool','r2'),
   ...(draft?[['',r=>act('↑',()=>mv(r.i,-1),'light',r.i===0)+' '+act('↓',()=>mv(r.i,1),'light',r.i===T.players.length-1)+' '+act('Remove',()=>tRemove(r.i),'light')]]:[])
  ],draft?'No players yet. Click “+ Add players”.':'No players.');
  $('tpTable').querySelectorAll('[data-paid]').forEach(c=>c.onchange=()=>{const i=+c.dataset.paid;if(c.checked)T.money.paid[i]=true;else delete T.money.paid[i];saveT()});
- $('tpTable').querySelectorAll('[data-r2]').forEach(c=>c.onchange=()=>{const i=+c.dataset.r2;const s=new Set(T.money.r2sp);c.checked?s.add(i):s.delete(i);T.money.r2sp=[...s].sort((a,b)=>a-b);saveT()});
+ $('tpTable').querySelectorAll('[data-sp]').forEach(c=>c.onchange=()=>{const [k,ix]=c.dataset.sp.split(':');const i=+ix;const s=new Set(T.money[k]);c.checked?s.add(i):s.delete(i);T.money[k]=[...s].sort((a,b)=>a-b);saveT()});
 }
 // keep per-player money flags attached to the right person when seed positions change
 function remapIdx(i,j){const m=T.money;const sw=x=>x===i?j:x===j?i:x;
- const np={};Object.keys(m.paid).forEach(k=>{if(m.paid[k])np[sw(+k)]=true});m.paid=np;m.r2sp=m.r2sp.map(sw).sort((a,b)=>a-b)}
+ const np={};Object.keys(m.paid).forEach(k=>{if(m.paid[k])np[sw(+k)]=true});m.paid=np;for(const k of ['spA','spB','r2sp'])m[k]=m[k].map(sw).sort((a,b)=>a-b)}
 function applyPermutation(order){ // order[newIndex]=oldIndex
  const m=T.money,inv={};order.forEach((o,ni)=>inv[o]=ni);
- const np={};Object.keys(m.paid).forEach(k=>{if(m.paid[k])np[inv[+k]]=true});m.paid=np;m.r2sp=m.r2sp.map(x=>inv[x]).sort((a,b)=>a-b);
+ const np={};Object.keys(m.paid).forEach(k=>{if(m.paid[k])np[inv[+k]]=true});m.paid=np;for(const k of ['spA','spB','r2sp'])m[k]=m[k].map(x=>inv[x]).sort((a,b)=>a-b);
  T.players=order.map(o=>T.players[o]);
 }
 function tRemove(i){const order=T.players.map((_,k)=>k).filter(k=>k!==i);
- const m=T.money;delete m.paid[i];m.r2sp=m.r2sp.filter(x=>x!==i);applyPermutation(order);saveT().then(renderTournament)}
+ const m=T.money;delete m.paid[i];for(const k of ['spA','spB','r2sp'])m[k]=m[k].filter(x=>x!==i);applyPermutation(order);saveT().then(renderTournament)}
 function secureRandom(){const a=new Uint32Array(2);crypto.getRandomValues(a);return (a[0]*2097152+(a[1]>>>11))/9007199254740992}
 async function tRollSeeds(){
  if(Object.keys(T.results||{}).length){alert('Clear all results before re-rolling seeds.');return}
@@ -655,14 +683,16 @@ async function tSettings(){
   {k:'roundTo',label:'Round prizes to',type:'select',value:String(m.roundTo),options:[['5','Nearest $5 (standard)'],['1','Nearest $1']]},
   {k:'main2',label:'Main 2nd (% of main pool)',type:'number',value:String(m.pct.main2)},
   {k:'cons1',label:'Consolation 1st (% of main pool)',type:'number',value:String(m.pct.cons1)},
-  {k:'r2spFee',label:'Round 2 SP fee ($, 0 = none)',type:'number',value:String(m.r2spFee),readonly:started},
+  {k:'spAFee',label:'Side Pool A ($ per entrant)',type:'number',value:String(m.spAFee),readonly:started},
+  {k:'spBFee',label:'Side Pool B ($ per entrant)',type:'number',value:String(m.spBFee),readonly:started},
+  {k:'r2spFee',label:'Round 2 Side Pool ($ per entrant)',type:'number',value:String(m.r2spFee),readonly:started},
   {k:'clubFee',label:'Club fee per player ($)',type:'number',value:String(m.clubFee)},
   {k:'stipend',label:'Director stipend ($)',type:'number',value:String(m.stipend)},
   {k:'status',label:'Status',type:'select',value:T.status,options:[[T.status,STATUS_LABEL[T.status]],...(T.status!=='cancelled'?[['cancelled','Cancel this tournament']]:[]),...(T.status==='cancelled'?[['draft','Restore as draft']]:[])]}
  ],async v=>{
   const m2=+v.main2,c1=+v.cons1;if(!(m2>=0&&c1>=0&&m2+c1<100)){alert('Main 2nd + Consolation 1st must be less than 100%. Main 1st gets the rest.');return false}
   const before={...T.money,status:T.status};
-  T.name=v.name;T.date=v.date;Object.assign(T.money,{entry:+v.entry||0,roundTo:+v.roundTo===1?1:5,pct:{main1:100-m2-c1,main2:m2,cons1:c1},r2spFee:+v.r2spFee||0,clubFee:+v.clubFee||0,stipend:+v.stipend||0});
+  T.name=v.name;T.date=v.date;Object.assign(T.money,{entry:+v.entry||0,roundTo:+v.roundTo===1?1:5,pct:{main1:100-m2-c1,main2:m2,cons1:c1},spAFee:+v.spAFee||0,spBFee:+v.spBFee||0,r2spFee:+v.r2spFee||0,clubFee:+v.clubFee||0,stipend:+v.stipend||0});
   const st=v.status!==T.status;if(st)T.status=v.status;
   await saveT({action:st?'tournament.status':'tournament.settings',before,after:{name:T.name,status:T.status,pct:T.money.pct,roundTo:T.money.roundTo}});toast('Settings saved');
  },'<p class="muted">Main 1st automatically gets the remainder (standard 50 / 25 / 25).</p>');
@@ -702,22 +732,24 @@ function tMoneyView(body,D,readOnly){
  const r2=M.r2;
  let r2html='';
  if(m.r2spFee>0){
-  if(!r2.entrants)r2html='<p class="muted">No players entered the Round 2 SP.</p>';
-  else if(!r2.sides||r2.pending.length)r2html=`<p>${r2.entrants} entrants · pool ${money$(r2.pool)}. Sides are set once every Round 2 SP player has played their first match${r2.pending&&r2.pending.length?` (${r2.pending.length} still to play)`:''}.</p>`;
+  if(!r2.entrants)r2html='<p class="muted">No players entered the Round 2 Side Pool.</p>';
+  else if(!r2.sides||r2.pending.length)r2html=`<p>${r2.entrants} entrants · pool ${money$(r2.pool)}. Sides are set once every Round 2 Side Pool player has played their first match${r2.pending&&r2.pending.length?` (${r2.pending.length} still to play)`:''}.</p>`;
   else r2html=['W','L'].map(k=>{const s=r2.sides[k];const nm=k==='W'?'Winners’ side (Main)':'Losers’ side (Consolation)';
    if(!s.players.length)return `<p><b>${nm}:</b> nobody — the whole pool goes to the other side.</p>`;
    return `<p><b>${nm}:</b> ${money$(s.share)} · ${s.players.length} player(s): ${s.players.map(i=>esc(T.players[i].name)).join(', ')}<br>${s.collect?`<span class="ok">Collects: ${s.collect.map(i=>esc(T.players[i].name)).join(', ')} — ${money$(s.each)}${s.collect.length>1?' each':''}</span>`:'<span class="muted">Still being decided.</span>'}</p>`}).join('')+(r2.leftover?`<p class="muted">Rounding leftover: ${money$(r2.leftover)}</p>`:'');
  }
  const f=M.fees,feeTxt={none:'No club fees to submit.',due:`${money$(f.net)} due to the Treasurer.`,submitted:`✓ ${money$(f.net)} submitted to the Treasurer.`,changed:`⚠ ${money$(f.submittedAmt)} was submitted but the amount is now ${money$(f.net)}.`}[f.state];
  const paidN=T.players.filter((_,i)=>m.paid[i]).length;
- body.innerHTML=`<div class="kpis">${kpi(money$(M.main.pool),'Main prize pool')}${m.r2spFee>0?kpi(money$(r2.pool),'Round 2 SP pool'):''}${kpi(money$(f.net),'Club fees to Treasurer')}${readOnly?'':kpi(paidN+' / '+T.players.length,'Entries paid')}</div>
+ const spPanel=(sp,feeKey,label,tk)=>m[feeKey]>0?`<div class="card"><h3 style="margin-top:0">${label} ${tip(tk)} <span class="muted" style="font-weight:400">· ${money$(m[feeKey])} per entrant · ${sp.entrants} entrant(s) · pool ${money$(sp.pool)}</span></h3>${!sp.entrants?'<p class="muted">No entrants.</p>':sp.collect?`<p class="ok">Collects: ${sp.collect.map(i=>esc(T.players[i].name)).join(', ')} — ${money$(sp.each)}${sp.collect.length>1?' each':''}${sp.bracket==='C'?' (best Consolation finish — no entrant reached Main)':''}</p>${sp.leftover?`<p class="muted">Rounding leftover: ${money$(sp.leftover)}</p>`:''}`:'<p class="muted">Still being decided.</p>'}</div>`:'';
+ body.innerHTML=`<div class="kpis">${kpi(money$(M.main.pool),'Main prize pool')}${m.spAFee>0?kpi(money$(M.spA.pool),'Side Pool A'):''}${m.spBFee>0?kpi(money$(M.spB.pool),'Side Pool B'):''}${m.r2spFee>0?kpi(money$(r2.pool),'Round 2 Side Pool'):''}${kpi(money$(f.net),'Club fees to Treasurer')}${readOnly?'':kpi(paidN+' / '+T.players.length,'Entries paid')}</div>
  <div class="card"><h3 style="margin-top:0">Main prizes <span class="muted" style="font-weight:400">· ${m.pct.main1}/${m.pct.main2}/${m.pct.cons1}, rounded to $${m.roundTo}</span></h3>
   ${table(M.main.prizes,[['Place',p=>esc(p.label)],['Amount',p=>money$(p.amount)],['Player',p=>name(p.player)]])}
   ${M.main.leftover?`<p class="muted">Rounding leftover: ${money$(M.main.leftover)} — add it to a prize or the club fund.</p>`:''}</div>
- ${m.r2spFee>0?`<div class="card"><h3 style="margin-top:0">Round 2 SP <span class="muted" style="font-weight:400">· ${money$(m.r2spFee)} per entrant, split by headcount</span></h3>${r2html}</div>`:''}
+ ${spPanel(M.spA,'spAFee','Side Pool A','spA')}${spPanel(M.spB,'spBFee','Side Pool B','spB')}
+ ${m.r2spFee>0?`<div class="card"><h3 style="margin-top:0">Round 2 Side Pool ${tip('r2')} <span class="muted" style="font-weight:400">· ${money$(m.r2spFee)} per entrant, split by headcount</span></h3>${r2html}</div>`:''}
  ${readOnly?'':`<div class="card"><h3 style="margin-top:0">Club fees</h3><p>${f.gross?`${T.players.length} × ${money$(m.clubFee)} = ${money$(f.gross)}, less director stipend ${money$(f.stipend)}.`:''} <b>${feeTxt}</b></p>
   ${f.net>0?`<label><input type="checkbox" id="feeSub" ${m.feesSubmitted?'checked':''}> Submitted to the Treasurer</label>`:''}
-  <p class="muted">Total collected: ${money$(M.collected)} (entries ${money$(M.main.pool)}${m.r2spFee>0?` + Round 2 SP ${money$(r2.pool)}`:''} + club fees ${money$(f.gross)}).</p></div>`}`;
+  <p class="muted">Total collected: ${money$(M.collected)} (entries ${money$(M.main.pool)}${m.spAFee>0?` + Side Pool A ${money$(M.spA.pool)}`:''}${m.spBFee>0?` + Side Pool B ${money$(M.spB.pool)}`:''}${m.r2spFee>0?` + Round 2 Side Pool ${money$(r2.pool)}`:''} + club fees ${money$(f.gross)}).</p></div>`}`;
  if(!readOnly&&$('feeSub'))$('feeSub').onchange=e=>{T.money.feesSubmitted=e.target.checked;T.money.feesSubmittedAt=e.target.checked?new Date().toISOString():null;T.money.feesSubmittedAmt=e.target.checked?f.net:0;saveT({action:'tournament.fees.'+(e.target.checked?'submitted':'unsubmitted'),after:{name:T.name,amount:f.net}}).then(renderTournament)};
 }
 // ---- Lists ----
