@@ -72,7 +72,7 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v2.6 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v2.7 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -830,10 +830,10 @@ async function bulkImport(preClub,after){
   const counts=()=>({n:rows.filter(r=>r.choice==='new').length,e:rows.filter(r=>r.choice==='existing').length,s:rows.filter(r=>r.choice==='skip').length});
   let updRatings=true;
   const draw=()=>{const c=counts();
-   const rc=rows.filter(r=>r.choice==='existing'&&r.rating!=null&&r.curRating!=null&&r.rating!==r.curRating).length;
+   const rc=rows.filter(r=>r.choice==='existing'&&r.match&&members.get(r.match.id)==='active'&&r.rating!=null&&r.rating!==r.curRating).length;
    f.innerHTML=`<h3>Review ${rows.length} names</h3>
    <p class="muted">Exact matches link to the existing player. <b>Possible matches are skipped</b> until you choose — the Hub never merges people automatically.</p>
-   <div style="max-height:50vh;overflow:auto"><table><thead><tr><th>Name</th>${club&&hasRatings?'<th>Hub Rating</th>':''}<th>In the Hub</th><th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.match&&!r.exact?' style="background:#fff6e0"':''}><td>${esc(r.name)}</td>${club&&hasRatings?`<td>${r.rating==null?'<span class="muted">—</span>':r.choice==='existing'&&r.curRating!=null&&r.curRating!==r.rating?`<s class="muted">${r.curRating}</s> → <b>${r.rating}</b>`:r.rating}</td>`:''}
+   <div style="max-height:50vh;overflow:auto"><table><thead><tr><th>Name</th>${club&&hasRatings?'<th>Hub Rating</th>':''}<th>In the Hub</th><th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.match&&!r.exact?' style="background:#fff6e0"':''}><td>${esc(r.name)}</td>${club&&hasRatings?`<td>${r.rating==null?'<span class="muted">—</span>':r.choice==='existing'&&r.match&&members.get(r.match.id)==='active'&&r.curRating!==r.rating?`<s class="muted">${r.curRating??'none'}</s> → <b>${r.rating}</b>`:r.rating}</td>`:''}
     <td>${r.match?`${esc(pName(r.match))}${r.match.city?' · '+esc(r.match.city):''} <span class="badge">${esc(r.why.join(', '))}</span>${club&&members.get(r.match.id)==='active'?' <span class="muted">(already in club)</span>':''}`:'<span class="muted">—</span>'}</td>
     <td><select data-row="${i}" style="width:auto">${r.match?`<option value="existing" ${r.choice==='existing'?'selected':''}>Use existing</option>`:''}<option value="new" ${r.choice==='new'?'selected':''}>Create new player</option><option value="skip" ${r.choice==='skip'?'selected':''}>Skip</option></select></td></tr>`).join('')}</tbody></table></div>
    ${club&&hasRatings?`<label><input type="checkbox" id="bulkRate" ${updRatings?'checked':''}> Update Hub Ratings for players already in this club (${rc} change${rc===1?'':'s'})</label>`:''}
@@ -865,7 +865,7 @@ async function bulkImport(preClub,after){
       await b.commit();
      }
      $('dlg').close();toast(`${made} new player(s)${club?`, ${made+linked} added to the club`:''}${rated?`, ${rated} rating(s) updated`:''}`);after&&after();
-    }catch(e){$('bulkGo').disabled=false;$('bulkMsg').innerHTML=`<p class="err">Import stopped: ${esc(why(e))}. Players saved before the error are kept — run the import again and they'll show as existing.</p>`}
+    }catch(e){$('bulkGo').disabled=false;$('bulkMsg').innerHTML=`<p class="err">Import stopped: ${esc(why(e))}${e?.code==='permission-denied'?' (If you are saving Hub Ratings, make sure security rules v0.9 are published.)':''} Players saved before the error are kept — run the import again and they'll show as existing.</p>`}
    };
   };
   draw();
