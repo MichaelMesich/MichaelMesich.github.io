@@ -1,154 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Backgammon Club Hub — Sign In</title>
-<style>
-  body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;background:#f4f1ea;color:#222}
-  header{background:#4a2c17;color:#fff;padding:16px 24px}
-  main{max-width:820px;margin:24px auto;padding:0 16px}
-  .card{background:#fff;border-radius:10px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-  button{background:#7a4a24;color:#fff;border:0;border-radius:6px;padding:10px 18px;font-size:1rem;cursor:pointer}
-  button.secondary{background:#888}
-  .ok{color:#1b7a2f;font-weight:600}.fail{color:#b3261e;font-weight:600}.wait{color:#8a6d00}
-  table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}
-  pre{white-space:pre-wrap;word-break:break-word;margin:0;font-size:.8rem}
-  .hidden{display:none}
-</style>
-</head>
-<body>
-<header><h1 style="margin:0;font-size:1.4rem">Backgammon Club Hub</h1></header>
-<main>
-  <div class="card" id="signedOut">
-    <h2>Sign in</h2>
-    <p>Sign in with your Google account to continue.</p>
-    <button id="signInBtn">Sign in with Google</button>
-    <p id="authError" class="fail"></p>
-  </div>
-
-  <div class="card hidden" id="signedIn">
-    <h2>Signed in</h2>
-    <p>Name: <b id="uName"></b><br>Email: <b id="uEmail"></b><br>UID: <code id="uUid"></code></p>
-    <button id="runBtn">Run connection check again</button>
-    <button id="signOutBtn" class="secondary">Sign out</button>
-  </div>
-
-  <div class="card hidden" id="checks">
-    <h2>Firestore connection check (read-only)</h2>
-    <p style="font-size:.85rem">This check only reads data. It never writes, edits or deletes anything.</p>
-    <table>
-      <thead><tr><th>Check</th><th>Result</th></tr></thead>
-      <tbody id="checkRows"></tbody>
-    </table>
-  </div>
-
-  <div class="card hidden" id="records">
-    <h2>Records retrieved</h2>
-    <h3>Players</h3><div id="playersOut"></div>
-    <h3>Clubs</h3><div id="clubsOut"></div>
-  </div>
-</main>
-
-<script type="module">
-  // Firebase modular SDK from Google's CDN
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
-    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, doc, getDoc, collection, getDocs, query, limit }
-    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  // ==== PASTE YOUR WEB APP CONFIG HERE ====
-  // Copy these values from your current live login page, or from
-  // Firebase console > Project settings > Your apps > Web app > SDK setup and configuration.
-  const firebaseConfig = {
-    apiKey: "[PASTE apiKey]",
-    authDomain: "backgammon-tournament-hu-11904.firebaseapp.com",
-    projectId: "backgammon-tournament-hu-11904",
-    storageBucket: "[PASTE storageBucket]",
-    messagingSenderId: "[PASTE messagingSenderId]",
-    appId: "[PASTE appId]"
-  };
-  // =========================================
-
-  const ADMIN_UID = "FbV6fK53mLUYB5VIfRf40XK8lpD3";
-  const READ_LIMIT = 25;
-
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
-  if (firebaseConfig.apiKey.startsWith("[")) {
-    $("authError").textContent = "Setup needed: the Firebase web app settings have not been filled in on this page.";
-    $("signInBtn").disabled = true;
-  }
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-  $("signInBtn").onclick = async () => {
-    $("authError").textContent = "";
-    try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-    catch (e) { $("authError").textContent = "Sign-in failed: " + (e.code || e.message); }
-  };
-  $("signOutBtn").onclick = () => signOut(auth);
-  $("runBtn").onclick = () => auth.currentUser && runChecks(auth.currentUser);
-
-  onAuthStateChanged(auth, user => {
-    $("signedOut").classList.toggle("hidden", !!user);
-    $("signedIn").classList.toggle("hidden", !user);
-    $("checks").classList.toggle("hidden", !user);
-    $("records").classList.toggle("hidden", !user);
-    if (user) {
-      $("uName").textContent = user.displayName || "";
-      $("uEmail").textContent = user.email || "";
-      $("uUid").textContent = user.uid;
-      runChecks(user);
-    }
-  });
-
-  function row(label) {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${esc(label)}</td><td class="wait">Checking…</td>`;
-    $("checkRows").appendChild(tr);
-    return (ok, msg) => { const td = tr.children[1]; td.className = ok ? "ok" : "fail"; td.textContent = (ok ? "✔ " : "✘ ") + msg; };
-  }
-
-  function explain(e) {
-    if (e.code === "permission-denied") return "Permission denied — the security rules did not allow this read for this account.";
-    if (e.code === "unavailable") return "Could not reach Firestore (offline or blocked).";
-    return (e.code || "error") + ": " + e.message;
-  }
-
-  function renderDocs(snap, target) {
-    if (snap.empty) { $(target).innerHTML = "<p>No documents found.</p>"; return; }
-    let h = "<table><tr><th>ID</th><th>Data</th></tr>";
-    snap.forEach(d => { h += `<tr><td><code>${esc(d.id)}</code></td><td><pre>${esc(JSON.stringify(d.data(), null, 2))}</pre></td></tr>`; });
-    $(target).innerHTML = h + "</table>";
-  }
-
-  async function runChecks(user) {
-    $("checkRows").innerHTML = ""; $("playersOut").innerHTML = ""; $("clubsOut").innerHTML = "";
-
-    const r1 = row("Signed-in account is the administrator");
-    r1(user.uid === ADMIN_UID, user.uid === ADMIN_UID ? "UID matches" : "UID does not match the administrator UID");
-
-    const r2 = row("Administrator record (directorGrants)");
-    try {
-      const g = await getDoc(doc(db, "directorGrants", user.uid));
-      if (!g.exists()) r2(false, "No record found for this UID");
-      else { const d = g.data(); r2(d.active === true && d.platformAdmin === true,
-        `active: ${d.active}, platformAdmin: ${d.platformAdmin}, clubIds: ${JSON.stringify(d.clubIds || [])}`); }
-    } catch (e) { r2(false, explain(e)); }
-
-    const r3 = row("Read players collection");
-    try { const s = await getDocs(query(collection(db, "players"), limit(READ_LIMIT))); r3(true, `${s.size} document(s) read`); renderDocs(s, "playersOut"); }
-    catch (e) { r3(false, explain(e)); $("playersOut").textContent = "Not available."; }
-
-    const r4 = row("Read clubs collection");
-    try { const s = await getDocs(query(collection(db, "clubs"), limit(READ_LIMIT))); r4(true, `${s.size} document(s) read`); renderDocs(s, "clubsOut"); }
-    catch (e) { r4(false, explain(e)); $("clubsOut").textContent = "Not available."; }
-  }
-</script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backgammon Club Hub | Login</title><style>body{font-family:system-ui,Arial;background:#eff4fa;color:#18304e;margin:0}header{background:#183e6c;color:white;padding:24px}main{max-width:650px;margin:32px auto;padding:24px;background:white;border-radius:14px;box-shadow:0 2px 15px #1232}button{border:0;background:#2368b5;color:white;border-radius:8px;padding:11px 15px;cursor:pointer}button:disabled{opacity:.5}.hidden{display:none}#uid{overflow-wrap:anywhere;background:#edf3f9;padding:10px;border-radius:7px}li{margin:6px 0}small{color:#53677f}table{border-collapse:collapse;width:100%;margin:8px 0}td{border-bottom:1px solid #dde6f0;padding:7px;vertical-align:top}.ok{color:#1b7a2f;font-weight:600}.fail{color:#b3261e;font-weight:600}.wait{color:#8a6d00}</style></head><body><header><h1>Backgammon Club Hub</h1><p>Director access and database connection check · v0.2</p></header><main><h2>Google Sign-In</h2><button id="login" disabled>Loading Firebase…</button> <button id="logout" class="hidden">Sign out</button><p id="status" role="status">Connecting…</p><section id="account" class="hidden"><p id="identity"></p><strong>Firebase UID</strong><p id="uid"></p><button id="copy">Copy UID</button><h3>Firestore connection</h3><table><tbody id="checks"></tbody></table><p id="dbstatus" role="status">Waiting…</p><button id="refresh">Retry database check</button><h4>Players</h4><ul id="players"></ul><h4>Clubs</h4><ul id="clubs"></ul></section><p><small>Read-only test. This page cannot change players, clubs, director permissions, or tournaments.</small></p></main><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {getFirestore,doc,getDoc,collection,getDocs,query,limit} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+const config={apiKey:'AIzaSyDFBeQSQSM7dWTsi4Qix8Wix6qE25I1Yns',authDomain:'backgammon-tournament-hu-11904.firebaseapp.com',projectId:'backgammon-tournament-hu-11904',storageBucket:'backgammon-tournament-hu-11904.firebasestorage.app',messagingSenderId:'671718454942',appId:'1:671718454942:web:42e8740b54027dac202d8f',measurementId:'G-WC2VFYCEYW'};
+const ADMIN_UID='FbV6fK53mLUYB5VIfRf40XK8lpD3', READ_LIMIT=50;
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider(),$=id=>document.getElementById(id);
+function row(label){const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=label;const b=document.createElement('td');b.className='wait';b.textContent='Checking…';tr.append(a,b);$('checks').append(tr);return(ok,msg)=>{b.className=ok?'ok':'fail';b.textContent=(ok?'✔ ':'✘ ')+msg}}
+function explain(e){if(e.code==='permission-denied')return 'Permission denied by the security rules for this account.';if(e.code==='unavailable')return 'Could not reach Firestore (offline or blocked).';return (e.code||'error')+' — '+e.message}
+function list(items,id,key){const ul=$(id);if(items.empty){const li=document.createElement('li');li.textContent='No records';ul.append(li)}items.forEach(s=>{const li=document.createElement('li');li.textContent=(s.data()[key]||'Unnamed')+' ('+s.id+')';ul.append(li)})}
+async function readCollection(name,label,key){const r=row(label);try{const s=await getDocs(query(collection(db,name),limit(READ_LIMIT)));r(true,s.size+' record(s) read');list(s,name,key);return true}catch(e){r(false,explain(e));const li=document.createElement('li');li.textContent='Not available';$(name).append(li);return false}}
+async function check(user){$('checks').replaceChildren();$('players').replaceChildren();$('clubs').replaceChildren();$('dbstatus').textContent='Checking…';
+ const r0=row('Signed-in account is the administrator');r0(user.uid===ADMIN_UID,user.uid===ADMIN_UID?'UID matches':'This is not the administrator UID');
+ const r1=row('Administrator record (directorGrants)');let admin=false;
+ try{const snap=await getDoc(doc(db,'directorGrants',user.uid));if(!snap.exists())r1(false,'No record found for this UID');else{const g=snap.data();admin=g.active===true&&g.platformAdmin===true;r1(admin,'active: '+g.active+', platformAdmin: '+g.platformAdmin+', clubs: '+JSON.stringify(g.clubIds||[]))}}catch(e){r1(false,explain(e))}
+ // Each collection is checked on its own so one denied read does not hide the other result.
+ const [p,c]=await Promise.all([readCollection('players','Read players collection','displayName'),readCollection('clubs','Read clubs collection','name')]);
+ $('dbstatus').textContent=(admin&&p&&c)?'Success: administrator verified; players and clubs both readable.':'Check finished with issues — see the table above.'}
+onAuthStateChanged(auth,user=>{$('login').disabled=false;$('login').textContent='Sign in with Google';$('login').classList.toggle('hidden',!!user);$('logout').classList.toggle('hidden',!user);$('account').classList.toggle('hidden',!user);$('status').textContent=user?'Signed in.':'Not signed in.';if(user){$('identity').textContent=(user.displayName||'Account')+' · '+(user.email||'');$('uid').textContent=user.uid;void check(user)}},e=>$('status').textContent=e.message);
+$('login').addEventListener('click',async()=>{try{await signInWithPopup(auth,provider)}catch(e){$('status').textContent='Sign-in error: '+e.code+' — '+e.message}});
+$('logout').addEventListener('click',async()=>{try{await signOut(auth)}catch(e){$('status').textContent=e.message}});
+$('refresh').addEventListener('click',()=>{if(auth.currentUser)void check(auth.currentUser)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('uid').textContent);$('status').textContent='UID copied.'}catch(e){$('status').textContent='Select the UID to copy.'}});
+</script></body></html>
