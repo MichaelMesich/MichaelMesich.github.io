@@ -37,7 +37,7 @@ label{display:block;font-size:.85rem;color:#53677f;margin:10px 0 4px}
  <section id="signin" class="card"><h2>Sign in</h2><p>Directors and administrators sign in with Google.</p><button id="login" disabled>Loading…</button><p id="status" class="muted"></p></section>
  <section id="noaccess" class="card hidden"><h2>No director access</h2><p>You're signed in, but this account doesn't have active director access. Send this ID to a platform administrator so they can add you:</p><p><code id="myuid"></code></p></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v0.5 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v0.8 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -69,12 +69,18 @@ const myClubIds=()=>(grant?.clubIds||[]).filter(x=>typeof x==='string'&&x.trim()
 
 // ================= Writes (always with an audit entry) =================
 const clean=o=>{const seen=new WeakSet();return JSON.parse(JSON.stringify(o??null,(k,v)=>{if(v&&typeof v==='object'){if(v.toDate)return v.toDate().toISOString();if(typeof v._methodName==='string'||v.constructor?.name?.includes('FieldValue'))return '(server time)';if(seen.has(v))return undefined;seen.add(v)}return v}))};
-async function auditedSet(path,data,action,before){
- const ref=doc(db,...path);const b=writeBatch(db);
- const full={...data,updatedBy:me.uid,updatedAt:serverTimestamp()};
- b.set(ref,full);
+function stageSet(b,path,data,action,before){
+ const ref=doc(db,...path);
+ b.set(ref,{...data,updatedBy:me.uid,updatedAt:serverTimestamp()});
  b.set(doc(collection(db,'auditEvents')),{action,target:path.join('/'),actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:clean(before),after:clean(data)});
- await b.commit();return ref.id;
+ return ref.id;
+}
+async function auditedSet(path,data,action,before){const b=writeBatch(db);const id=stageSet(b,path,data,action,before);await b.commit();return id}
+// Clubs this user may add members to: admins = all active clubs; directors = their assigned clubs
+async function addableClubs(){
+ if(isAdmin()){const c=await loadClubs();return c.ok?c.data.filter(x=>x.status!=='inactive').map(x=>[x.id,x.name||'Unnamed club']):[]}
+ const ids=myClubIds();const r=await Promise.all(ids.map(loadClub));
+ return r.map((x,i)=>x.ok&&x.data&&x.data.status!=='inactive'?[ids[i],x.data.name||'Unnamed club']:null).filter(Boolean);
 }
 const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const pName=p=>p?.displayName||p?.name||[p?.firstName,p?.lastName].filter(Boolean).join(' ')||'Unnamed';
@@ -105,31 +111,78 @@ function formDialog(title,fields,onSave,extraHtml=''){
   const read=()=>Object.fromEntries(fields.map(x=>{const id='f_'+x.k;if(x.type==='checkbox')return [x.k,$(id).checked];if(x.type==='checks')return [x.k,[...f.querySelectorAll(`[name="${id}"]:checked`)].map(c=>c.value)];return [x.k,$(id).value.trim()]}));
   $('dlgCancel').onclick=()=>{$('dlg').close();res(false)};
   $('dlgSave').onclick=async()=>{const vals=read();const miss=fields.find(x=>x.required&&!vals[x.k]);if(miss){$('dlgMsg').innerHTML=`<p class="err">${esc(miss.label)} is required.</p>`;return}
-   $('dlgSave').disabled=true;try{const r=await onSave(vals,$('dlgMsg'));if(r!==false){$('dlg').close();res(true)}}catch(e){$('dlgMsg').innerHTML=`<p class="err">Could not save: ${esc(why(e))}</p>`}finally{$('dlgSave').disabled=false}};
+   $('dlgSave').disabled=true;try{const r=await onSave(vals,$('dlgMsg'),()=>{$('dlg').close();res(true)});if(r!==false){$('dlg').close();res(true)}}catch(e){$('dlgMsg').innerHTML=`<p class="err">Could not save: ${esc(why(e))}</p>`}finally{$('dlgSave').disabled=false}};
   $('dlg').showModal()});
 }
 
+// ================= Duplicate detection =================
+const NICK=[['robert','bob','rob','bobby','robbie'],['william','bill','will','billy','liam'],['richard','rick','dick','rich','ricky'],['james','jim','jimmy','jamie'],['john','jack','johnny'],['michael','mike','mikey','mick'],['thomas','tom','tommy'],['joseph','joe','joey'],['charles','charlie','chuck'],['david','dave'],['daniel','dan','danny'],['edward','ed','eddie','ted','ned'],['anthony','tony'],['christopher','chris'],['matthew','matt'],['steven','stephen','steve'],['andrew','andy','drew'],['benjamin','ben','benny'],['nicholas','nick','nicky'],['alexander','alex','al'],['jonathan','jon'],['timothy','tim'],['patrick','pat'],['peter','pete'],['samuel','sam'],['gregory','greg'],['kenneth','ken','kenny'],['ronald','ron','ronnie'],['donald','don','donnie'],['gerald','gerry','jerry'],['lawrence','larry'],['leonard','len','lenny'],['raymond','ray'],['frederick','fred','freddy'],['henry','hank','harry'],['elizabeth','liz','beth','betty','lizzie','eliza'],['margaret','maggie','peggy','meg'],['katherine','catherine','kathryn','kate','katie','kathy','cathy','kat'],['jennifer','jen','jenny'],['susan','sue','suzy'],['patricia','pat','patty','trish'],['deborah','debra','deb','debbie'],['rebecca','becky','becca'],['victoria','vicky','tori'],['christine','christina','chris','tina'],['alexandra','alex','sandra','sandy'],['jessica','jess','jessie'],['samantha','sam'],['abigail','abby'],['barbara','barb'],['dorothy','dot','dottie'],['judith','judy'],['kimberly','kim'],['pamela','pam'],['theresa','teresa','terry','tess']];
+const NICKMAP={};NICK.forEach((g,i)=>g.forEach(n=>{(NICKMAP[n]=NICKMAP[n]||new Set()).add(i)}));
+const sameFirst=(a,b)=>a===b||(NICKMAP[a]&&NICKMAP[b]&&[...NICKMAP[a]].some(i=>NICKMAP[b].has(i)));
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let prev=Array.from({length:n+1},(_,j)=>j);
+ for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[n]}
+const digits=s=>String(s||'').replace(/\D/g,'');
+function matchReasons(v,x){
+ const r=[];const a=normalize(v.displayName),b=normalize(pName(x));
+ const ta=a.split(' '),tb=b.split(' ');const fa=ta[0],fb=tb[0],la=ta.length>1?ta[ta.length-1]:'',lb=tb.length>1?tb[tb.length-1]:'';
+ if(a&&a===b)r.push('Same name');
+ else if(a&&b&&lev(a,b)<=Math.max(1,Math.floor(Math.min(a.length,b.length)/6)))r.push('Very similar name');
+ else if(la&&la===lb&&fa!==fb&&sameFirst(fa,fb))r.push('Nickname match ('+fb+' / '+fa+')');
+ else if(la&&la===lb&&fa&&fb&&fa[0]===fb[0]&&(fa.length<=2||fb.length<=2))r.push('Same last name and initial');
+ else if(la&&lb&&fa===fb&&lev(la,lb)<=1)r.push('Very similar name');
+ if(v.email&&x.email&&v.email.toLowerCase()===x.email.toLowerCase())r.push('Same email');
+ const pa=digits(v.phone),pb=digits(x.phone);if(pa.length>=7&&pb.length>=7&&pa.slice(-7)===pb.slice(-7))r.push('Same phone');
+ return r;
+}
+// Which readable clubs each player belongs to (admin: all clubs; director: own clubs)
+async function clubsByPlayer(){
+ let clubs;if(isAdmin()){const c=await loadClubs();clubs=c.ok?c.data:[]}else{const r=await Promise.all(myClubIds().map(loadClub));clubs=r.filter(x=>x.ok&&x.data).map(x=>x.data)}
+ const out={};const ms=await Promise.all(clubs.map(c=>loadMembers(c.id)));
+ ms.forEach((m,i)=>{if(!m.ok)return;m.data.forEach(x=>{const pid=x.playerId||x.id;(out[pid]=out[pid]||[]).push({id:clubs[i].id,name:clubs[i].name||'Unnamed club',status:x.status})})});
+ return out;
+}
+
 // ================= Players =================
-async function playerForm(existing,allPlayers,after){
+async function playerForm(existing,allPlayers,after,preselectClub){
  const p=existing||{};let confirmedDistinct=false;
+ const clubOpts=existing?[]:await addableClubs();
+ const clubField=existing?[]:[{k:'clubIds',label:'Add to clubs',type:'checks',value:preselectClub?[preselectClub]:(clubOpts.length===1?[clubOpts[0][0]]:[]),options:clubOpts}];
  await formDialog(existing?'Edit player':'Add player',[
   {k:'displayName',label:'Display name',value:p.displayName||pName(existing||{displayName:''}),required:true},
   {k:'city',label:'City or area',value:p.city||''},
   {k:'email',label:'Email',type:'email',value:p.email||''},
   {k:'phone',label:'Phone',value:p.phone||''},
   {k:'notes',label:'Notes (directors and admins only)',type:'textarea',value:p.notes||''},
-  {k:'status',label:'Status',type:'select',value:p.status||'active',options:[['active','Active'],['inactive','Inactive']]}
- ],async(v,msg)=>{
+  {k:'status',label:'Status',type:'select',value:p.status||'active',options:[['active','Active'],['inactive','Inactive']]},
+  ...clubField
+ ],async(v,msg,done)=>{
   const norm=normalize(v.displayName);
   if(!confirmedDistinct){
-   const cands=allPlayers.filter(x=>x.id!==existing?.id&&((normalize(pName(x))===norm)||(v.email&&x.email&&x.email.toLowerCase()===v.email.toLowerCase())));
+   const cands=allPlayers.filter(x=>x.id!==existing?.id).map(x=>({x,why:matchReasons(v,x)})).filter(c=>c.why.length);
    if(cands.length){confirmedDistinct=true;
-    msg.innerHTML=`<div class="dup"><b>Possible match found.</b> Same name or email as:<ul>${cands.map(c=>`<li>${esc(pName(c))}${c.city?' · '+esc(c.city):''}${c.email?' · '+esc(c.email):''} <code>${esc(c.id)}</code></li>`).join('')}</ul>If this is the same person, cancel and use the existing record. If they are different people, click <b>Save</b> again to continue. Players are never merged automatically.</div>`;
+    msg.innerHTML='<div class="dup">Checking clubs…</div>';
+    const cbp=await clubsByPlayer();const sel=v.clubIds||[];const clubName=id=>clubOpts.find(o=>o[0]===id)?.[1]||id;
+    msg.innerHTML=`<div class="dup"><b>This may be someone already in the Hub.</b><table style="margin-top:6px">${cands.map((c,i)=>{const cl=(cbp[c.x.id]||[]);
+      const need=sel.filter(id=>!cl.some(m=>m.id===id&&m.status!=='inactive'));
+      return `<tr><td><b>${esc(pName(c.x))}</b>${c.x.status==='inactive'?' <span class="badge off">inactive</span>':''}<br><span class="muted">${esc([c.x.city,c.x.email,c.x.phone].filter(Boolean).join(' · ')||'No contact details')}</span><br><span class="muted">Clubs: ${esc(cl.map(m=>m.name+(m.status==='inactive'?' (inactive)':'')).join(', ')||'none you can see')}</span></td>
+       <td><span class="badge">${esc(c.why.join(', '))}</span></td>
+       <td>${existing?'':(sel.length?(need.length?`<button type="button" data-use="${i}">Use this player — add to ${esc(need.map(clubName).join(', '))}</button>`:'<span class="muted">Already in the selected club(s)</span><br><button type="button" class="light" data-use="'+i+'">Use this player</button>'):`<button type="button" class="light" data-use="${i}">Use this player</button>`)}</td></tr>`}).join('')}</table>
+     <p style="margin:8px 0 0">${existing?'If these are different people, click <b>Save</b> again.':'If this is a different person, click <b>Save</b> again to create a new player.'} Players are never merged automatically.</p></div>`;
+    msg.querySelectorAll('[data-use]').forEach(btn=>btn.onclick=async()=>{const c=cands[+btn.dataset.use];const cl=cbp[c.x.id]||[];
+     const need=sel.filter(id=>!cl.some(m=>m.id===id&&m.status!=='inactive'));
+     btn.disabled=true;
+     try{if(need.length){const b=writeBatch(db);for(const cid of need){const prev=cl.find(m=>m.id===cid);
+        stageSet(b,['clubs',cid,'memberships',c.x.id],{playerId:c.x.id,status:'active',joinedAt:serverTimestamp()},prev?'membership.reactivate':'membership.create',prev?{playerId:c.x.id,status:prev.status}:null)}
+       await b.commit();toast(`${pName(c.x)} added to ${need.length} club${need.length>1?'s':''}`)}else toast(`Using existing player ${pName(c.x)} — no new record created`);
+      done()}catch(e){btn.disabled=false;msg.insertAdjacentHTML('beforeend',`<p class="err">Could not add: ${esc(why(e))}</p>`)}});
     return false}}
   const data={displayName:v.displayName,normalizedName:norm,city:v.city,email:v.email,phone:v.phone,notes:v.notes,status:v.status};
   if(existing){if(existing.createdBy)data.createdBy=existing.createdBy;if(existing.createdAt)data.createdAt=existing.createdAt;
    await auditedSet(['players',existing.id],data,'player.update',existing);toast('Player updated')}
-  else{data.createdBy=me.uid;data.createdAt=serverTimestamp();const id=doc(collection(db,'players')).id;await auditedSet(['players',id],data,'player.create',null);toast('Player added')}
+  else{data.createdBy=me.uid;data.createdAt=serverTimestamp();const id=doc(collection(db,'players')).id;
+   const b=writeBatch(db);stageSet(b,['players',id],data,'player.create',null);
+   for(const cid of (v.clubIds||[]))stageSet(b,['clubs',cid,'memberships',id],{playerId:id,status:'active',joinedAt:serverTimestamp()},'membership.create',null);
+   await b.commit();const n=(v.clubIds||[]).length;toast(n?`Player added to ${n} club${n>1?'s':''}`:'Player added')}
  });
  after&&after();
 }
@@ -163,9 +216,10 @@ async function roster(host,club){
  const addMember=async()=>{const avail=players.filter(x=>!inClub.has(x.id)&&x.status!=='inactive').sort((a,b)=>pName(a).localeCompare(pName(b)));
   await formDialog('Add member to '+(club.name||'club'),[{k:'playerId',label:'Player',type:'select',value:avail[0]?.id||'',options:avail.map(x=>[x.id,pName(x)+(x.city?' · '+x.city:'')])}],
    async v=>{if(!v.playerId)return false;await auditedSet(['clubs',club.id,'memberships',v.playerId],{playerId:v.playerId,status:'active',joinedAt:serverTimestamp()},'membership.create',null);toast('Member added')},
-   '<p class="muted">Player not listed? Add them first under Players, then add them here.</p>');reload()};
+   '<p class="muted">Player not listed? Use <b>+ New player</b> on the roster to create them and add them here in one step.</p>');reload()};
+ const newPlayer=()=>playerForm(null,players,reload,club.id);
  host.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(club.name||club.id)} · roster (${members.filter(x=>x.status!=='inactive').length} active)</h2><span id="addM"></span></div><div id="mtab"></div></div>`;
- $('addM').innerHTML=act('+ Add member',addMember,'');bindActions($('addM'));
+ $('addM').innerHTML=act('+ Add existing player',addMember,'light')+' '+act('+ New player',newPlayer,'');bindActions($('addM'));
  searchTable($('mtab'),members,[['Player',r=>esc(byId[r.playerId]?pName(byId[r.playerId]):r.playerId)],['City',r=>esc(byId[r.playerId]?.city||'')],['Joined',r=>esc(r.joinedAt?.toDate?r.joinedAt.toDate().toLocaleDateString():'—')],['Status',r=>statusBadge(r.status)],
   ['',r=>r.status==='inactive'?act('Reactivate',()=>setStatus(r,'active')):act('Deactivate',()=>setStatus(r,'inactive'))]],'No members yet.');
 }
@@ -201,7 +255,7 @@ async function auditView(v){
  v.innerHTML=`<div class="card"><h2>Audit log (latest 200)</h2>${a.ok?'<div id="atab"></div>':errBox(a)}</div>`;if(!a.ok)return;
  const pN=Object.fromEntries((p.ok?p.data:[]).map(x=>[x.id,pName(x)]));
  const cN=Object.fromEntries((c.ok?c.data:[]).map(x=>[x.id,x.name||'Unnamed club']));
- const gN=Object.fromEntries((g.ok?g.data:[]).map(x=>[x.id,x.displayName||x.email||'a director']));
+ const gN=Object.fromEntries((g.ok?g.data:[]).filter(x=>x.displayName||x.email).map(x=>[x.id,x.displayName||x.email]));
  const fmt=(k,v)=>{if(v===null||v===undefined||v==='')return '(blank)';if(typeof v==='boolean')return v?'Yes':'No';
   if(k==='clubIds')return (v||[]).filter(Boolean).map(id=>cN[id]||id).join(', ')||'None';return String(v)};
  const describe=r=>{const t=(r.target||'').split('/');const after=r.after||{},before=r.before||{};
@@ -222,7 +276,7 @@ async function auditView(v){
   const lines=r.before?keys.filter(k=>JSON.stringify(before[k]??'')!==JSON.stringify(after[k]??'')).map(k=>`${esc(LABELS[k]||k)}: <s class="muted">${esc(fmt(k,before[k]))}</s> → ${esc(fmt(k,after[k]))}`)
    :keys.filter(k=>after[k]!==''&&after[k]!==undefined&&!(Array.isArray(after[k])&&!after[k].filter(Boolean).length)).map(k=>`${esc(LABELS[k]||k)}: ${esc(fmt(k,after[k]))}`);
   return lines.length?lines.join('<br>'):'<span class="muted">No visible changes</span>'};
- const rows=a.data.map(r=>({...r,_who:gN[r.actorUid]||r.actorEmail||'Unknown',_what:describe(r),_chg:changes(r)}));
+ const rows=a.data.map(r=>({...r,_who:gN[r.actorUid]||r.actorEmail||(r.actorUid===me.uid?(me.displayName||me.email):'')||'Unknown account',_what:describe(r),_chg:changes(r)}));
  searchTable($('atab'),rows,[['When',r=>esc(r.at?.toDate?r.at.toDate().toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'')],['Who',r=>esc(r._who)],['What happened',r=>r._what],['Details',r=>r._chg]],'No changes recorded yet.');
 }
 
