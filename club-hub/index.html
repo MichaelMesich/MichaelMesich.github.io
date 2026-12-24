@@ -72,12 +72,13 @@ button.sso:hover{background:#f6f8fb}button.sso:disabled{opacity:.6}button.sso sv
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v3.9 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v4.0 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
 <script src="engines/first-round-consolation.js"></script>
 <script src="engines/tournament-money.js"></script>
+<script src="engines/first-round-consolation-view.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,OAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
@@ -814,16 +815,23 @@ function tBracketView(body,D,readOnly){
    return `<div style="border:1px solid #c9d6e6;border-radius:9px;padding:6px;margin-bottom:8px;${cls2}"><div class="muted" style="font-size:.75rem">${esc(id)}${m.bye?' · bye':m.ready?' · ready':m.state==='done'?' · complete':' · waiting'}</div>${line(m.a,nd.a)}${line(m.b,nd.b)}</div>`}).join('')}</div>`).join('')}</div></div>`};
  const sm=D.sum;
  body.innerHTML=`${readOnly?'':`<div class="card"><div class="row"><div class="grow muted">${T.status==='draft'?'Preview — results can be entered once the tournament is started.':T.status==='complete'?'Tournament complete.':`${sm.ready.length} match(es) ready. Click “Won” next to the winner.`}</div><span id="tbBtns"></span></div></div>`}
-  ${stage('O','Opening round')}${stage('M','Main')}${stage('C','Consolation')}
+  ${bracketMode==='connected'&&globalThis.FRCView?`<div class="card"><div class="row"><h3 class="grow" style="margin:0">Consolation ← Opening Round → Main</h3><a href="#" data-bmode="columns">Simple columns view</a></div><div id="frcConn" style="margin-top:8px"></div></div>`:`<div class="row" style="justify-content:flex-end;margin-bottom:6px">${globalThis.FRCView?'<a href="#" data-bmode="connected">Connected bracket view</a>':''}</div>${stage('O','Opening round')}${stage('M','Main')}${stage('C','Consolation')}`}
   <div class="card"><h3 style="margin-top:0">Player records</h3>${table(T.players.map((p,i)=>({p,i})),[['Seed',r=>r.i+1],['Player',r=>esc(r.p.name)],['Won',r=>sm.w[r.i]],['Lost',r=>sm.l[r.i]],['Byes',r=>sm.byes[r.i]],['Status',r=>esc(sm.status[r.i])]])}</div>`;
  if(!readOnly){
   $('tbBtns').innerHTML=live?act('Undo last result',tUndo,'light',!tHistory.length)+' '+act('Reset all results',tReset,'light',!Object.keys(T.results).length):'';
-  body.querySelectorAll('[data-win]').forEach(b=>b.onclick=async()=>{const id=b.dataset.win,p=+b.dataset.p;const cur=D.E.evaluate(D.state,T.results)[id];if(!cur.ready)return;
-   tHistory.push({...T.results});T.results={...T.results,[id]:p};
-   const S2=D.E.summary(D.state,T.results);let audit=null;if(S2.complete&&T.status==='inprogress'){T.status='complete';audit={action:'tournament.complete',after:{name:T.name}}}
-   await saveT(audit);renderTournament()});
+  body.querySelectorAll('[data-win]').forEach(b=>b.onclick=()=>tRecordWin(D,b.dataset.win,+b.dataset.p));
+ }
+ body.querySelectorAll('[data-bmode]').forEach(a=>a.onclick=e=>{e.preventDefault();bracketMode=a.dataset.bmode;readOnly?livePlayerRefresh():renderTournament()});
+ if(bracketMode==='connected'&&globalThis.FRCView&&body.querySelector('#frcConn')){
+  const nm=s=>s.state==='known'?(T.players[s.id]?.name||('Seed '+(s.id+1))):s.state==='empty'?'BYE / vacant':'TBD';
+  tView=FRCView.render(body.querySelector('#frcConn'),D.state,D.sum.v,nm,{readOnly:readOnly||T.status!=='inprogress',onWin:(id,p)=>tRecordWin(D,id,p)});
  }
 }
+let bracketMode='connected',tView=null,livePlayerRefresh=()=>{};
+async function tRecordWin(D,id,p){const cur=D.E.evaluate(D.state,T.results)[id];if(!cur||!cur.ready||T.status!=='inprogress')return;
+ tHistory.push({...T.results});T.results={...T.results,[id]:p};
+ const S2=D.E.summary(D.state,T.results);let audit=null;if(S2.complete&&T.status==='inprogress'){T.status='complete';audit={action:'tournament.complete',after:{name:T.name}}}
+ await saveT(audit);renderTournament()}
 async function tUndo(){if(!tHistory.length)return;T.results=tHistory.pop();if(T.status==='complete')T.status='inprogress';await saveT();renderTournament()}
 async function tReset(){if(!confirm('Clear ALL match results for this tournament?'))return;const before={results:T.results};tHistory.push({...T.results});T.results={};if(T.status==='complete')T.status='inprogress';await saveT({action:'tournament.results.reset',before,after:{name:T.name}});renderTournament()}
 // ---- Payouts & fees ----
@@ -868,8 +876,8 @@ async function livePlayerView(id){
   v.innerHTML=`<div class="card"><h2 style="margin:0">${esc(T.name)}</h2><div class="muted">${esc(F.label)} · ${esc(T.date||'')} · ${D.n} players · ${statusBadgeT(T.status)} · <span class="ok">● updates live · view only</span></div>
    <input type="search" id="pvFind" placeholder="🔎 Find your name" style="margin-top:10px"></div><div id="pvB"></div><div id="pvM"></div>
    <p class="muted" style="text-align:center"><a href="${esc(location.pathname)}">Backgammon Club Hub</a></p>`;
-  tBracketView($('pvB'),D,true);tMoneyView($('pvM'),D,true);
-  const find=$('pvFind');find.oninput=()=>{const q=find.value.trim().toLowerCase();$('pvB').querySelectorAll('span').forEach(sp=>{sp.style.background=q&&sp.textContent.toLowerCase().includes(q)?'#ffe9a8':''})};
+  livePlayerRefresh=()=>{tBracketView($('pvB'),tDerive(T),true)};tBracketView($('pvB'),D,true);tMoneyView($('pvM'),D,true);
+  const find=$('pvFind');find.oninput=()=>{const q=find.value.trim().toLowerCase();if(tView&&bracketMode==='connected')tView.highlightName(q);$('pvB').querySelectorAll('span').forEach(sp=>{if(sp.closest('.frcv'))return;sp.style.background=q&&sp.textContent.toLowerCase().includes(q)?'#ffe9a8':''})};
  },e=>{v.innerHTML=`<div class="card err">${esc(why(e))}</div>`});
 }
 async function showLiveList(){
