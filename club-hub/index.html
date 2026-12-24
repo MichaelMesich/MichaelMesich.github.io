@@ -79,7 +79,7 @@ header,nav{padding-left:clamp(12px,2.2vw,40px)!important;padding-right:clamp(12p
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v4.4 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v4.6 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -369,6 +369,7 @@ async function auditView(v){
    case 'membership.rating':return `Updated Hub Rating of <b>${esc(player(t[3]))}</b> in <b>${esc(club(t[1]))}</b>`;
    case 'tournament.create':return `Created tournament <b>${esc(after.name||'')}</b>`;
    case 'tournament.start':return `Started tournament <b>${esc(after.name||'')}</b> (${esc(after.players||'')} players)`;
+   case 'tournament.unstart':return `Took <b>${esc(after.name||'')}</b> back to setup`;
    case 'tournament.complete':return `Tournament <b>${esc(after.name||'')}</b> completed`;
    case 'tournament.seeds.roll':return `Rolled seeds for <b>${esc(after.name||'')}</b>`;
    case 'tournament.seeds.undo':return `Undid seed roll for <b>${esc(after.name||'')}</b>`;
@@ -779,8 +780,8 @@ async function tAddPlayers(){
 }
 async function tStart(){
  const D=tDerive(T);if(!D.state){alert(D.err||'This format needs '+FORMATS[T.format].min+'–'+FORMATS[T.format].max+' players.');return}
- const unpaid=T.players.filter((_,i)=>!T.money.paid[i]).length;
- if(!confirm(`Start ${T.name} with ${T.players.length} players?${unpaid?`\n\n${unpaid} player(s) are not marked as paid.`:''}\n\nThe roster and seeds will be locked and the Player link becomes public.`))return;
+ const unpaidL=T.players.filter((_,i)=>!T.money.paid[i]).map(p=>p.name),unpaid=unpaidL.length;
+ if(!confirm(`Start ${T.name} with ${T.players.length} players?${unpaid?`\n\nNot marked paid (${unpaid}): ${unpaidL.join(', ')}`:''}\n\nThe roster and seeds will be locked and the Player link becomes public.`))return;
  T.status='inprogress';await saveT({action:'tournament.start',after:{name:T.name,players:T.players.length}});tTab='bracket';renderTournament();
 }
 async function tSettings(){
@@ -825,11 +826,15 @@ function tBracketView(body,D,readOnly){
    const line=(s,slot)=>{const won=m.winner!==null&&s.state==='known'&&s.id===m.winner;return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;${won?'background:#d5f5df;font-weight:700':''}"><span>${won?'🏆 ':''}${esc(slotName(T,D,nd,slot,s))}${s.state==='known'?spDots(T,s.id):''}</span>${live&&m.ready&&s.state==='known'?`<button type="button" data-win="${id}" data-p="${s.id}" style="padding:2px 8px;font-size:.8rem">Won</button>`:''}</div>`};
    return `<div style="border:1px solid #c9d6e6;border-radius:9px;padding:6px;margin-bottom:8px;${cls2}"><div class="muted" style="font-size:.75rem">${esc(id)}${m.bye?' · bye':m.ready?' · ready':m.state==='done'?' · complete':' · waiting'}</div>${line(m.a,nd.a)}${line(m.b,nd.b)}</div>`}).join('')}</div>`).join('')}</div></div>`};
  const sm=D.sum;
- body.innerHTML=`${readOnly?'':`<div class="card"><div class="row"><div class="grow muted">${T.status==='draft'?'Preview — results can be entered once the tournament is started.':T.status==='complete'?'Tournament complete.':`${sm.ready.length} match(es) ready. Click “Won” next to the winner.`}</div><span id="tbBtns"></span></div></div>`}
+ const unpaidL=T.players.map((p,i)=>({p,i})).filter(x=>!T.money.paid[x.i]);
+ body.innerHTML=`${!readOnly&&T.status!=='draft'&&unpaidL.length?`<div class="dup" style="margin-bottom:12px"><b>${unpaidL.length} player${unpaidL.length>1?'s':''} still unpaid:</b> ${unpaidL.map(x=>esc(x.p.name)).join(', ')} — <a href="#" data-gopaid>mark as paid</a></div>`:''}${readOnly?'':`<div class="card"><div class="row"><div class="grow muted">${T.status==='draft'?'Preview — results can be entered once the tournament is started.':T.status==='complete'?'Tournament complete.':`${sm.ready.length} match(es) ready. Click “Won” next to the winner.`}</div><span id="tbBtns"></span></div></div>`}
   ${bracketMode==='connected'&&globalThis.FRCView?`<div class="card"><div class="row"><h3 class="grow" style="margin:0">Consolation ← Opening Round → Main</h3>${spLegend(T)} &nbsp; <a href="#" data-bmode="columns">Simple columns view</a></div><div id="frcConn" style="margin-top:8px"></div></div>`:`<div class="row" style="justify-content:flex-end;margin-bottom:6px">${globalThis.FRCView?'<a href="#" data-bmode="connected">Connected bracket view</a>':''}</div>${stage('O','Opening round')}${stage('M','Main')}${stage('C','Consolation')}`}
   <div class="card"><h3 style="margin-top:0">Player records</h3>${table(T.players.map((p,i)=>({p,i})),[['Seed',r=>r.i+1],['Player',r=>esc(r.p.name)+spDots(T,r.i)],['Won',r=>sm.w[r.i]],['Lost',r=>sm.l[r.i]],['Byes',r=>sm.byes[r.i]],['Status',r=>esc(sm.status[r.i])]])}</div>`;
  if(!readOnly){
-  $('tbBtns').innerHTML=live?act('Undo last result',tUndo,'light',!tHistory.length)+' '+act('Reset all results',tReset,'light',!Object.keys(T.results).length):'';
+  const anyRes=Object.keys(T.results).length>0;
+  $('tbBtns').innerHTML=live?act('Undo last result',tUndo,'light',!tHistory.length)+' '+act('Reset all results',tReset,'light',!anyRes)+' '+act('Back to setup',tUnstart,'light',anyRes):'';
+  if(live&&anyRes){const b=$('tbBtns').querySelector('button:last-child');if(b)b.title='Results have been entered. Use “Reset all results” first — adding or removing a player redraws the bracket.'}
+  const gp=body.querySelector('[data-gopaid]');if(gp)gp.onclick=e=>{e.preventDefault();tTab='players';renderTournament()};
   body.querySelectorAll('[data-win]').forEach(b=>b.onclick=()=>tRecordWin(D,b.dataset.win,+b.dataset.p));
  }
  body.querySelectorAll('[data-bmode]').forEach(a=>a.onclick=e=>{e.preventDefault();bracketMode=a.dataset.bmode;readOnly?livePlayerRefresh():renderTournament()});
@@ -851,6 +856,11 @@ async function tRecordWin(D,id,p){const cur=D.E.evaluate(D.state,T.results)[id];
  tHistory.push({...T.results});T.results={...T.results,[id]:p};
  const S2=D.E.summary(D.state,T.results);let audit=null;if(S2.complete&&T.status==='inprogress'){T.status='complete';audit={action:'tournament.complete',after:{name:T.name}}}
  await saveT(audit);renderTournament()}
+async function tUnstart(){
+ if(Object.keys(T.results||{}).length){alert('Results have already been entered.\n\nClick “Reset all results” first. Adding or removing a player changes the whole bracket, so it has to be redrawn.');return}
+ if(!confirm(`Take ${T.name} back to setup?\n\nThe roster and seeds unlock so you can add, remove or reorder players, then start again. The Player link is hidden until you restart.`))return;
+ T.status='draft';await saveT({action:'tournament.unstart',after:{name:T.name}});tTab='players';renderTournament();
+}
 async function tUndo(){if(!tHistory.length)return;T.results=tHistory.pop();if(T.status==='complete')T.status='inprogress';await saveT();renderTournament()}
 async function tReset(){if(!confirm('Clear ALL match results for this tournament?'))return;const before={results:T.results};tHistory.push({...T.results});T.results={};if(T.status==='complete')T.status='inprogress';await saveT({action:'tournament.results.reset',before,after:{name:T.name}});renderTournament()}
 // ---- Payouts & fees ----
