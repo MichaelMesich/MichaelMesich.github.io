@@ -30,20 +30,40 @@ label{display:block;font-size:.85rem;color:#53677f;margin:10px 0 4px}
 #toast.show{opacity:1}
 .checks{max-height:160px;overflow:auto;border:1px solid #e3ebf4;border-radius:8px;padding:6px 10px}
 .checks label{display:flex;gap:8px;align-items:center;color:#18304e;margin:4px 0}
+.hero{background:linear-gradient(135deg,#183e6c,#2368b5);color:#fff;border-radius:14px;padding:28px;margin-bottom:16px}
+.hero h2{margin:0 0 6px;font-size:1.6rem}.hero p{margin:0;opacity:.92}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px}@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.clubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.clubcard{border:1px solid #e3ebf4;border-radius:12px;padding:14px;background:#fbfdff}.clubcard h4{margin:0 0 4px}
+.clubcard p{margin:6px 0;font-size:.9rem;white-space:pre-line}
+.choice{display:flex;gap:10px;align-items:flex-start;border:1px solid #d6e0ec;border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;color:#18304e}
+.choice input{margin-top:4px}.choice:has(input:checked){border-color:#2368b5;background:#f2f7fd}
+.pill{display:inline-block;background:#e53935;color:#fff;border-radius:10px;font-size:.72rem;padding:1px 7px;margin-left:4px}
+fieldset{border:1px solid #e3ebf4;border-radius:10px;margin:12px 0;padding:6px 14px 14px}legend{font-weight:600;padding:0 6px}
 </style></head><body>
 <header><h1>Backgammon Club Hub</h1><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
 <nav id="nav" class="hidden"></nav>
 <main>
- <section id="signin" class="card"><h2>Sign in</h2><p>Directors and administrators sign in with Google.</p><button id="login" disabled>Loading…</button><p id="status" class="muted"></p></section>
- <section id="noaccess" class="card hidden"><h2>No director access</h2><p>You're signed in, but this account doesn't have active director access. Send this ID to a platform administrator so they can add you:</p><p><code id="myuid"></code></p></section>
+ <section id="signin">
+  <div class="hero"><h2>Find a backgammon club near you</h2><p>Backgammon Club Hub connects players, clubs and tournament directors.</p></div>
+  <div class="grid2">
+   <div class="card"><div class="row"><h3 class="grow" style="margin:0">Club directory</h3><input type="search" id="dirSearch" placeholder="Search by name or city…"></div><div id="directory" class="muted">Loading clubs…</div></div>
+   <div class="card"><h3 style="margin-top:0">Directors</h3><p class="muted">Run a club or tournaments? Sign in to start a club, join an existing club as a director, or run independent events.</p>
+    <button id="login" disabled style="width:100%">Loading…</button>
+    <p class="muted" style="text-align:center;margin:12px 0 6px">— or sign in with any email —</p>
+    <input type="email" id="linkEmail" placeholder="you@example.com"><button id="sendLink" class="light" style="width:100%;margin-top:8px">Email me a sign-in link</button>
+    <p id="status" class="muted"></p></div>
+  </div>
+ </section>
+ <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v0.9 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v1.1 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 const config={apiKey:'AIzaSyDFBeQSQSM7dWTsi4Qix8Wix6qE25I1Yns',authDomain:'backgammon-tournament-hu-11904.firebaseapp.com',projectId:'backgammon-tournament-hu-11904',storageBucket:'backgammon-tournament-hu-11904.firebasestorage.app',messagingSenderId:'671718454942',appId:'1:671718454942:web:42e8740b54027dac202d8f',measurementId:'G-WC2VFYCEYW'};
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
@@ -104,11 +124,12 @@ function formDialog(title,fields,onSave,extraHtml=''){
   f.innerHTML=`<h3>${esc(title)}</h3>${fields.map(x=>{const v=x.value??'';const id='f_'+x.k;
    if(x.type==='textarea')return `<label for="${id}">${esc(x.label)}</label><textarea id="${id}" rows="3">${esc(v)}</textarea>`;
    if(x.type==='select')return `<label for="${id}">${esc(x.label)}</label><select id="${id}">${x.options.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+   if(x.type==='html')return '<p class="muted">This is a test club, so it is hidden from the public directory.</p>';
    if(x.type==='checkbox')return `<label><input type="checkbox" id="${id}" ${v?'checked':''}> ${esc(x.label)}</label>`;
    if(x.type==='checks')return `<label>${esc(x.label)}</label><div class="checks">${x.options.length?x.options.map(o=>`<label><input type="checkbox" name="${id}" value="${esc(o[0])}" ${v.includes(o[0])?'checked':''}> ${esc(o[1])}</label>`).join(''):'<span class="muted">None available</span>'}</div>`;
    return `<label for="${id}">${esc(x.label)}${x.required?' *':''}</label><input id="${id}" type="${x.type||'text'}" value="${esc(v)}" ${x.placeholder?`placeholder="${esc(x.placeholder)}"`:''} ${x.readonly?'readonly':''}>`}).join('')}
    ${extraHtml}<div id="dlgMsg"></div><div class="actions"><button type="button" class="light" id="dlgCancel">Cancel</button><button type="button" id="dlgSave">Save</button></div>`;
-  const read=()=>Object.fromEntries(fields.map(x=>{const id='f_'+x.k;if(x.type==='checkbox')return [x.k,$(id).checked];if(x.type==='checks')return [x.k,[...f.querySelectorAll(`[name="${id}"]:checked`)].map(c=>c.value)];return [x.k,$(id).value.trim()]}));
+  const read=()=>Object.fromEntries(fields.filter(x=>x.type!=='html').map(x=>{const id='f_'+x.k;if(x.type==='checkbox')return [x.k,$(id).checked];if(x.type==='checks')return [x.k,[...f.querySelectorAll(`[name="${id}"]:checked`)].map(c=>c.value)];return [x.k,$(id).value.trim()]}));
   $('dlgCancel').onclick=()=>{$('dlg').close();res(false)};
   $('dlgSave').onclick=async()=>{const vals=read();const miss=fields.find(x=>x.required&&!vals[x.k]);if(miss){$('dlgMsg').innerHTML=`<p class="err">${esc(miss.label)} is required.</p>`;return}
    $('dlgSave').disabled=true;try{const r=await onSave(vals,$('dlgMsg'),()=>{$('dlg').close();res(true)});if(r!==false){$('dlg').close();res(true)}}catch(e){$('dlgMsg').innerHTML=`<p class="err">Could not save: ${esc(why(e))}</p>`}finally{$('dlgSave').disabled=false}};
@@ -195,12 +216,26 @@ async function playersView(v){
 }
 
 // ================= Clubs & rosters =================
+const CLUB_FIELDS=c=>[
+  {k:'name',label:'Club name',value:c.name||'',required:true},
+  {k:'city',label:'City or area',value:c.city||''},
+  {k:'meetingInfo',label:'Where and when you meet',value:c.meetingInfo||'',placeholder:'e.g. Tuesdays 7 pm, Oak Street Pub'},
+  {k:'website',label:'Website',type:'url',value:c.website||'',placeholder:'https://'},
+  {k:'contactName',label:'Contact name',value:c.contactName||''},
+  {k:'contactPhone',label:'Contact phone',value:c.contactPhone||''},
+  {k:'description',label:'Short description (shown in the public directory, up to 500 characters)',type:'textarea',value:c.description||''},
+  {k:'listed',label:'Show this club in the public directory',type:'checkbox',value:c.listed!==false}];
+function clubData(v,status){
+ let w=(v.website||'').trim();if(w&&!/^https?:\/\//i.test(w))w='https://'+w;
+ const isTest=!!v.isTest;
+ return {name:v.name,city:v.city||'',meetingInfo:v.meetingInfo||'',website:w,contactName:v.contactName||'',contactPhone:v.contactPhone||'',description:(v.description||'').slice(0,500),listed:isTest?false:!!v.listed,isTest,status};
+}
 async function clubForm(existing,after){
- const c=existing||{};
- await formDialog(existing?'Edit club':'Add club',[
-  {k:'name',label:'Club name',value:c.name||'',required:true},{k:'city',label:'City or area',value:c.city||''},
-  {k:'status',label:'Status',type:'select',value:c.status||'active',options:[['active','Active'],['inactive','Inactive']]}
- ],async v=>{const data={name:v.name,city:v.city,status:v.status};
+ const c=existing||{};const admin=isAdmin();
+ const fields=CLUB_FIELDS(c);if(admin)fields.push({k:'isTest',label:'Test club — always hidden from the public directory',type:'checkbox',value:c.isTest===true});
+ else if(c.isTest)fields.splice(fields.findIndex(f=>f.k==='listed'),1,{k:'isTest_note',label:'',type:'html'});
+ if(admin)fields.push({k:'status',label:'Status',type:'select',value:c.status||'active',options:[['active','Active'],['inactive','Inactive']]});
+ await formDialog(existing?'Edit club':'Add club',fields,async v=>{if(!admin)v.isTest=c.isTest===true;const data=clubData(v,admin?v.status:(c.status||'active'));
   if(existing){await auditedSet(['clubs',existing.id],data,'club.update',existing);toast('Club updated')}
   else{const id=doc(collection(db,'clubs')).id;await auditedSet(['clubs',id],data,'club.create',null);toast('Club added')}});
  after&&after();
@@ -227,7 +262,7 @@ async function clubsView(v){
  const c=await loadClubs();if(!c.ok){v.innerHTML=`<div class="card">${errBox(c)}</div>`;return}
  v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Clubs (${c.data.length})</h2><span id="addC"></span></div><div id="ctab"></div></div><div id="clubDetail"></div>`;
  $('addC').innerHTML=act('+ Add club',()=>clubForm(null,render),'');bindActions($('addC'));
- searchTable($('ctab'),c.data,[['Club',r=>esc(r.name||'Unnamed')],['City',r=>esc(r.city||'')],['Status',r=>statusBadge(r.status)],['',r=>act('Roster',()=>roster($('clubDetail'),r))+' '+act('Edit',()=>clubForm(r,render))]],'No clubs yet.');
+ searchTable($('ctab'),c.data,[['Club',r=>esc(r.name||'Unnamed')+(r.isTest?' <span class="badge">test</span>':'')],['Directory',r=>r.isTest?'<span class="muted">hidden (test)</span>':r.listed?'listed':'<span class="muted">hidden</span>'],['City',r=>esc(r.city||'')],['Status',r=>statusBadge(r.status)],['',r=>act('Roster',()=>roster($('clubDetail'),r))+' '+act('Edit',()=>clubForm(r,render))]],'No clubs yet.');
 }
 
 // ================= Directors (admin) =================
@@ -248,8 +283,8 @@ async function directorsView(v){
 }
 
 // ================= Audit log (admin) =================
-const LABELS={displayName:'Name',city:'City',email:'Email',phone:'Phone',notes:'Notes',status:'Status',name:'Club name',active:'Access active',platformAdmin:'Platform admin',clubIds:'Clubs'};
-const HIDDEN=new Set(['id','normalizedName','createdBy','createdAt','updatedBy','updatedAt','playerId','joinedAt','_members']);
+const LABELS={isTest:'Test club',meetingInfo:'Meets',website:'Website',contactName:'Contact',contactPhone:'Contact phone',description:'Description',listed:'In public directory',type:'Request type',clubName:'Club',decisionReason:'Reason',displayName:'Name',city:'City',email:'Email',phone:'Phone',notes:'Notes',status:'Status',name:'Club name',active:'Access active',platformAdmin:'Platform admin',clubIds:'Clubs'};
+const HIDDEN=new Set(['uid','club','clubId','decidedBy','decidedAt','submittedAt','status_','normalizedName','createdBy','createdAt','updatedBy','updatedAt','playerId','joinedAt','_members']);
 async function auditView(v){
  const [a,p,c,g]=await Promise.all([loadAudit(),loadPlayers(),loadClubs(),loadGrants()]);
  v.innerHTML=`<div class="card"><h2>Audit log (latest 200)</h2>${a.ok?'<div id="atab"></div>':errBox(a)}</div>`;if(!a.ok)return;
@@ -270,6 +305,10 @@ async function auditView(v){
    case 'membership.deactivate':return `Deactivated <b>${esc(player(t[3]))}</b> in <b>${esc(club(t[1]))}</b>`;
    case 'membership.reactivate':return `Reactivated <b>${esc(player(t[3]))}</b> in <b>${esc(club(t[1]))}</b>`;
    case 'grant.create':return `Gave director access to <b>${esc(after.displayName||after.email||gN[t[1]]||'a user')}</b>`;
+   case 'request.create':return `<b>${esc(after.displayName||'Someone')}</b> requested director access (${esc(TYPE_LABEL[after.type]||'')})`;
+   case 'request.resubmit':return `<b>${esc(after.displayName||'Someone')}</b> updated their director request`;
+   case 'request.approve':return `Approved director request from <b>${esc(after.displayName||before.displayName||'a user')}</b>`;
+   case 'request.decline':return `Declined director request from <b>${esc(after.displayName||before.displayName||'a user')}</b>`;
    case 'grant.update':return `Changed director access for <b>${esc(after.displayName||gN[t[1]]||'a user')}</b>`;
    default:return esc(r.action||'Change')}};
  const changes=r=>{const after=r.after||{},before=r.before||{};const keys=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>!HIDDEN.has(k));
@@ -296,36 +335,172 @@ async function directorHome(v){
   <div class="kpis">${kpi(ids.length,'My clubs')}${kpi(t.ok?t.data.length:'—','My tournaments')}${kpi(t.ok?t.data.filter(x=>x.status==='draft').length:'—','Drafts')}</div>
   <div class="card"><h2>My clubs</h2><div id="myc"></div></div><div id="clubDetail"></div>
   <div class="card"><h2>My tournaments</h2>${t.ok?table(t.data,tCols,'No tournaments yet.'):errBox(t)}<p><button disabled title="Available once a format is connected">+ New tournament</button></p></div>`;
- $('myc').innerHTML=table(list,[['Club',x=>x.r.ok?(x.r.data?esc(x.r.data.name||'Unnamed'):'<span class="err">Not found</span>'):`<span class="err">${esc(x.r.error)}</span>`],['',x=>x.r.ok&&x.r.data?act('Roster',()=>roster($('clubDetail'),x.r.data)):'']],'No clubs assigned. You can still run independent tournaments.');
+ $('myc').innerHTML=table(list,[['Club',x=>x.r.ok?(x.r.data?esc(x.r.data.name||'Unnamed'):'<span class="err">Not found</span>'):`<span class="err">${esc(x.r.error)}</span>`],['',x=>x.r.ok&&x.r.data?act('Roster',()=>roster($('clubDetail'),x.r.data))+' '+act('Edit details',()=>clubForm(x.r.data,render)):'']],'No clubs assigned. You can still run independent tournaments.');
  bindActions($('myc'));
 }
 
-const TABS={admin:[['overview','Overview'],['players','Players'],['clubs','Clubs'],['directors','Directors'],['tournaments','Tournaments'],['audit','Audit log'],['director','Director view']],
+// ================= Public club directory =================
+async function loadDirectory(){
+ const r=await safe(async()=>docsOf(await getDocs(query(collection(db,'clubs'),where('status','==','active'),where('listed','==',true),limit(LIMIT)))));
+ return r.ok?r.data.sort((a,b)=>(a.name||'').localeCompare(b.name||'')):[];
+}
+function clubCard(c){
+ const site=c.website&&/^https?:\/\//i.test(c.website)?`<a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.website.replace(/^https?:\/\//i,'').replace(/\/$/,''))}</a>`:'';
+ return `<div class="clubcard"><h4>${esc(c.name)}</h4><div class="muted">${esc(c.city||'')}</div>
+  ${c.description?`<p>${esc(c.description)}</p>`:''}${c.meetingInfo?`<p><b>Meets:</b> ${esc(c.meetingInfo)}</p>`:''}
+  <p class="muted">${[c.contactName&&esc(c.contactName),c.contactPhone&&esc(c.contactPhone),site].filter(Boolean).join(' · ')}</p></div>`;
+}
+async function showDirectory(){
+ const clubs=await loadDirectory();const host=$('directory');
+ const draw=q=>{const list=clubs.filter(c=>!q||[c.name,c.city,c.description].join(' ').toLowerCase().includes(q));
+  host.className='';host.innerHTML=list.length?`<div class="clubs">${list.map(clubCard).join('')}</div>`:'<p class="muted">No clubs listed yet.</p>'};
+ draw('');$('dirSearch').oninput=e=>draw(e.target.value.toLowerCase().trim());
+}
+
+// ================= Director application (signed in, no access yet) =================
+const reqRef=uid=>doc(db,'accessRequests',uid);
+async function applyView(){
+ const host=$('apply');host.classList.remove('hidden');host.innerHTML='<div class="card muted">Loading…</div>';
+ const r=await safe(async()=>{const s=await getDoc(reqRef(me.uid));return s.exists()?s.data():null});
+ const req=r.ok?r.data:null;
+ if(req&&req.status==='pending'){
+  host.innerHTML=`<div class="card"><h2>Your request is being reviewed</h2><p>Thanks, ${esc(req.displayName)}. A platform administrator will review your request${req.type==='newClub'?` to start <b>${esc(req.club?.name||'your club')}</b>`:req.type==='joinClub'?` to direct <b>${esc(req.clubName||'a club')}</b>`:' to run independent events'}. Sign in again later to check the status.</p><p>${act('Edit my request',()=>applyForm(req),'light')}</p></div>`;bindActions(host);return}
+ if(req&&req.status==='declined'){
+  host.innerHTML=`<div class="card"><h2>Your request was not approved</h2>${req.decisionReason?`<p><b>Reason:</b> ${esc(req.decisionReason)}</p>`:''}<p>You can update your details and submit again.</p><p>${act('Update and resubmit',()=>applyForm(req),'')}</p></div>`;bindActions(host);return}
+ if(req&&req.status==='approved'){host.innerHTML=`<div class="card"><h2>Your request was approved</h2><p>Your director access is being set up or has been turned off. If you can't reach your dashboard, contact a platform administrator.</p></div>`;return}
+ applyForm(null);
+}
+async function applyForm(prev){
+ const host=$('apply');const p=prev||{};const c=p.club||{};
+ const clubs=await loadDirectory();
+ host.innerHTML=`<div class="card"><h2>Become a director</h2><p class="muted">Tell us about yourself and what you'd like to do. A platform administrator reviews every request.</p>
+ <form id="appForm">
+ <fieldset><legend>About you</legend>
+  <label>Your name *</label><input id="a_name" value="${esc(p.displayName||me.displayName||'')}">
+  <label>Email</label><input id="a_email" type="email" value="${esc(p.email||me.email||'')}">
+  <label>Phone</label><input id="a_phone" value="${esc(p.phone||'')}">
+  <label>City or area</label><input id="a_city" value="${esc(p.city||'')}">
+ </fieldset>
+ <fieldset><legend>What would you like to do?</legend>
+  <label class="choice"><input type="radio" name="a_type" value="newClub" ${(!p.type||p.type==='newClub')?'checked':''}><span><b>Start a new club</b><br><span class="muted">Add your club to the Hub and run it as its director.</span></span></label>
+  <label class="choice"><input type="radio" name="a_type" value="joinClub" ${p.type==='joinClub'?'checked':''} ${clubs.length?'':'disabled'}><span><b>Direct an existing club</b><br><span class="muted">${clubs.length?'Help run a club already listed in the Hub.':'No clubs are listed yet.'}</span></span></label>
+  <label class="choice"><input type="radio" name="a_type" value="independent" ${p.type==='independent'?'checked':''}><span><b>Run independent events</b><br><span class="muted">Direct tournaments without a club.</span></span></label>
+ </fieldset>
+ <fieldset id="a_new"><legend>About your club</legend>
+  <label>Club name *</label><input id="c_name" value="${esc(c.name||'')}">
+  <label>City or area</label><input id="c_city" value="${esc(c.city||'')}">
+  <label>Where and when you meet</label><input id="c_meet" value="${esc(c.meetingInfo||'')}" placeholder="e.g. Tuesdays 7 pm, Oak Street Pub">
+  <label>Website</label><input id="c_web" type="url" value="${esc(c.website||'')}" placeholder="https://">
+  <label>Club contact name</label><input id="c_cname" value="${esc(c.contactName||'')}">
+  <label>Club contact phone</label><input id="c_cphone" value="${esc(c.contactPhone||'')}">
+  <label>Short description for the public directory (up to 500 characters)</label><textarea id="c_desc" rows="3" maxlength="500">${esc(c.description||'')}</textarea>
+  <label><input type="checkbox" id="c_listed" ${c.listed===false?'':'checked'}> Show my club in the public directory</label>
+ </fieldset>
+ <fieldset id="a_join" class="hidden"><legend>Which club?</legend>
+  <select id="j_club">${clubs.map(x=>`<option value="${esc(x.id)}" ${p.clubId===x.id?'selected':''}>${esc(x.name)}${x.city?' · '+esc(x.city):''}</option>`).join('')}</select>
+ </fieldset>
+ <label>Anything else we should know?</label><textarea id="a_msg" rows="2" maxlength="1000">${esc(p.message||'')}</textarea>
+ <div id="a_err"></div>
+ <div class="actions">${prev?'<button type="button" class="light" id="a_cancel">Cancel</button>':''}<button type="button" id="a_submit">Submit request</button></div>
+ </form></div>`;
+ const sync=()=>{const t=host.querySelector('[name=a_type]:checked').value;$('a_new').classList.toggle('hidden',t!=='newClub');$('a_join').classList.toggle('hidden',t!=='joinClub')};
+ host.querySelectorAll('[name=a_type]').forEach(r=>r.onchange=sync);sync();
+ if(prev)$('a_cancel').onclick=applyView;
+ $('a_submit').onclick=async()=>{
+  const t=host.querySelector('[name=a_type]:checked').value;const err=m=>$('a_err').innerHTML=`<p class="err">${esc(m)}</p>`;
+  const name=$('a_name').value.trim();if(!name)return err('Please enter your name.');
+  const data={uid:me.uid,displayName:name,email:$('a_email').value.trim(),phone:$('a_phone').value.trim(),city:$('a_city').value.trim(),type:t,message:$('a_msg').value.trim(),status:'pending',submittedAt:serverTimestamp(),updatedAt:serverTimestamp()};
+  if(t==='newClub'){const cn=$('c_name').value.trim();if(!cn)return err('Please enter your club name.');
+   data.club=clubData({name:cn,city:$('c_city').value.trim(),meetingInfo:$('c_meet').value.trim(),website:$('c_web').value.trim(),contactName:$('c_cname').value.trim(),contactPhone:$('c_cphone').value.trim(),description:$('c_desc').value.trim(),listed:$('c_listed').checked},'active')}
+  if(t==='joinClub'){const sel=$('j_club');data.clubId=sel.value;data.clubName=sel.options[sel.selectedIndex]?.text||''}
+  $('a_submit').disabled=true;
+  try{const b=writeBatch(db);b.set(reqRef(me.uid),data);b.set(doc(collection(db,'auditEvents')),{action:prev?'request.resubmit':'request.create',target:'accessRequests/'+me.uid,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:clean(prev),after:clean(data)});
+   await b.commit();toast('Request submitted');applyView()}
+  catch(e){$('a_submit').disabled=false;err('Could not submit: '+why(e))}
+ };
+}
+
+// ================= Requests (admin) =================
+const loadRequests=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'accessRequests'),where('status','==','pending'),limit(LIMIT)))));
+const TYPE_LABEL={newClub:'Start a new club',joinClub:'Direct an existing club',independent:'Independent events'};
+async function requestsView(v){
+ const [r,c,g]=await Promise.all([loadRequests(),loadClubs(),loadGrants()]);
+ if(!r.ok){v.innerHTML=`<div class="card">${errBox(r)}</div>`;return}
+ const clubs=c.ok?c.data:[];const grants=Object.fromEntries((g.ok?g.data:[]).map(x=>[x.id,x]));
+ v.innerHTML=`<div class="card"><h2>Director requests (${r.data.length} pending)</h2>${r.data.length?'':'<p class="muted">No pending requests.</p>'}<div id="reqs"></div></div>`;
+ $('reqs').innerHTML=r.data.map(q=>{const cl=q.club||{};return `<div class="clubcard" style="margin-bottom:12px">
+  <div class="row"><h3 class="grow" style="margin:0">${esc(q.displayName)}</h3><span class="badge">${esc(TYPE_LABEL[q.type]||q.type)}</span></div>
+  <p class="muted">${esc([q.email,q.phone,q.city].filter(Boolean).join(' · '))} · submitted ${esc(q.submittedAt?.toDate?q.submittedAt.toDate().toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'')}</p>
+  ${q.type==='newClub'?`<p><b>New club:</b> ${esc(cl.name)}${cl.city?' · '+esc(cl.city):''}</p>${cl.meetingInfo?`<p><b>Meets:</b> ${esc(cl.meetingInfo)}</p>`:''}${cl.description?`<p>${esc(cl.description)}</p>`:''}<p class="muted">${esc([cl.contactName,cl.contactPhone,cl.website].filter(Boolean).join(' · '))}${cl.listed===false?' · not listed publicly':''}</p>
+     ${clubs.some(x=>normalize(x.name)===normalize(cl.name))?'<p class="err">A club with this name already exists. Check it isn\'t a duplicate before approving.</p>':''}`:''}
+  ${q.type==='joinClub'?`<p><b>Club:</b> ${esc(clubs.find(x=>x.id===q.clubId)?.name||q.clubName||q.clubId)}</p>`:''}
+  ${q.message?`<p><b>Message:</b> ${esc(q.message)}</p>`:''}
+  ${grants[q.uid]?`<p class="muted">This person already has director access; approving adds to it.</p>`:''}
+  <div class="actions">${act('Decline',()=>decide(q,false,grants[q.uid],clubs),'light')}${act('Approve',()=>decide(q,true,grants[q.uid],clubs),'')}</div></div>`}).join('');
+ bindActions($('reqs'));
+}
+async function decide(q,approve,existingGrant,clubs){
+ if(q.uid===me.uid){alert("You can't approve your own request.");return}
+ if(!approve){
+  await formDialog('Decline request from '+q.displayName,[{k:'reason',label:'Reason (shown to the applicant)',type:'textarea',value:''}],async v=>{
+   const b=writeBatch(db);const upd={...q,status:'declined',decisionReason:v.reason,decidedBy:me.uid,decidedAt:serverTimestamp(),updatedAt:serverTimestamp()};delete upd.id;
+   b.set(reqRef(q.uid),upd);b.set(doc(collection(db,'auditEvents')),{action:'request.decline',target:'accessRequests/'+q.uid,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:clean(q),after:clean({displayName:q.displayName,decisionReason:v.reason})});
+   await b.commit();toast('Request declined')});render();return}
+ const clubFields=q.type==='newClub'?CLUB_FIELDS(q.club||{}):[];
+ const opts=clubs.map(x=>[x.id,x.name||x.id]);
+ const pre=[...new Set([...(existingGrant?.clubIds||[]).filter(Boolean),...(q.type==='joinClub'&&q.clubId?[q.clubId]:[])])];
+ await formDialog('Approve '+q.displayName,[
+  ...(clubFields.length?[...clubFields]:[]),
+  {k:'clubIds',label:q.type==='newClub'?'Also direct these existing clubs (optional)':'Clubs they direct',type:'checks',value:pre,options:opts}
+ ],async v=>{
+  const b=writeBatch(db);let ids=[...v.clubIds];
+  if(q.type==='newClub'){const cid=doc(collection(db,'clubs')).id;stageSet(b,['clubs',cid],clubData(v,'active'),'club.create',null);ids.push(cid)}
+  const g={active:true,platformAdmin:existingGrant?.platformAdmin===true,clubIds:[...new Set(ids)],displayName:q.displayName,email:q.email||''};
+  stageSet(b,['directorGrants',q.uid],g,existingGrant?'grant.update':'grant.create',existingGrant||null);
+  const upd={...q,status:'approved',decisionReason:'',decidedBy:me.uid,decidedAt:serverTimestamp(),updatedAt:serverTimestamp()};delete upd.id;
+  b.set(reqRef(q.uid),upd);
+  b.set(doc(collection(db,'auditEvents')),{action:'request.approve',target:'accessRequests/'+q.uid,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:clean(q),after:clean({displayName:q.displayName,status:'approved'})});
+  await b.commit();toast(q.displayName+' approved');
+ },'<p class="muted">Review and adjust the details, then save. This creates the club (if new) and gives them director access.</p>');
+ render();
+}
+
+const TABS={admin:[['overview','Overview'],['requests','Requests'],['players','Players'],['clubs','Clubs'],['directors','Directors'],['tournaments','Tournaments'],['audit','Audit log'],['director','Director view']],
  director:[['director','My dashboard'],['players','Players']]};
 async function render(){
  actions={};const v=$('view');v.innerHTML='<div class="card muted">Loading…</div>';
  $('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- if(tab==='overview')await overview(v);else if(tab==='players')await playersView(v);else if(tab==='clubs')await clubsView(v);
+ if(tab==='overview')await overview(v);else if(tab==='requests')await requestsView(v);else if(tab==='players')await playersView(v);else if(tab==='clubs')await clubsView(v);
  else if(tab==='directors')await directorsView(v);else if(tab==='audit')await auditView(v);
  else if(tab==='tournaments'){const t=await loadAllTournaments();v.innerHTML=`<div class="card"><h2>All tournaments</h2>${t.ok?table(t.data,tCols,'No tournaments yet. They will appear once a format is connected.'):errBox(t)}</div>`}
  else await directorHome(v);
- bindActions(v);
+ bindActions(v);if(tab==='requests')refreshPending();
 }
+async function refreshPending(){if(!isAdmin())return;const r=await loadRequests();const b=$('nav').querySelector('[data-tab=requests]');if(b&&r.ok)b.innerHTML='Requests'+(r.data.length?`<span class="pill">${r.data.length}</span>`:'')}
 function buildNav(){$('nav').innerHTML=TABS[role].map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join('');$('nav').classList.remove('hidden');
- $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});tab=TABS[role][0][0];render()}
+ $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});tab=TABS[role][0][0];render();refreshPending()}
 
 onAuthStateChanged(auth,async user=>{
  me=user;$('login').disabled=false;$('login').textContent='Sign in with Google';
- ['noaccess','nav'].forEach(x=>$(x).classList.add('hidden'));$('view').innerHTML='';
+ ['apply','nav'].forEach(x=>$(x).classList.add('hidden'));$('view').innerHTML='';
  $('signin').classList.toggle('hidden',!!user);$('logout').classList.toggle('hidden',!user);$('who').textContent='';
- if(!user)return;
+ if(!user){showDirectory();return}
  const g=await safe(async()=>{const s=await getDoc(doc(db,'directorGrants',user.uid));return s.exists()?s.data():null});
  grant=g.ok?g.data:null;
- if(!grant||grant.active!==true){$('myuid').textContent=user.uid;$('noaccess').classList.remove('hidden');$('who').textContent=user.email||'';return}
+ if(!grant||grant.active!==true){$('who').textContent=user.email||'';applyView();return}
  role=grant.platformAdmin===true?'admin':'director';
- $('who').innerHTML=`${esc(user.displayName||user.email)} <span class="badge ${role==='admin'?'admin':'dir'}">${role==='admin'?'Platform admin':'Director'}</span>`;
+ $('who').innerHTML=`${esc(user.displayName||grant.displayName||user.email)} <span class="badge ${role==='admin'?'admin':'dir'}">${role==='admin'?'Platform admin':'Director'}</span>`;
  buildNav();
 },e=>$('status').textContent=e.message);
 $('login').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$('status').textContent='Sign-in error: '+(e.code||e.message)}};
 $('logout').onclick=()=>signOut(auth);
+// ---- Email sign-in link (no password; works with any email address) ----
+$('sendLink').onclick=async()=>{const email=$('linkEmail').value.trim();if(!email){$('status').textContent='Enter your email address first.';return}
+ try{await sendSignInLinkToEmail(auth,email,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem('bgchEmailForSignIn',email);
+  $('status').innerHTML='<span class="ok">Check your inbox for a sign-in link from Backgammon Club Hub. Open it in this browser.</span>'}
+ catch(e){$('status').textContent=e.code==='auth/operation-not-allowed'?'Email sign-in is not turned on yet. Please use Google for now.':'Could not send link: '+(e.code||e.message)}};
+if(isSignInWithEmailLink(auth,location.href)){
+ let email=localStorage.getItem('bgchEmailForSignIn');if(!email)email=prompt('Please confirm your email address to finish signing in');
+ if(email)signInWithEmailLink(auth,email,location.href).then(()=>{localStorage.removeItem('bgchEmailForSignIn');history.replaceState(null,'',location.pathname)}).catch(e=>{$('status').textContent='Sign-in link problem: '+(e.code||e.message)});
+}
 </script></body></html>
