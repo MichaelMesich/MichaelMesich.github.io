@@ -39,14 +39,16 @@ function render(container,state,v,nameOf,opts){
  const H=container.querySelector('[data-host]'),Z={label:container.querySelector('[data-zl]'),range:container.querySelector('[data-zoom]')};
  const display=s=>nameOf(s);
  function addPrizes(pz){if(!pz)return;const canvas=H.querySelector('.connected-canvas');if(!canvas)return;
-  for(const [st,title] of [['M','Main prizes'],['C','Consolation prizes']]){const items=pz[st];if(!items||!items.length)continue;
-   const lv=rounds[st],fid=lv[lv.length-1][0],card=canvas.querySelector(`.match[data-match="${fid}"]`);if(!card)continue;
+  // Bottom corners, below every match card, so the boxes never cross the route lines:
+  // Consolation prizes bottom-left, Main prizes bottom-right.
+  let bottom=0;canvas.querySelectorAll('.match').forEach(c=>{bottom=Math.max(bottom,parseFloat(c.style.top)+(c.offsetHeight||94))});
+  const top=bottom+24,W=parseFloat(canvas.style.width);let maxH=0;
+  for(const [st,title] of [['C','Consolation prizes'],['M','Main prizes']]){const items=pz[st];if(!items||!items.length)continue;
    const box=document.createElement('div');box.className='prizebox';
    box.innerHTML=`<h5>🏆 ${esc(title)}</h5>`+items.map(it=>`<div class="pr"><span>${esc(it.label)}</span><b>${esc(it.amount)}</b></div><div class="who${it.won?' won':''}">${esc(it.who||'TBD')}</div>`).join('');
-   box.style.left=card.style.left;canvas.appendChild(box);
-   const ct=parseFloat(card.style.top),h=box.offsetHeight||(26+items.length*34);
-   let top=ct-h-14;if(top<36)top=ct+card.offsetHeight+14||ct+110;box.style.top=top+'px';
-   const need=top+h+20;if(need>parseFloat(canvas.style.height))canvas.style.height=need+'px';}
+   box.style.top=top+'px';if(st==='C')box.style.left='18px';else box.style.left=(W-215-18)+'px';
+   canvas.appendChild(box);maxH=Math.max(maxH,box.offsetHeight||(30+items.length*34));}
+  canvas.style.height=Math.max(parseFloat(canvas.style.height),top+maxH+20)+'px';
  }
 function renderCombined(v,display){
 const mCount=rounds.M.length,cCount=rounds.C.length,step=242,cardW=215,cardH=92,rowH=112,openingX=cCount*step+30,positions={};
