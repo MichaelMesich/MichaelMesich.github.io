@@ -40,6 +40,7 @@ label{display:block;font-size:.85rem;color:#53677f;margin:10px 0 4px}
 .choice input{margin-top:4px}.choice:has(input:checked){border-color:#2368b5;background:#f2f7fd}
 .pill{display:inline-block;background:#e53935;color:#fff;border-radius:10px;font-size:.72rem;padding:1px 7px;margin-left:4px}
 fieldset{border:1px solid #e3ebf4;border-radius:10px;margin:12px 0;padding:6px 14px 14px}legend{font-weight:600;padding:0 6px}
+button.ms{background:#2f2f2f}
 </style></head><body>
 <header><h1>Backgammon Club Hub</h1><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
 <nav id="nav" class="hidden"></nav>
@@ -48,22 +49,28 @@ fieldset{border:1px solid #e3ebf4;border-radius:10px;margin:12px 0;padding:6px 1
   <div class="hero"><h2>Find a backgammon club near you</h2><p>Backgammon Club Hub connects players, clubs and tournament directors.</p></div>
   <div class="grid2">
    <div class="card"><div class="row"><h3 class="grow" style="margin:0">Club directory</h3><input type="search" id="dirSearch" placeholder="Search by name or city…"></div><div id="directory" class="muted">Loading clubs…</div></div>
-   <div class="card"><h3 style="margin-top:0">Directors</h3><p class="muted">Run a club or tournaments? Sign in to start a club, join an existing club as a director, or run independent events.</p>
-    <button id="login" disabled style="width:100%">Loading…</button>
-    <p class="muted" style="text-align:center;margin:12px 0 6px">— or sign in with any email —</p>
-    <input type="email" id="linkEmail" placeholder="you@example.com"><button id="sendLink" class="light" style="width:100%;margin-top:8px">Email me a sign-in link</button>
-    <p id="status" class="muted"></p></div>
+   <div>
+    <div class="card"><h3 style="margin-top:0">Director sign in</h3><p class="muted">Already a director or administrator? Sign in to your dashboard.</p>
+     <button id="login" disabled style="width:100%">Loading…</button>
+     <button id="loginMs" class="ms" style="width:100%;margin-top:8px">Sign in with Microsoft</button>
+     <p id="status" class="muted"></p></div>
+    <div class="card" style="border:2px solid #cfe0f3"><h3 style="margin-top:0">New to Club Hub?</h3><p class="muted">Start a club, help run an existing club, or direct independent tournaments. It's free — create your director account and tell us about your club.</p>
+     <button id="signupGoogle" style="width:100%">Get started with Google</button>
+     <button id="signupMs" class="ms" style="width:100%;margin-top:8px">Get started with Microsoft</button>
+     <p class="muted" style="font-size:.8rem;margin-top:10px">Microsoft works with Outlook, Hotmail, Live and work or school accounts.</p>
+     <p id="signupStatus" class="muted"></p></div>
+   </div>
   </div>
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v1.2 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v1.4 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,OAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 const config={apiKey:'AIzaSyDFBeQSQSM7dWTsi4Qix8Wix6qE25I1Yns',authDomain:'backgammon-tournament-hu-11904.firebaseapp.com',projectId:'backgammon-tournament-hu-11904',storageBucket:'backgammon-tournament-hu-11904.firebasestorage.app',messagingSenderId:'671718454942',appId:'1:671718454942:web:42e8740b54027dac202d8f',measurementId:'G-WC2VFYCEYW'};
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
@@ -346,6 +353,12 @@ function clubCard(c){
   ${c.description?`<p>${esc(c.description)}</p>`:''}${c.meetingInfo?`<p><b>Meets:</b> ${esc(c.meetingInfo)}</p>`:''}
   <p class="muted">${[c.contactName&&esc(c.contactName),c.contactPhone&&esc(c.contactPhone),site].filter(Boolean).join(' · ')}</p></div>`;
 }
+async function directoryView(v){
+ v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Club directory</h2><input type="search" id="dirSearch2" placeholder="Search by name or city…"></div><p class="muted">This is what visitors see. Clubs marked "Hide from public directory" don't appear here.</p><div id="directory2" class="muted">Loading clubs…</div></div>`;
+ const clubs=await loadDirectory();const host=$('directory2');
+ const draw=q=>{const list=clubs.filter(c=>!q||[c.name,c.city,c.description].join(' ').toLowerCase().includes(q));host.className='';host.innerHTML=list.length?`<div class="clubs">${list.map(clubCard).join('')}</div>`:'<p class="muted">No clubs listed yet.</p>'};
+ draw('');$('dirSearch2').oninput=e=>draw(e.target.value.toLowerCase().trim());
+}
 async function showDirectory(){
  const clubs=await loadDirectory();const host=$('directory');
  const draw=q=>{const list=clubs.filter(c=>!q||[c.name,c.city,c.description].join(' ').toLowerCase().includes(q));
@@ -364,7 +377,11 @@ async function applyView(){
  if(req&&req.status==='declined'){
   host.innerHTML=`<div class="card"><h2>Your request was not approved</h2>${req.decisionReason?`<p><b>Reason:</b> ${esc(req.decisionReason)}</p>`:''}<p>You can update your details and submit again.</p><p>${act('Update and resubmit',()=>applyForm(req),'')}</p></div>`;bindActions(host);return}
  if(req&&req.status==='approved'){host.innerHTML=`<div class="card"><h2>Your request was approved</h2><p>Your director access is being set up or has been turned off. If you can't reach your dashboard, contact a platform administrator.</p></div>`;return}
- applyForm(null);
+ await applyForm(null);
+ if(sessionStorage.getItem('bgchIntent')!=='apply'){
+  host.insertAdjacentHTML('afterbegin',`<div class="card" style="border-left:4px solid #f0c36d"><b>No director access found for ${esc(me.email||'this account')}.</b><p class="muted" style="margin:6px 0 0">If you're already a director, you may have used a different account last time. <a href="#" id="switchAcct">Sign out and try another account</a>. Otherwise, fill in the form below to become a director.</p></div>`);
+  $('switchAcct').onclick=e=>{e.preventDefault();signOut(auth)};
+ }
 }
 async function applyForm(prev){
  const host=$('apply');const p=prev||{};const c=p.club||{};
@@ -461,12 +478,12 @@ async function decide(q,approve,existingGrant,clubs){
  render();
 }
 
-const TABS={admin:[['overview','Overview'],['requests','Requests'],['players','Players'],['clubs','Clubs'],['directors','Directors'],['tournaments','Tournaments'],['audit','Audit log'],['director','Director view']],
- director:[['director','My dashboard'],['players','Players']]};
+const TABS={admin:[['overview','Overview'],['requests','Requests'],['players','Players'],['clubs','Clubs'],['directors','Directors'],['tournaments','Tournaments'],['audit','Audit log'],['director','Director view'],['directory','Directory']],
+ director:[['director','My dashboard'],['players','Players'],['directory','Directory']]};
 async function render(){
  actions={};const v=$('view');v.innerHTML='<div class="card muted">Loading…</div>';
  $('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- if(tab==='overview')await overview(v);else if(tab==='requests')await requestsView(v);else if(tab==='players')await playersView(v);else if(tab==='clubs')await clubsView(v);
+ if(tab==='directory')await directoryView(v);else if(tab==='overview')await overview(v);else if(tab==='requests')await requestsView(v);else if(tab==='players')await playersView(v);else if(tab==='clubs')await clubsView(v);
  else if(tab==='directors')await directorsView(v);else if(tab==='audit')await auditView(v);
  else if(tab==='tournaments'){const t=await loadAllTournaments();v.innerHTML=`<div class="card"><h2>All tournaments</h2>${t.ok?table(t.data,tCols,'No tournaments yet. They will appear once a format is connected.'):errBox(t)}</div>`}
  else await directorHome(v);
@@ -483,20 +500,24 @@ onAuthStateChanged(auth,async user=>{
  if(!user){showDirectory();return}
  const g=await safe(async()=>{const s=await getDoc(doc(db,'directorGrants',user.uid));return s.exists()?s.data():null});
  grant=g.ok?g.data:null;
- if(!grant||grant.active!==true){$('who').textContent=user.email||'';applyView();return}
+ if(!grant||grant.active!==true){$('who').textContent=user.email||'';await applyView();const d=document.createElement('div');$('apply').append(d);directoryView(d);return}
  role=grant.platformAdmin===true?'admin':'director';
  $('who').innerHTML=`${esc(user.displayName||grant.displayName||user.email)} <span class="badge ${role==='admin'?'admin':'dir'}">${role==='admin'?'Platform admin':'Director'}</span>`;
  buildNav();
 },e=>$('status').textContent=e.message);
-$('login').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$('status').textContent='Sign-in error: '+(e.code||e.message)}};
-$('logout').onclick=()=>signOut(auth);
-// ---- Email sign-in link (no password; works with any email address) ----
-$('sendLink').onclick=async()=>{const email=$('linkEmail').value.trim();if(!email){$('status').textContent='Enter your email address first.';return}
- try{await sendSignInLinkToEmail(auth,email,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem('bgchEmailForSignIn',email);
-  $('status').innerHTML='<span class="ok">Check your inbox for a sign-in link from Backgammon Club Hub. Open it in this browser.</span>'}
- catch(e){$('status').textContent=e.code==='auth/operation-not-allowed'?'Email sign-in is not turned on yet. Please use Google for now.':'Could not send link: '+(e.code||e.message)}};
-if(isSignInWithEmailLink(auth,location.href)){
- let email=localStorage.getItem('bgchEmailForSignIn');if(!email)email=prompt('Please confirm your email address to finish signing in');
- if(email)signInWithEmailLink(auth,email,location.href).then(()=>{localStorage.removeItem('bgchEmailForSignIn');history.replaceState(null,'',location.pathname)}).catch(e=>{$('status').textContent='Sign-in link problem: '+(e.code||e.message)});
-}
+// ---- Sign-in: Google or Microsoft only. "signin" = returning director, "apply" = new director sign-up ----
+const authMsg=e=>({'auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/user-cancelled':'',
+ 'auth/popup-blocked':'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.',
+ 'auth/operation-not-allowed':'This sign-in option is not turned on yet. Please use the other option for now.',
+ 'auth/account-exists-with-different-credential':'You already have a Club Hub account with this email address under the other sign-in option. Please sign in with that one.',
+ 'auth/network-request-failed':'Network problem — check your connection and try again.'}[e.code]??('Sign-in problem: '+(e.code||e.message)));
+function provider(kind){if(kind==='microsoft'){const p=new OAuthProvider('microsoft.com');p.setCustomParameters({prompt:'select_account'});return p}
+ const g=new GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});return g}
+async function doSignIn(kind,intent,out){sessionStorage.setItem('bgchIntent',intent);$(out).textContent='';
+ try{await signInWithPopup(auth,provider(kind))}catch(e){$(out).textContent=authMsg(e)}}
+$('login').onclick=()=>doSignIn('google','signin','status');
+$('loginMs').onclick=()=>doSignIn('microsoft','signin','status');
+$('signupGoogle').onclick=()=>doSignIn('google','apply','signupStatus');
+$('signupMs').onclick=()=>doSignIn('microsoft','apply','signupStatus');
+$('logout').onclick=()=>{sessionStorage.removeItem('bgchIntent');signOut(auth)};
 </script></body></html>
