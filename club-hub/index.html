@@ -94,7 +94,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v5.2 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v5.3 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -923,16 +923,18 @@ function tMoneyView(body,D,readOnly){
  const payList=`<div class="card" style="border:2px solid #d9a521"><div class="row"><h3 class="grow" style="margin:0">💵 Payout list — who gets what</h3>${plist.length?`<b>${money$(plist.reduce((a,x)=>a+x.total,0))}</b>`:''}</div>
   ${plist.length?table(plist,[['Player',x=>`<b>${esc(T.players[x.i]?.name||'?')}</b>`],['Pay',x=>`<b style="font-size:1.1rem">${money$(x.total)}</b>`],['For',x=>x.items.map(it=>`${it.dot}${esc(it.label)} ${money$(it.amt)}`).join('<br>')],...(readOnly?[]:[['Paid out',x=>`<input type="checkbox" data-paidout="${x.i}" ${po[x.i]?'checked':''}>`]])]):'<p class="muted">Nothing decided yet — winners appear here as results come in.</p>'}
   ${pending>0?`<p class="muted" style="margin:8px 0 0">Still to be decided: ${money$(pending)}</p>`:''}</div>`;
- body.innerHTML=payList+`<div class="kpis">${kpi(money$(M.main.pool),'Main prize pool'+(M.main.free?` (${M.main.paying} paying, ${M.main.free} free)`:''))}${m.spAFee>0?kpi(money$(M.spA.pool),'Side Pool A'):''}${m.spBFee>0?kpi(money$(M.spB.pool),'Side Pool B'):''}${m.r2spFee>0?kpi(money$(r2.pool),'Round 2 Side Pool'):''}${kpi(money$(f.net),'Club fees to Treasurer')}${readOnly?'':kpi(paidN+' / '+T.players.length,'Entries paid')}</div>
+ const feeColor=({none:{b:'#8a94a6',bg:'#f6f7f9',label:'Nothing due'},submitted:{b:'#2e7d32',bg:'#eef8ef',label:'✓ Submitted'},changed:{b:'#c98b15',bg:'#fff6e0',label:'⚠ Amount changed'},due:T.status==='complete'?{b:'#b3261e',bg:'#fdecea',label:'✗ Not submitted'}:{b:'#c98b15',bg:'#fff6e0',label:'Due'}})[f.state];
+ const feeCard=readOnly?'':`<div class="card" style="border-left:8px solid ${feeColor.b};background:${feeColor.bg}"><div class="row"><h3 class="grow" style="margin:0">🏦 Club fees → Treasurer</h3><span class="badge" style="background:${feeColor.b};color:#fff">${feeColor.label}</span></div><p>${f.gross?`${T.players.length} × ${money$(m.clubFee)} = ${money$(f.gross)}, less director stipend ${money$(f.stipend)}.`:''} <b>${feeTxt}</b></p>
+  ${f.net>0?`<label><input type="checkbox" id="feeSub" ${m.feesSubmitted?'checked':''}> Submitted to the Treasurer</label>`:''}
+  <p class="muted">Total collected: ${money$(M.collected)} (entries ${money$(M.main.pool)}${M.main.free?` from ${M.main.paying} paying players`:''}${m.spAFee>0?` + Side Pool A ${money$(M.spA.pool)}`:''}${m.spBFee>0?` + Side Pool B ${money$(M.spB.pool)}`:''}${m.r2spFee>0?` + Round 2 Side Pool ${money$(r2.pool)}`:''} + club fees ${money$(f.gross)}).</p></div>`;
+ body.innerHTML=payList+feeCard+`<div class="kpis">${kpi(money$(M.main.pool),'Main prize pool'+(M.main.free?` (${M.main.paying} paying, ${M.main.free} free)`:''))}${m.spAFee>0?kpi(money$(M.spA.pool),'Side Pool A'):''}${m.spBFee>0?kpi(money$(M.spB.pool),'Side Pool B'):''}${m.r2spFee>0?kpi(money$(r2.pool),'Round 2 Side Pool'):''}${kpi(money$(f.net),'Club fees to Treasurer')}${readOnly?'':kpi(paidN+' / '+T.players.length,'Entries paid')}</div>
  <div class="card"><h3 style="margin-top:0">Main prizes <span class="muted" style="font-weight:400">· ${m.pct.main1}/${m.pct.main2}/${m.pct.cons1}, rounded to $${m.roundTo}</span></h3>
   ${table(M.main.prizes,[['Place',p=>esc(p.label)],['Amount',p=>money$(p.amount)],['Player',p=>p.players==null?'<span class="muted">to be decided</span>':!p.players.length?'<span class="muted">unclaimed — no paying finisher</span>':p.players.map(i=>esc(T.players[i]?.name||'?')).join(', ')+(p.players.length>1?` <span class="muted">(${money$(p.each)} each)</span>`:'')]])}
   ${(M.main.prizes.find(p=>p.skippedFree)?.skippedFree||[]).length?`<p class="muted">Played free, so their prize passed down: ${M.main.prizes.find(p=>p.skippedFree).skippedFree.map(i=>esc(T.players[i].name)).join(', ')}.</p>`:''}
   ${(()=>{const lo=M.main.leftover+M.main.prizes.reduce((a,p)=>a+(p.split||0)+(p.unclaimed?p.amount:0),0);return lo?`<p class="muted">Left over after rounding${M.main.prizes.some(p=>p.split)?' and splitting tied places':''}${M.main.prizes.some(p=>p.unclaimed)?' (including unclaimed prizes)':''}: ${money$(lo)} — add it to a prize or the club fund.</p>`:''})()}</div>
  ${spPanel(M.spA,'spAFee','Side Pool A','spA')}${spPanel(M.spB,'spBFee','Side Pool B','spB')}
  ${m.r2spFee>0?`<div class="card"><h3 style="margin-top:0">${spDot('r2sp')} Round 2 Side Pool ${tip('r2')} <span class="muted" style="font-weight:400">· ${money$(m.r2spFee)} per entrant, split by headcount</span></h3>${r2html}</div>`:''}
- ${readOnly?'':`<div class="card"><h3 style="margin-top:0">Club fees</h3><p>${f.gross?`${T.players.length} × ${money$(m.clubFee)} = ${money$(f.gross)}, less director stipend ${money$(f.stipend)}.`:''} <b>${feeTxt}</b></p>
-  ${f.net>0?`<label><input type="checkbox" id="feeSub" ${m.feesSubmitted?'checked':''}> Submitted to the Treasurer</label>`:''}
-  <p class="muted">Total collected: ${money$(M.collected)} (entries ${money$(M.main.pool)}${M.main.free?` from ${M.main.paying} paying players`:''}${m.spAFee>0?` + Side Pool A ${money$(M.spA.pool)}`:''}${m.spBFee>0?` + Side Pool B ${money$(M.spB.pool)}`:''}${m.r2spFee>0?` + Round 2 Side Pool ${money$(r2.pool)}`:''} + club fees ${money$(f.gross)}).</p></div>`}`;
+ `;
  body.querySelectorAll('[data-paidout]').forEach(c=>c.onchange=()=>{const i=+c.dataset.paidout;T.money.paidOut=T.money.paidOut||{};if(c.checked)T.money.paidOut[i]=true;else delete T.money.paidOut[i];saveT()});
  if(!readOnly&&$('feeSub'))$('feeSub').onchange=e=>{T.money.feesSubmitted=e.target.checked;T.money.feesSubmittedAt=e.target.checked?new Date().toISOString():null;T.money.feesSubmittedAmt=e.target.checked?f.net:0;saveT({action:'tournament.fees.'+(e.target.checked?'submitted':'unsubmitted'),after:{name:T.name,amount:f.net}}).then(renderTournament)};
 }
