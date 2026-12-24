@@ -18,6 +18,8 @@ const CSS=`.frcv .bracket-scale-holder{position:relative;flex:none}.frcv .connec
 .frcv .connector-lines{position:absolute;inset:0;z-index:1;pointer-events:none}
 .frcv .connector-lines path.route-dim{opacity:.1}.frcv .connector-lines path.route-focus{stroke-width:5}
 .frcv .connector-lines path.route-halo{stroke:#fff;stroke-width:6;opacity:.95}.frcv .connector-lines path.route-halo.route-focus{stroke-width:9}
+.frcv .spdot,.spdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:4px;vertical-align:middle;border:1px solid #0003}
+.frcv .prizebox .spdot{margin:0 5px 0 0}
 .frcv .me-hl{background:#ffe9a8!important}
 .frcv .scroll{overflow:auto}
 .frcv .prizebox{position:absolute;width:215px;z-index:3;box-sizing:border-box;border:2px solid #d9a521;background:#fffbea;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.35;color:#3a2a00;box-shadow:0 2px 8px #0001}
@@ -38,17 +40,18 @@ function render(container,state,v,nameOf,opts){
   <div class="scroll" data-host></div>`;
  const H=container.querySelector('[data-host]'),Z={label:container.querySelector('[data-zl]'),range:container.querySelector('[data-zoom]')};
  const display=s=>nameOf(s);
+ const DOTS=opts.dots||null;
  function addPrizes(pz){if(!pz)return;const canvas=H.querySelector('.connected-canvas');if(!canvas)return;
-  // Bottom corners, below every match card, so the boxes never cross the route lines:
-  // Consolation prizes bottom-left, Main prizes bottom-right.
-  let bottom=0;canvas.querySelectorAll('.match').forEach(c=>{bottom=Math.max(bottom,parseFloat(c.style.top)+(c.offsetHeight||94))});
-  const top=bottom+24,W=parseFloat(canvas.style.width);let maxH=0;
+  // Directly below each final: route lines enter the final from the side, so the space under it is clear.
+  let need=parseFloat(canvas.style.height);
   for(const [st,title] of [['C','Consolation prizes'],['M','Main prizes']]){const items=pz[st];if(!items||!items.length)continue;
+   const lv=rounds[st],fid=lv[lv.length-1][0],card=canvas.querySelector(`.match[data-match="${fid}"]`);if(!card)continue;
    const box=document.createElement('div');box.className='prizebox';
-   box.innerHTML=`<h5>🏆 ${esc(title)}</h5>`+items.map(it=>`<div class="pr"><span>${esc(it.label)}</span><b>${esc(it.amount)}</b></div><div class="who${it.won?' won':''}">${esc(it.who||'TBD')}</div>`).join('');
-   box.style.top=top+'px';if(st==='C')box.style.left='18px';else box.style.left=(W-215-18)+'px';
-   canvas.appendChild(box);maxH=Math.max(maxH,box.offsetHeight||(30+items.length*34));}
-  canvas.style.height=Math.max(parseFloat(canvas.style.height),top+maxH+20)+'px';
+   box.innerHTML=`<h5>🏆 ${esc(title)}</h5>`+items.map(it=>`<div class="pr"><span>${it.dot||''}${esc(it.label)}</span><b>${esc(it.amount)}</b></div><div class="who${it.won?' won':''}">${esc(it.who||'TBD')}</div>`).join('');
+   const top=parseFloat(card.style.top)+(card.offsetHeight||94)+16;
+   box.style.left=card.style.left;box.style.top=top+'px';canvas.appendChild(box);
+   need=Math.max(need,top+(box.offsetHeight||(30+items.length*34))+20);}
+  canvas.style.height=need+'px';
  }
 function renderCombined(v,display){
 const mCount=rounds.M.length,cCount=rounds.C.length,step=242,cardW=215,cardH=92,rowH=112,openingX=cCount*step+30,positions={};
@@ -71,7 +74,7 @@ for(const stage of ['M','C']){const levels=rounds[stage];levels.forEach((rr,k)=>
 canvas.appendChild(svg);
 for(const [stage,levels] of [['C',rounds.C],['O',rounds.O],['M',rounds.M]]){
 levels.forEach((rr,k)=>{const label=document.createElement('div');label.className='round-label';const first=positions[rr[0]];label.style.left=first.x+'px';label.textContent=stage==='O'?'OPENING ROUND':(stage==='M'?'MAIN':'CONSOLATION')+' · ROUND '+(k+1);canvas.appendChild(label);
-rr.forEach(id=>{const m=v[id],p=positions[id],box=document.createElement('div');box.className='match '+(m.ready?'ready':m.state==='done'?'done':'');box.style.left=p.x+'px';box.style.top=p.y+'px';box.dataset.match=id;box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label','Highlight routes for '+id);let lines='';for(const [slotIndex,slot] of [m.a,m.b].entries()){const spec=[nodes[id].a,nodes[id].b][slotIndex];const pendingLabel=spec&&spec.conditional&&slot.state==='pending'?'Waiting on '+spec.conditional+' (first loss only)':null;const won=slot.state==='known'&&slot.id===m.winner;lines+='<div class="slot '+(won?'win':'')+'"><span title="'+esc(display(slot))+'">'+esc(pendingLabel||display(slot))+'</span>'+(!RO&&m.ready&&slot.state==='known'?'<button type="button" data-win="'+id+'" data-player="'+slot.id+'">Won</button>':'')+'</div>'}box.innerHTML='<small>'+esc(id)+(nodes[id].a&&nodes[id].a.conditional||nodes[id].b&&nodes[id].b.conditional?' · conditional entry':'')+(m.bye?' · bye':m.ready?' · ready':m.state==='done'?' · complete':' · waiting')+'</small>'+lines;canvas.appendChild(box)})})}
+rr.forEach(id=>{const m=v[id],p=positions[id],box=document.createElement('div');box.className='match '+(m.ready?'ready':m.state==='done'?'done':'');box.style.left=p.x+'px';box.style.top=p.y+'px';box.dataset.match=id;box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label','Highlight routes for '+id);let lines='';for(const [slotIndex,slot] of [m.a,m.b].entries()){const spec=[nodes[id].a,nodes[id].b][slotIndex];const pendingLabel=spec&&spec.conditional&&slot.state==='pending'?'Waiting on '+spec.conditional+' (first loss only)':null;const won=slot.state==='known'&&slot.id===m.winner;lines+='<div class="slot '+(won?'win':'')+'"><span title="'+esc(display(slot))+'">'+esc(pendingLabel||display(slot))+(slot.state==='known'&&DOTS?DOTS(slot.id):'')+'</span>'+(!RO&&m.ready&&slot.state==='known'?'<button type="button" data-win="'+id+'" data-player="'+slot.id+'">Won</button>':'')+'</div>'}box.innerHTML='<small>'+esc(id)+(nodes[id].a&&nodes[id].a.conditional||nodes[id].b&&nodes[id].b.conditional?' · conditional entry':'')+(m.bye?' · bye':m.ready?' · ready':m.state==='done'?' · complete':' · waiting')+'</small>'+lines;canvas.appendChild(box)})})}
 H.replaceChildren(canvas);applyBracketZoom();highlightRoutes();
 }
 function applyBracketZoom(){const host=H;const canvas=host.querySelector('.connected-canvas');if(!canvas)return;const width=parseFloat(canvas.style.width),height=parseFloat(canvas.style.height);const available=Math.max(260,host.clientWidth-12);const fit=Math.min(1,available/width);const scale=manualZoom===null?fit:manualZoom;let holder=host.querySelector('.bracket-scale-holder');if(!holder){holder=document.createElement('div');holder.className='bracket-scale-holder';canvas.replaceWith(holder);holder.appendChild(canvas)}holder.style.width=(width*scale)+'px';holder.style.height=(height*scale)+'px';canvas.style.transform='scale('+scale+')';canvas.style.transformOrigin='top left';Z.label.textContent=Math.round(scale*100)+'%'+(manualZoom===null?' (fit)':'');Z.range.value=Math.max(30,Math.min(130,Math.round(scale*100/5)*5))}
