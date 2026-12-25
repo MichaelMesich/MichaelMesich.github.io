@@ -159,7 +159,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v6.8 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v6.9 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -809,6 +809,7 @@ async function openTournament(id){
  T={id,...s.data()};const legacy=!!T.money;T.money=TournamentMoney.withDefaults(await loadTMoney(T));T.results=T.results||{};
  if(legacy)saveT({action:'tournament.money.private',after:{name:T.name}}).catch(()=>{}); // move old money details out of the public record
  T._series=T.clubId&&T.seriesId?(await seriesFor(T.clubId)).find(x=>x.id===T.seriesId)||null:null;
+ T._club=T.clubId?((await loadClub(T.clubId)).data?.name||''):'';
  if(T.status!=='draft')tTab='bracket';
  tab='tournament';$('nav').querySelectorAll('button').forEach(b=>b.classList.remove('active'));renderTournament();
 }
@@ -816,7 +817,7 @@ async function renderTournament(){
  const v=$('view');actions={};if(!T){v.innerHTML='';return}
  const D=tDerive(T),F=FORMATS[T.format];
  const link=location.origin+location.pathname+'?t='+Tid;
- v.innerHTML=`<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${esc(T.name)}</h2><div class="muted">${T._series?esc(T._series.name)+' · ':''}${esc(F.label)} · ${esc(T.date||'')} · ${D.n} players · ${statusBadgeT(T.status)} · ${esc(lenText(T))} ${T.masterPoints?'<span class="badge dir">Master points</span>':'<span class="badge">No master points</span>'} ${T.rated?'<span class="badge dir">Rated</span>':'<span class="badge">Unrated</span>'}</div></div>
+ v.innerHTML=`<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${esc(T.name)}</h2><div class="muted">${T._club?'<b>'+esc(T._club)+'</b> · ':''}${T._series?esc(T._series.name)+' · ':''}${esc(F.label)} · ${esc(T.date||'')} · ${D.n} players · ${statusBadgeT(T.status)} · ${esc(lenText(T))} ${T.masterPoints?'<span class="badge dir">Master points</span>':'<span class="badge">No master points</span>'} ${T.rated?'<span class="badge dir">Rated</span>':'<span class="badge">Unrated</span>'}</div></div>
   <span id="tTop"></span></div>
   ${T.status!=='draft'?`<p class="muted" style="margin:10px 0 0">Player link (view only): <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a> ${act('Copy link',()=>navigator.clipboard.writeText(link).then(()=>toast('Link copied')))}</p>`:''}
   </div>
@@ -1123,7 +1124,7 @@ function shareSvgHub(D,S,fmt,showAmt){
  const sub=[T._series?.name,T.date,`${D.n} players`,lenText(T)].filter(Boolean).join('  ·  ');
  let y=wide?70:fmt==='tall'?240:100;const out=[];
  const cx=W/2,t=(yy,s,txt,opt='')=>out.push(`<text x="${cx}" y="${yy}" text-anchor="middle" font-size="${s}" ${opt}>${x(txt)}</text>`);
- t(y,30*sc+6,'BACKGAMMON CLUB HUB','fill="#d9a521" letter-spacing="6" font-weight="700"');y+=72*sc+10;
+ t(y,30*sc+6,(T._club||'Backgammon Club Hub').toUpperCase(),`fill="#d9a521" letter-spacing="${(T._club||'').length>24?2:5}" font-weight="700"`);y+=72*sc+10;
  t(y,60*sc+8,T.name,'fill="#fff" font-weight="800"');y+=52*sc+6;t(y,28*sc+4,sub,'fill="#b9cbe4"');y+=(wide?40:fmt==='tall'?90:60);
  const rowH=wide?92:fmt==='tall'?150:118;
  lines.forEach(([ic,lab,name,a],k)=>{const big=k===0;const bx=wide?90:80,bw=W-bx*2,bh=rowH-18;
@@ -1148,7 +1149,7 @@ function shareSvgHub(D,S,fmt,showAmt){
  <rect width="${W}" height="${H}" fill="url(#bg)"/><rect x="16" y="16" width="${W-32}" height="${H-32}" rx="26" fill="none" stroke="#d9a521" stroke-width="5"/>${out.join('')}</svg>`;
 }
 function shareText(D,S,showAmt){const M=D.money,P=D.sum.placing,pn=i=>i==null?'—':T.players[i]?.name||'?',a=k=>{const p=M.main.prizes[k];return showAmt&&p&&p.players&&p.players.length?' ('+money$(p.each)+')':''};
- return [`🎲 ${T.name}${T._series?' — '+T._series.name:''}`,`${T.date||''} · ${D.n} players · ${lenText(T)}`,'',`🥇 Main: ${pn(P.main1)}${a(0)}`,`🥈 Runner-up: ${pn(P.main2)}${a(1)}`,`🏅 Consolation: ${pn(P.cons1)}${a(2)}`,'',`Full bracket: ${location.origin+location.pathname}?t=${Tid}`].join('\n')}
+ return [`🎲 ${T._club?T._club+' — ':''}${T.name}${T._series?' ('+T._series.name+')':''}`,`${T.date||''} · ${D.n} players · ${lenText(T)}`,'',`🥇 Main: ${pn(P.main1)}${a(0)}`,`🥈 Runner-up: ${pn(P.main2)}${a(1)}`,`🏅 Consolation: ${pn(P.cons1)}${a(2)}`,'',`Full bracket: ${location.origin+location.pathname}?t=${Tid}`].join('\n')}
 function shareModal(D,S){let fmt='square',amt=false;
  const o=document.createElement('div');o.className='tc-ov';document.body.appendChild(o);
  const draw=()=>{o.innerHTML=`<div class="tc-box" style="max-width:760px;width:94vw;text-align:left"><div class="row"><h3 class="grow" style="margin:0">📣 Share results</h3><button type="button" class="light" data-x>✕</button></div>
@@ -1218,15 +1219,16 @@ async function livePlayerView(id,opt){
  let renderPV=()=>{};
  onSnapshot(tRef(id),async s=>{
   if(!s.exists()){v.innerHTML='<div class="card" style="margin:16px">This tournament could not be found.</div>';return}
-  const ser0=T&&T._series,m0=T&&T.id===id?T.money:null;T={id,...s.data()};T.money=DIR?(m0||TournamentMoney.withDefaults(await loadTMoney(T))):publicMoney(T);T.results=T.results||{};Tid=id;
+  const ser0=T&&T._series,club0=T&&T._club,m0=T&&T.id===id?T.money:null;T={id,...s.data()};T.money=DIR?(m0||TournamentMoney.withDefaults(await loadTMoney(T))):publicMoney(T);T.results=T.results||{};Tid=id;
   T._series=firstRender?(T.clubId&&T.seriesId?(await seriesFor(T.clubId)).find(x=>x.id===T.seriesId)||null:null):ser0;
+  T._club=firstRender?(T.clubId?((await loadClub(T.clubId)).data?.name||''):''):club0;
   renderPV=()=>{
   const D=tDerive(T),F=FORMATS[T.format];
   const names=T.players.map(p=>p.name).sort((a,b)=>a.localeCompare(b));
   if(selName&&!names.includes(selName))selName='';
   const done=D.sum?Object.values(D.sum.v).filter(x=>x.state==='done'&&!x.bye).length:0,ready=D.sum?D.sum.ready.length:0;
   v.innerHTML=`<div class="livebar">
-    <div class="lb-title"><b>${DIR?'🎯 Director · ':''}${esc(T.name)}</b><span class="muted">${T._series?esc(T._series.name)+' · ':''}${esc(T.date||'')} · ${D.n} players · <b>${esc(lenText(T))}</b> · ${T.status==='complete'?'🏁 Complete':`${ready} match${ready===1?'':'es'} ready · ${done} played`} <span class="ok">● live</span></span>${spLegend(T)}</div>
+    <div class="lb-title"><b>${DIR?'🎯 Director · ':''}${esc(T.name)}</b><span class="muted">${T._club?esc(T._club)+' · ':''}${T._series?esc(T._series.name)+' · ':''}${esc(T.date||'')} · ${D.n} players · <b>${esc(lenText(T))}</b> · ${T.status==='complete'?'🏁 Complete':`${ready} match${ready===1?'':'es'} ready · ${done} played`} <span class="ok">● live</span></span>${spLegend(T)}</div>
     <div class="lb-ctrl">
      <select id="pvPick" aria-label="Find your player"><option value="">👤 Find your player…</option>${names.map(n=>`<option ${n===selName?'selected':''}>${esc(n)}</option>`).join('')}</select>
      <button type="button" class="light lb-btn" id="pvClear" ${selName?'':'disabled'} aria-label="Clear player">✕</button>
