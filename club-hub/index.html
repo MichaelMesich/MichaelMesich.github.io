@@ -97,7 +97,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v6.1 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v6.2 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -936,7 +936,7 @@ function freePassBox(D){const L=freePass(D);if(!L.length)return '';const pn=i=>e
 function bracketPrizes(D){
   const M=D.money,m=M.m,pn=i=>T.players[i]?.name||'?';
   const whoOf=list=>list==null?null:!list.length?'unclaimed':list.map(pn).join(', ');
-  const FP=freePass(D);const prize=p=>{const f=FP.find(x=>x.label===p.label&&x.freeHere.length);return {label:p.label,amount:money$(p.amount),who:(whoOf(p.players)||'TBD')+(f&&p.players?' ↓ ('+f.freeHere.map(pn).join(', ')+' played free)':''),won:!!(p.players&&p.players.length)}};
+  const FP=freePass(D);const prize=p=>{const f=FP.find(x=>x.label===p.label&&x.freeHere.length);return {label:p.label,amount:money$(p.amount),who:whoOf(p.players)||'TBD',note:f&&p.players?'↓ passed down — '+f.freeHere.map(pn).join(' & ')+' played free':'',won:!!(p.players&&p.players.length)}};
   const pool=(sp,label,fee)=>fee>0&&sp.entrants?{dot:spDot(label==='Side Pool A'?'spA':'spB'),label,amount:money$(sp.pool),who:sp.collect?sp.collect.map(pn).join(', ')+(sp.collect.length>1?' (split)':''):'TBD',won:!!sp.collect}:null;
   const r2=M.r2,r2s=k=>{if(!(m.r2spFee>0)||!r2.entrants)return null;const sd=r2.sides&&!r2.pending.length?r2.sides[k]:null;
    return {dot:spDot('r2sp'),label:k==='W'?'Round 2 SP · winners':'Round 2 SP · losers',amount:sd&&sd.share!=null?money$(sd.share):'by headcount',who:sd&&sd.collect?sd.collect.map(pn).join(', '):sd&&!sd.players.length?'nobody on this side':'TBD',won:!!(sd&&sd.collect)}};
@@ -972,15 +972,15 @@ function tMoneyView(body,D,readOnly){
  const paidN=T.players.filter((_,i)=>m.paid[i]).length;
  const spPanel=(sp,feeKey,label,tk)=>m[feeKey]>0?`<div class="card"><h3 style="margin-top:0">${spDot(feeKey.replace('Fee',''))} ${label} ${tip(tk)} <span class="muted" style="font-weight:400">· ${money$(m[feeKey])} per entrant · ${sp.entrants} entrant(s) · pool ${money$(sp.pool)}</span></h3>${!sp.entrants?'<p class="muted">No entrants.</p>':sp.collect?`<p class="ok">Collects: ${sp.collect.map(i=>esc(T.players[i].name)).join(', ')} — ${money$(sp.each)}${sp.collect.length>1?' each':''}${sp.bracket==='C'?' (best Consolation finish — no entrant reached Main)':''}</p>${sp.leftover?`<p class="muted">Rounding leftover: ${money$(sp.leftover)}</p>`:''}`:'<p class="muted">Still being decided.</p>'}</div>`:'';
  // ---- consolidated "who gets what" list ----
- const per=new Map(),add=(i,label,amt,dot='')=>{if(!(amt>0))return;if(!per.has(i))per.set(i,[]);per.get(i).push({label,amt,dot})};
+ const per=new Map(),add=(i,label,amt,dot='',note='')=>{if(!(amt>0))return;if(!per.has(i))per.set(i,[]);per.get(i).push({label,amt,dot,note})};const FPL=freePass(D);
  let pending=0;
- M.main.prizes.forEach(p=>{if(p.players&&p.players.length)p.players.forEach(i=>add(i,p.label+(p.players.length>1?' (split)':''),p.each));else if(p.players==null)pending+=p.amount});
+ M.main.prizes.forEach(p=>{const f=FPL.find(x=>x.label===p.label&&x.freeHere.length);if(p.players&&p.players.length)p.players.forEach(i=>add(i,p.label+(p.players.length>1?' (split)':''),p.each,'',f?'↓ passed down — '+f.freeHere.map(j=>T.players[j]?.name||'?').join(' & ')+' played free':''));else if(p.players==null)pending+=p.amount});
  for(const [sp,k,l] of [[M.spA,'spA','Side Pool A'],[M.spB,'spB','Side Pool B']])if(m[k+'Fee']>0&&sp.entrants){if(sp.collect)sp.collect.forEach(i=>add(i,l+(sp.collect.length>1?' (split)':''),sp.each,spDot(k)));else pending+=sp.pool}
  if(m.r2spFee>0&&r2.entrants){if(r2.sides&&!r2.pending.length){for(const k of ['W','L']){const sd=r2.sides[k];if(sd.collect)sd.collect.forEach(i=>add(i,'Round 2 SP · '+(k==='W'?'winners':'losers')+(sd.collect.length>1?' (split)':''),sd.each,spDot('r2sp')));else if(sd.players.length)pending+=sd.share}}else pending+=r2.pool}
  const plist=[...per.entries()].map(([i,items])=>({i,items,total:items.reduce((a,x)=>a+x.amt,0)})).sort((a,b)=>b.total-a.total);
  const po=m.paidOut||{};
  const payList=`<div class="card" style="border:2px solid #d9a521"><div class="row"><h3 class="grow" style="margin:0">💵 Payout list — who gets what</h3>${plist.length?`<b>${money$(plist.reduce((a,x)=>a+x.total,0))}</b>`:''}</div>
-  ${plist.length?table(plist,[['Player',x=>`<b>${esc(T.players[x.i]?.name||'?')}</b>`],['Pay',x=>`<b style="font-size:1.1rem">${money$(x.total)}</b>`],['For',x=>x.items.map(it=>`${it.dot}${esc(it.label)} ${money$(it.amt)}`).join('<br>')],...(readOnly?[]:[['Paid out',x=>`<input type="checkbox" data-paidout="${x.i}" ${po[x.i]?'checked':''}>`]])]):'<p class="muted">Nothing decided yet — winners appear here as results come in.</p>'}
+  ${plist.length?table(plist,[['Player',x=>`<b>${esc(T.players[x.i]?.name||'?')}</b>${x.items.some(it=>it.note)?' <span class="badge" style="background:#fff0c7">↓ passed down</span>':''}`],['Pay',x=>`<b style="font-size:1.1rem">${money$(x.total)}</b>`],['For',x=>x.items.map(it=>`${it.dot}${esc(it.label)} ${money$(it.amt)}${it.note?`<div style="color:#8a5a00;font-size:.85em;font-style:italic">${esc(it.note)}</div>`:''}`).join('<br>')],...(readOnly?[]:[['Paid out',x=>`<input type="checkbox" data-paidout="${x.i}" ${po[x.i]?'checked':''}>`]])]):'<p class="muted">Nothing decided yet — winners appear here as results come in.</p>'}
   ${pending>0?`<p class="muted" style="margin:8px 0 0">Still to be decided: ${money$(pending)}</p>`:''}</div>`;
  const feeColor=({none:{b:'#8a94a6',bg:'#f6f7f9',label:'Nothing due'},submitted:{b:'#2e7d32',bg:'#eef8ef',label:'✓ Submitted'},changed:{b:'#c98b15',bg:'#fff6e0',label:'⚠ Amount changed'},due:T.status==='complete'?{b:'#b3261e',bg:'#fdecea',label:'✗ Not submitted'}:{b:'#c98b15',bg:'#fff6e0',label:'Due'}})[f.state];
  const feeCard=readOnly?'':`<div class="card" style="border-left:8px solid ${feeColor.b};background:${feeColor.bg}"><div class="row"><h3 class="grow" style="margin:0">🏦 Club fees → Treasurer</h3><span class="badge" style="background:${feeColor.b};color:#fff">${feeColor.label}</span></div><p>${f.gross?`${T.players.length} × ${money$(m.clubFee)} = ${money$(f.gross)}, less director stipend ${money$(f.stipend)}.`:''} <b>${feeTxt}</b></p>
