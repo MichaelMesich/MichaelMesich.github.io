@@ -159,7 +159,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v7.1 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v7.2 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -552,11 +552,43 @@ async function directorHome(v,target){
  const list=clubs.map((r,i)=>({id:ids[i],r}));
  v.innerHTML=`${target?`<div class="card" style="border-left:4px solid #2368b5"><b>Viewing as ${esc(target.label)}</b><span class="muted"> — this is exactly what they see. Any changes you make here are saved under your own name in the audit log.</span></div>`:''}
   <div class="kpis">${kpi(ids.length,'My clubs')}${kpi(t.ok?t.data.length:'—','My tournaments')}${kpi(t.ok?t.data.filter(x=>x.status==='draft').length:'—','Drafts')}</div>
+  <div id="dAlerts"><div class="card muted">Checking for anything that needs attention…</div></div>
   <div class="card"><h2>My clubs</h2><div id="myc"></div></div><div id="clubDetail"></div>
   <div class="card"><div class="row"><h2 class="grow" style="margin:0">My tournaments</h2><span id="newT"></span></div>${t.ok?await tournamentsTable(t.data):errBox(t)}</div>`;
  if(!target){$('newT').innerHTML=act('+ New tournament',()=>newTournament(),'');}
  $('myc').innerHTML=table(list,[['Club',x=>x.r.ok?(x.r.data?esc(x.r.data.name||'Unnamed'):'<span class="err">Not found</span>'):`<span class="err">${esc(x.r.error)}</span>`],['',x=>x.r.ok&&x.r.data?act('Roster',()=>roster($('clubDetail'),x.r.data))+' '+act('Series',()=>seriesManager($('clubDetail'),x.r.data))+' '+act('Edit details',()=>clubForm(x.r.data,render)):'']],'No clubs assigned. You can still run independent tournaments.');
  bindActions($('myc'));
+ directorAlerts($('dAlerts'),t.ok?t.data:[],ids);
+}
+// Things a director should act on: payouts not handed out, club fees not submitted, unpaid entries, unfinished events.
+async function directorAlerts(host,own,clubIds){
+ const more=await Promise.all(clubIds.map(cid=>safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('clubId','==',cid),limit(300)))))));
+ const seen=new Map();[...own,...more.flatMap(r=>r.ok?r.data:[])].forEach(t=>seen.set(t.id,t));
+ const today=todayStr(),cutoff=new Date(Date.now()-180*864e5).toISOString().slice(0,10);
+ const list=[...seen.values()].filter(t=>t.status!=='cancelled'&&(t.date||'')>=cutoff);
+ const alerts=[];const sev={high:0,med:1,low:2};
+ await Promise.all(list.filter(t=>t.status!=='draft').map(async t=>{t._m=await loadTMoney(t)}));
+ const saved=T;
+ try{for(const t of list){
+  if(t.status==='draft'){if((t.date||'')<today)alerts.push({t,lvl:'low',icon:'📝',msg:`Draft dated ${t.date} was never started`});continue}
+  if(!t._m)continue;
+  T={...t,money:TournamentMoney.withDefaults(t._m),results:t.results||{}};
+  const D=tDerive(T),done=t.status==='complete';
+  if(!done&&(t.date||'')<today)alerts.push({t,lvl:'med',icon:'⏳',msg:'Still in progress — results not finished'});
+  const unpaid=T.players.filter((_,i)=>!T.money.paid[i]);
+  if(unpaid.length)alerts.push({t,lvl:done?'high':'med',icon:'🧾',msg:`${unpaid.length} entr${unpaid.length>1?'ies':'y'} not marked paid: ${unpaid.slice(0,4).map(p=>p.name).join(', ')}${unpaid.length>4?'…':''}`});
+  const P=payoutState(D);
+  if(P.owed.length)alerts.push({t,lvl:done?'high':'med',icon:'💵',msg:`${P.owed.length} payout${P.owed.length>1?'s':''} still to hand out (${money$(P.owedAmt)}): ${P.owed.map(x=>T.players[x.i]?.name||'?').join(', ')}`});
+  const f=D.money.fees;
+  if(done&&f.state==='due')alerts.push({t,lvl:'high',icon:'🏦',msg:`Club fees of ${money$(f.net)} not submitted to the Treasurer`});
+  if(f.state==='changed')alerts.push({t,lvl:'med',icon:'🏦',msg:`Club fees changed after submitting: now ${money$(f.net)} (submitted ${money$(f.submittedAmt)})`});
+ }}catch(e){console.warn('alerts',e)}finally{T=saved}
+ alerts.sort((a,b)=>sev[a.lvl]-sev[b.lvl]||(b.t.date||'').localeCompare(a.t.date||''));
+ if(!alerts.length){host.innerHTML=`<div class="card" style="border-left:6px solid #2e9d57"><b>✅ All clear.</b> <span class="muted">Every recent tournament is paid up, paid out and submitted.</span></div>`;return}
+ const col={high:'#b3261e',med:'#c98b15',low:'#8a94a6'};
+ host.innerHTML=`<div class="card" style="border-left:6px solid ${col[alerts[0].lvl]}"><div class="row"><h2 class="grow" style="margin:0">🔔 Needs attention <span class="pill" style="font-size:.85rem">${alerts.length}</span></h2></div>
+  ${alerts.map(a=>`<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border)"><span style="width:10px;height:10px;border-radius:50%;background:${col[a.lvl]};flex:none"></span><span style="font-size:1.3rem">${a.icon}</span><div class="grow"><b>${esc(a.t.name)}</b> <span class="muted">${esc(a.t.date||'')}</span><div>${esc(a.msg)}</div></div>${act('Open',()=>{tTab=a.icon==='💵'||a.icon==='🏦'?'money':a.icon==='🧾'?'players':'bracket';openTournament(a.t.id).then(()=>{if(a.icon==='💵'||a.icon==='🏦'){tTab='money';renderTournament()}else if(a.icon==='🧾'){tTab='players';renderTournament()}})})}</div>`).join('')}</div>`;
+ bindActions(host);
 }
 
 // ================= Public club directory =================
