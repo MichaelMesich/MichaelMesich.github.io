@@ -42,7 +42,7 @@ function render(container,state,v,nameOf,opts){
   <div class="scroll" data-host></div>`;
  const H=container.querySelector('[data-host]'),Z={label:container.querySelector('[data-zl]'),range:container.querySelector('[data-zoom]')};
  const display=s=>nameOf(s);
- const DOTS=opts.dots||null;
+ const DOTS=opts.dots||null,LEN=opts.lengths||null;
  function addPrizes(pz){if(!pz)return;const canvas=H.querySelector('.connected-canvas');if(!canvas)return;
   // Directly below each final: route lines enter the final from the side, so the space under it is clear.
   let need=parseFloat(canvas.style.height);
@@ -75,7 +75,7 @@ for(const halo of [true,false]){const path=document.createElementNS('http://www.
 for(const stage of ['M','C']){const levels=rounds[stage];levels.forEach((rr,k)=>rr.forEach(id=>{const n=nodes[id];for(const [idx,slot] of [n.a,n.b].entries()){if(slot&&slot.id&&positions[slot.id])line(slot.id,id,stage==='M'?'#3677b7':'#bd6d4b',slot.kind||'W',idx);if(slot&&slot.conditional&&positions[slot.conditional])line(slot.conditional,id,'#7840b2','L',idx,true)}}))}
 canvas.appendChild(svg);
 for(const [stage,levels] of [['C',rounds.C],['O',rounds.O],['M',rounds.M]]){
-levels.forEach((rr,k)=>{const label=document.createElement('div');label.className='round-label';const first=positions[rr[0]];label.style.left=first.x+'px';label.textContent=stage==='O'?'OPENING ROUND':(stage==='M'?'MAIN':'CONSOLATION')+' · ROUND '+(k+1);canvas.appendChild(label);
+levels.forEach((rr,k)=>{const label=document.createElement('div');label.className='round-label';const first=positions[rr[0]];label.style.left=first.x+'px';label.textContent=(stage==='O'?'OPENING ROUND':(stage==='M'?'MAIN':'CONSOLATION')+' · ROUND '+(k+1))+(LEN&&LEN[stage==='C'?'cons':'main']?' · '+LEN[stage==='C'?'cons':'main']+' pts':'');canvas.appendChild(label);
 rr.forEach(id=>{const m=v[id],p=positions[id],box=document.createElement('div');box.className='match '+(m.ready?'ready':m.state==='done'?'done':'');box.style.left=p.x+'px';box.style.top=p.y+'px';box.dataset.match=id;box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label','Highlight routes for '+id);let lines='';for(const [slotIndex,slot] of [m.a,m.b].entries()){const spec=[nodes[id].a,nodes[id].b][slotIndex];const pendingLabel=spec&&spec.conditional&&slot.state==='pending'?'Waiting on '+spec.conditional+' (first loss only)':null;const won=slot.state==='known'&&slot.id===m.winner;lines+='<div class="slot '+(won?'win':'')+'"><span title="'+esc(display(slot))+'">'+esc(pendingLabel||display(slot))+(slot.state==='known'&&DOTS?DOTS(slot.id,stage):'')+'</span>'+(!RO&&m.ready&&slot.state==='known'?'<button type="button" data-win="'+id+'" data-player="'+slot.id+'">Won</button>':'')+'</div>'}box.innerHTML='<small>'+esc(id)+(nodes[id].a&&nodes[id].a.conditional||nodes[id].b&&nodes[id].b.conditional?' · conditional entry':'')+(m.bye?' · bye':m.ready?' · ready':m.state==='done'?' · complete':' · waiting')+'</small>'+lines;canvas.appendChild(box)})})}
 H.replaceChildren(canvas);applyBracketZoom();highlightRoutes();
 }
