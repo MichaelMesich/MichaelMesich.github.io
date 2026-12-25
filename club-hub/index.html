@@ -194,16 +194,16 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v8.8 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v8.9 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
-<script src="engines/first-round-consolation.js"></script>
-<script src="engines/single-elimination.js"></script>
-<script src="engines/tournament-money.js"></script>
-<script src="engines/first-round-consolation-view.js"></script>
-<script src="engines/club-stats.js"></script>
-<script src="engines/print-bracket.js"></script>
+<script src="engines/first-round-consolation.js?v=8.9"></script>
+<script src="engines/single-elimination.js?v=8.9"></script>
+<script src="engines/tournament-money.js?v=8.9"></script>
+<script src="engines/first-round-consolation-view.js?v=8.9"></script>
+<script src="engines/club-stats.js?v=8.9"></script>
+<script src="engines/print-bracket.js?v=8.9"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,OAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
@@ -1461,7 +1461,10 @@ async function livePlayerView(id,opt){
    if(selName)view.highlightPlayer(selName); // keep the highlight across live updates without jumping around
   }else{const bm=bracketMode;bracketMode='columns';tBracketView(host,D,true);bracketMode=bm;view=null;host.querySelectorAll('[data-bmode]').forEach(a=>a.parentElement.remove());hlCols()}
   $('pvPick').onchange=e=>{selName=e.target.value;$('pvClear').disabled=!selName;if(view)view.highlightPlayer(selName);else{hlCols();const f=[...host.querySelectorAll('span:not(.spdot):not(.badge):not(.tipq)')].find(sp=>sp.style.background);if(f)f.scrollIntoView({behavior:'smooth',block:'center'})}};
-  $('pvRem').onclick=()=>{remOnly=!remOnly;try{localStorage.setItem('bgch-remaining',remOnly?'1':'0')}catch(e){};renderPV()};
+  $('pvRem').onclick=()=>{if(!remOnly&&D.state){const R=D.state.rounds,done=ids=>ids.length&&ids.every(id=>D.sum.v[id]&&D.sum.v[id].state==='done');
+    const any=(R.O[0].length&&done(R.O[0])&&R.M.length>=2)||R.M.some((rr,k)=>k<R.M.length-2&&done(rr))||R.C.some((rr,k)=>k<R.C.length-2&&done(rr));
+    if(!any)toast('No round is fully finished yet — rounds drop off as soon as every match in them is done (semifinals and finals always stay).')}
+   remOnly=!remOnly;try{localStorage.setItem('bgch-remaining',remOnly?'1':'0')}catch(e){};renderPV()};
   $('pvMode').onclick=()=>{pvMode=pvMode==='bracket'?'columns':'bracket';renderPV()};
   $('pvClear').onclick=()=>{selName='';$('pvPick').value='';$('pvClear').disabled=true;if(view)view.highlightPlayer('');else hlCols()};
   if(DIR&&$('dvUndo'))$('dvUndo').onclick=async()=>{if(!dirHist.length)return;const prev=dirHist.pop();T.results=prev;if(T.status==='complete')T.status='inprogress';try{await saveT()}catch(e){}};
