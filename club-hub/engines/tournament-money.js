@@ -94,6 +94,7 @@ function clubFees(n,m){
 function frc(n,money,sum){
   const m=withDefaults(money),paying=n-m.free.filter(i=>i>=0&&i<n).length;
   const main=mainPrizes(paying,m,[{key:'main1',label:'Main 1st',pct:m.pct.main1,bracket:'M'},{key:'main2',label:'Main 2nd',pct:m.pct.main2,bracket:'M'},{key:'cons1',label:'Consolation 1st',pct:m.pct.cons1,bracket:'C'}]);
+  main.prizes=main.prizes.filter((p,i)=>i===0||p.pct>0); // formats without a place (e.g. no Consolation) just set its % to 0
   main.paying=paying;main.free=n-paying;
   main.prizes.forEach(p=>{p.players=null});
   if(sum)assignPrizes(main.prizes,sum,m.free,m.roundTo);

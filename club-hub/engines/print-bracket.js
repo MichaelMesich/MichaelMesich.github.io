@@ -48,16 +48,16 @@ function svg(state,o){
   const src=s.id,ty=SY[k][si],sy=Y[src],right=X[k]>X[src];const sx=right?X[src]+BW[src]+3:X[src]-3,tx=right?X[k]-3:X[k]+BW[k]+3,mx=(sx+tx)/2,L=s.kind==='L';
   out.push(`<path d="M${sx},${sy} L${mx},${sy} L${mx},${ty} L${tx},${ty}" fill="none" stroke="${L?'#555':'#222'}" stroke-width="1.1"${L?' stroke-dasharray="5 3"':''}/>`)})});
  const rl=(st,r,n)=>r===n-1?'Final':r===n-2?'Semifinal':'Rd '+(r+1);
- cols.forEach(([st,r],ci)=>{const l=st==='O'?'Opening Round':(st==='C'?'Cons. ':'Main ')+rl(st,r,st==='C'?Rc:Rm);
+ cols.forEach(([st,r],ci)=>{const SE=o.format==='se';const l=SE?(st==='O'?(Rm===0?'Final':Rm===1?'Semifinal':'Round 1'):(r===Rm-1?'Final':r===Rm-2?'Semifinal':'Round '+(r+2))):st==='O'?'Opening Round':(st==='C'?'Cons. ':'Main ')+rl(st,r,st==='C'?Rc:Rm);
   out.push(`<text x="${cx[ci][0]+cx[ci][1]/2}" y="${M+59}" font-size="8.5" text-anchor="middle" fill="#555" font-weight="700" letter-spacing=".6">${esc(l.toUpperCase())}</text>`)});
  const L=o.lengths;
- out.push(`<text x="${M}" y="${M+20}" font-size="19" font-weight="800">${esc(o.title||('First Round Consolation — '+state.n+' players'))}</text>`);
- out.push(`<text x="${M}" y="${M+40}" font-size="12" fill="#333">${esc((o.sub?o.sub+'  ·  ':'')+(L?`Main ${L.main} pts  ·  Consolation ${L.cons} pts`:'Main ____ pts  ·  Consolation ____ pts')+'  ·  Report results at bgclubhub.com')}</text>`);
+ out.push(`<text x="${M}" y="${M+20}" font-size="19" font-weight="800">${esc(o.title||((o.format==='se'?'Single Elimination':'First Round Consolation')+' — '+state.n+' players'))}</text>`);
+ out.push(`<text x="${M}" y="${M+40}" font-size="12" fill="#333">${esc((o.sub?o.sub+'  ·  ':'')+(o.format==='se'?(L?`${L.main} point matches`:'____ point matches'):L?`Main ${L.main} pts  ·  Consolation ${L.cons} pts`:'Main ____ pts  ·  Consolation ____ pts')+'  ·  Report results at bgclubhub.com')}</text>`);
  out.push(`<text x="${W-M}" y="${M+20}" font-size="12.5" text-anchor="end">${o.date?'Date: '+esc(o.date):'Date: ______________'}</text>`);
  out.push(`<text x="${W-M}" y="${M+40}" font-size="12.5" text-anchor="end">Director: ${o.director?esc(o.director):'________________________'}</text>`);
- out.push(`<g font-size="8.5" fill="#333"><text x="${W/2}" y="${H-5}" text-anchor="middle">Solid line: winner advances   ·   Dashed line: loser drops to Consolation   ·   Dotted line: conditional entry (first Main loss)</text></g>`);
+ out.push(`<g font-size="8.5" fill="#333"><text x="${W/2}" y="${H-5}" text-anchor="middle">${o.format==='se'?'Winners advance along the lines  ·  one loss and you are out':'Solid line: winner advances   ·   Dashed line: loser drops to Consolation   ·   Dotted line: conditional entry (first Main loss)'}</text></g>`);
  out.push(`<line x1="${M}" y1="${M+47}" x2="${W-M}" y2="${M+47}" stroke="#000" stroke-width="1.6"/>`);
- const pw=cx[0][1];
+ const pw=o.format==='se'?unit:cx[0][1];
  const card=(x,title,items)=>{const rh=0.42*DPI,h=0.28*DPI+rh*items.length,y=bot-h;
   out.push(`<rect x="${x}" y="${y}" width="${pw}" height="${h}" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>`);
   out.push(`<text x="${x+7}" y="${y+17}" font-size="11" font-weight="800">${esc(title)}</text>`);
@@ -67,9 +67,9 @@ function svg(state,o){
    out.push(`<text x="${x+12}" y="${yy+rh-6}" font-size="12">$</text>`);
    if(it.amount!=null&&it.amount!=='')out.push(`<text x="${x+24}" y="${yy+rh-7}" font-size="12" font-weight="700">${esc(it.amount)}</text>`);
    else out.push(`<line x1="${x+22}" y1="${yy+rh-5}" x2="${x+pw-8}" y2="${yy+rh-5}" stroke="#666"/>`)})};
- const P=o.prizes||{cons:[{label:'1st place'},{label:'R2 SP losers',dot:'#7b3fb3'}],main:[{label:'1st place'},{label:'2nd place'},{label:'Side Pool A',dot:'#d9a521'},{label:'Side Pool B',dot:'#2f7fc0'},{label:'R2 SP winners',dot:'#7b3fb3'}]};
+ const P=o.prizes||(o.format==='se'?{cons:[],main:[{label:'1st place'},{label:'2nd place'},{label:'Side Pool A',dot:'#d9a521'},{label:'Side Pool B',dot:'#2f7fc0'}]}:null)||{cons:[{label:'1st place'},{label:'R2 SP losers',dot:'#7b3fb3'}],main:[{label:'1st place'},{label:'2nd place'},{label:'Side Pool A',dot:'#d9a521'},{label:'Side Pool B',dot:'#2f7fc0'},{label:'R2 SP winners',dot:'#7b3fb3'}]};
  if(P.cons&&P.cons.length)card(cx[0][0],'Consolation',P.cons);
- if(P.main&&P.main.length)card(W-M-pw,'Main prizes',P.main);
+ if(P.main&&P.main.length)card(W-M-pw,o.format==='se'?'Prizes':'Main prizes',P.main);
  return {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Helvetica, Arial, sans-serif">${out.join('')}</svg>`,
   page:big?'17in 11in':'11in 8.5in',W,H};
 }

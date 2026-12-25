@@ -27,7 +27,7 @@ body.dark .note{background:#3a3010;color:#f6e7b8}body.dark .badge,body.dark code
 <div class="wrap">
 <nav class="toc"><b>Contents</b>
 <a href="#overview">Overview</a><a href="#directors">Directors &amp; sign-in</a><a href="#clubs">Clubs &amp; series</a><a href="#players">Players &amp; duplicates</a>
-<a href="#rating">Hub Rating</a><a href="#frc">First Round Consolation</a><a href="#seeding">Seeding &amp; byes</a><a href="#money">Fees &amp; prize pool</a>
+<a href="#rating">Hub Rating</a><a href="#frc">First Round Consolation</a><a href="#se">Single Elimination</a><a href="#seeding">Seeding &amp; byes</a><a href="#money">Fees &amp; prize pool</a>
 <a href="#payouts">Payouts</a><a href="#pools">Side pools</a><a href="#free">Free play</a><a href="#points">Master points</a>
 <a href="#summary">Summary &amp; sharing</a> <a href="#running">Running a tournament</a><a href="#views">Player link &amp; director view</a><a href="#privacy">Privacy &amp; records</a></nav>
 <main>
@@ -81,6 +81,12 @@ body.dark .note{background:#3a3010;color:#f6e7b8}body.dark .badge,body.dark code
 <p>On the bracket, <span style="color:#2163a5"><b>blue solid</b></span> lines are Main, <span style="color:#aa542d"><b>orange dashed</b></span> lines are Consolation, and <span style="color:#7840b2"><b>purple dotted</b></span> lines are the conditional first-loss entry. Tap any match to highlight where its players came from and where they go next.</p>
 <p>Bracket layouts are validated for 4–32 players; odd fields from 5 to 31 use placements proven to minimise waiting. Fields up to 64 are supported.</p></section>
 
+<section id="se"><h2>Single Elimination</h2>
+<p>A single bracket: lose once and you're out. The field is filled up to the next power of two (8, 16, 32…), and any byes go to the top seeds in round 1 using standard seeding (1 v 16, 8 v 9 and so on), so the strongest seeds never meet early.</p>
+<ul><li><b>Prizes:</b> default 70% winner / 30% runner-up, rounded the same way as other formats. There is no Consolation and no Round 2 Side Pool.</li>
+<li><b>Side Pools A and B</b> go to the entrant who gets furthest; ties split.</li>
+<li><b>Master points:</b> 1 for playing, 3 per match win, +5 winner, +3 runner-up. <b>Hub Rating</b> works exactly as in other formats.</li>
+<li>Works from 2 to 64 players, on screen, in the Player link and director view, and in printed brackets.</li></ul></section>
 <section id="seeding"><h2>Seeding &amp; byes</h2>
 <ul><li><b>Seed order is the entry order</b> — useful for entering an offline bracket exactly. Directors can move players up or down.</li>
 <li><b>Roll seeds</b> shuffles the order randomly (secure random). It asks before re-rolling and can be undone right after. Seeds lock once the first result is entered.</li>
