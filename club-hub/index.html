@@ -137,12 +137,19 @@ body.live main>p.muted{display:none}
 [style*="background:#d5f5df;font-weight:700"]{background:var(--win-bg)!important;color:var(--win-text)!important;box-shadow:inset 3px 0 0 var(--gold)}
 [style*="color:#2e7d32"]{color:var(--ok)!important}[style*="color:#b3261e"]{color:var(--bad)!important}
 .ok[style]{color:var(--ok)!important}
+#printArea{display:none}
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block;color:#000;background:#fff}
+ body.printing{background:#fff}#printArea .frcv .match{box-shadow:none;background:#fff!important;border-color:#555!important}#printArea .frcv .scroll{background:#fff;overflow:visible}
+ #printArea .frcv .slot.win{background:#e6e6e6!important;color:#000!important}#printArea .frcv .slot{border-bottom:1px solid #bbb;border-radius:0;min-height:20px}
+ #printArea .frcv .match small{color:#000;font-weight:700}#printArea .frcv .match.ready{border-width:1px;padding:9px}#printArea .frcv .match small{font-size:11px}#printArea .frcv .connected-canvas .round-label{font-size:9.5px;letter-spacing:0}#printArea .frcv .slot{font-size:14px}#printArea .frcv .slot span{max-width:none}#printArea .frcv-legend{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.pa-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid #000;padding-bottom:3px;margin-bottom:4px}
+.pa-seeds{width:100%;font-size:11px;margin-bottom:6px}.pa-seeds td{padding:3px 4px;border:0}
 </style></head><body><script>try{if(localStorage.getItem('bgch-theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub</h1><a href="help.html" style="color:#fff;font-weight:600;text-decoration:none" title="How Club Hub works">❓ Help</a><button type="button" class="themebtn" id="themeBtn" title="Switch light / dark mode" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.getElementById('themeBtn').textContent='☀️ Light'</script><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
 <nav id="nav" class="hidden"></nav>
 <main>
  <section id="signin">
-  <div class="hero"><h2>Run your backgammon club and tournaments with ease</h2><p>Brackets, payouts, side pools, club fees, ratings and master points — the tools club directors and tournament runners need, all in one place.</p></div>
+  <div class="hero"><h2>Run your backgammon club and tournaments with ease</h2><p>Brackets, payouts, side pools, club fees, ratings and master points — the tools club directors and tournament runners need, all in one place.</p><p style="margin-top:10px"><a href="#" id="blankBr" style="color:#fff;font-weight:600">🖨 Print a blank tournament bracket</a></p></div>
   <div class="grid2">
    <div><div id="liveList"></div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Club directory</h3><input type="search" id="dirSearch" placeholder="Search by name or city…"></div><div id="directory" class="muted">Loading clubs…</div></div></div>
    <div>
@@ -160,7 +167,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v7.4 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v7.6 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -556,7 +563,7 @@ async function directorHome(v,target){
   <div id="dAlerts"><div class="card muted">Checking for anything that needs attention…</div></div>
   <div class="card"><h2>My clubs</h2><div id="myc"></div></div><div id="clubDetail"></div>
   <div class="card"><div class="row"><h2 class="grow" style="margin:0">My tournaments</h2><span id="newT"></span></div>${t.ok?await tournamentsTable(t.data):errBox(t)}</div>`;
- if(!target){$('newT').innerHTML=act('+ New tournament',()=>newTournament(),'');}
+ if(!target){$('newT').innerHTML=act('🖨 Blank bracket',blankBracketPicker,'light')+' '+act('+ New tournament',()=>newTournament(),'');}
  $('myc').innerHTML=table(list,[['Club',x=>x.r.ok?(x.r.data?esc(x.r.data.name||'Unnamed'):'<span class="err">Not found</span>'):`<span class="err">${esc(x.r.error)}</span>`],['',x=>x.r.ok&&x.r.data?act('Roster',()=>roster($('clubDetail'),x.r.data))+' '+act('Series',()=>seriesManager($('clubDetail'),x.r.data))+' '+act('Edit details',()=>clubForm(x.r.data,render)):'']],'No clubs assigned. You can still run independent tournaments.');
  bindActions($('myc'));
  directorAlerts($('dAlerts'),t.ok?t.data:[],ids);
@@ -1002,6 +1009,43 @@ function slotName(t,D,nd,slot,s){
  if(slot&&slot.conditional)return 'Waiting on '+slot.conditional+' (first loss only)';
  return 'TBD';
 }
+// Fill the printed page both ways: scale to fit, then spread rows (spare height) and widen boxes (spare width). Text is never stretched.
+function fitPrint(host,maxW,maxH){const c=host.querySelector('.connected-canvas');if(!c)return;host.dataset.printLocked='1';const w=parseFloat(c.style.width),h=parseFloat(c.style.height);
+ const k=Math.min(1.25,maxW/w,maxH/h),f=Math.min(2.2,maxH/(h*k)),fx=Math.min(1.8,maxW/(w*k)),top0=60;
+ c.querySelectorAll('.match,.prizebox,.round-label').forEach(el=>{const l=parseFloat(el.style.left);if(!isNaN(l))el.style.left=(l*fx)+'px';
+  if(!el.classList.contains('round-label')){const cw=el.offsetWidth||215;el.style.width=(cw*fx)+'px';const t=parseFloat(el.style.top);if(!isNaN(t)&&f>1.02){const ch=el.offsetHeight||88;el.style.top=(top0+(t+ch/2-top0)*f-ch/2)+'px'}}});
+ const svg=c.querySelector('.connector-lines');if(svg){svg.querySelectorAll('path').forEach(p=>p.setAttribute('vector-effect','non-scaling-stroke'));svg.style.transformOrigin='0 0';svg.style.transform=`translateY(${f>1.02?top0*(1-f):0}px) scale(${fx},${f>1.02?f:1})`;svg.style.overflow='visible'}
+ const W2=w*fx,H2=f>1.02?top0+(h-top0)*f:h;c.style.width=W2+'px';c.style.height=H2+'px';
+ let hd=host.querySelector('.bracket-scale-holder');if(!hd){hd=document.createElement('div');hd.className='bracket-scale-holder';c.replaceWith(hd);hd.appendChild(c)}
+ hd.style.width=W2*k+'px';hd.style.height=H2*k+'px';c.style.transform='scale('+k+')';c.style.transformOrigin='top left';return [w,h,k,f,fx]}
+// ---- Printable brackets: same layout and match codes as the website ----
+function printBracket(n,opt){
+ if(n<4||n>64){alert('Printable brackets are for 4 to 64 players.');return}
+ opt=opt||{};const E=globalThis.FRCEngine,st=E.create(n),res=opt.results||{},sum=E.summary(st,res),names=opt.names||null,big=n>16;
+ const nm=s=>s.state==='known'?(names?names[s.id]:`${s.id+1}. ______________`):s.state==='empty'?'BYE':'';
+ const wasDark=document.body.classList.contains('dark');document.body.classList.remove('dark');
+ let area=document.getElementById('printArea');if(area)area.remove();area=document.createElement('div');area.id='printArea';
+ const L=opt.lengths||{main:7,cons:5},W=big?1550:990,Hh=big?915:690;
+ area.innerHTML=`<div class="pa-head"><b style="font-size:16px">${esc(opt.title||'First Round Consolation — '+n+' players')}</b><span style="font-size:11px">${esc(opt.sub||'')} · Main ${L.main} pts · Consolation ${L.cons} pts · Report results at bgclubhub.com</span></div><div id="paB" style="width:${W}px"></div>`;
+ document.body.appendChild(area);
+ const host=area.querySelector('#paB');
+ FRCView.render(host,st,sum.v,nm,{readOnly:true,compact:true,lengths:L,dots:opt.dots||null});
+ fitPrint(host,W,Hh);
+ let ps=document.getElementById('paPage');if(!ps){ps=document.createElement('style');ps.id='paPage';document.head.appendChild(ps)}
+ ps.textContent=big?'@media print{@page{size:17in 11in;margin:10mm}}':'@media print{@page{size:letter landscape;margin:8mm}}';
+ document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');if(wasDark)document.body.classList.add('dark');area.remove();window.removeEventListener('afterprint',done)};
+ window.addEventListener('afterprint',done);setTimeout(()=>window.print(),300);
+}
+function blankBracketPicker(){
+ /* 17+ players print on 11x17 */const o=document.createElement('div');o.className='tc-ov';document.body.appendChild(o);
+ o.innerHTML=`<div class="tc-box" style="text-align:left;max-width:520px"><div class="row"><h3 class="grow" style="margin:0">🖨 Printable blank bracket</h3><button type="button" class="light" data-x>✕</button></div>
+  <p class="muted">Run a First Round Consolation tournament on paper, then type the results into Club Hub later — the match codes on the sheet match the website.</p>
+  <label>Number of players</label><select id="pbN">${Array.from({length:61},(_,i)=>i+4).map(k=>`<option ${k===16?'selected':''}>${k}</option>`).join('')}</select>
+  <div class="row" style="margin-top:8px"><label style="margin:0">Main</label><input id="pbM" type="number" value="7" style="width:70px"><label style="margin:0">Consolation</label><input id="pbC" type="number" value="5" style="width:70px"><span class="muted">pts</span></div>
+  <div class="actions"><button type="button" data-p>🖨 Print</button></div></div>`;
+ o.querySelector('[data-x]').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};
+ o.querySelector('[data-p]').onclick=()=>{const n=+$('pbN').value,L={main:+$('pbM').value||7,cons:+$('pbC').value||5};o.remove();printBracket(n,{lengths:L})}}
 function tBracketView(body,D,readOnly){
  if(!D.state){body.innerHTML=`<div class="card muted">${D.n<4?'Add at least 4 players and start the tournament to see the bracket.':esc(D.err)}</div>`;return}
  const v=D.sum.v,st=D.state,live=T.status==='inprogress'&&!readOnly;
@@ -1021,8 +1065,9 @@ function tBracketView(body,D,readOnly){
   const clearable=Object.keys(T.results).filter(id=>!deps(id).some(d=>T.results[d]!==undefined));
   const pn=i=>T.players[i]?.name||'?';
   const fixHtml=(T.status==='inprogress'||T.status==='complete')&&clearable.length?`<span style="display:inline-flex;gap:6px;align-items:center">Correct a result: <select id="fixSel" style="width:auto">${clearable.map(id=>`<option value="${esc(id)}">${esc(id)} — ${esc(pn(T.results[id]))} won</option>`).join('')}</select><button type="button" class="light" id="fixBtn">Clear it</button></span>`:'';
+  const printBtn=act('🖨 Print bracket',()=>printBracket(T.players.length,{names:T.players.map((p,i)=>`${i+1}. ${p.name}`),results:T.results,lengths:lenOf(T),title:T.name,sub:[T._club,T._series?.name,T.date,T.players.length+' players'].filter(Boolean).join(' · ')}),'light')+' ';
   const launch=T.status!=='draft'?`<a href="?t=${esc(Tid)}&mode=director" target="_blank" rel="noopener"><button type="button">⛶ Full-screen director view</button></a> <a href="?t=${esc(Tid)}" target="_blank" rel="noopener"><button type="button" class="light">Player link</button></a> `:'';
-  $('tbBtns').innerHTML=launch+(T.status==='complete'?fixHtml:'')+(live?act('Undo last result',tUndo,'light',!tHistory.length)+' '+act('Reset all results',tReset,'light',!anyRes)+' '+act('Back to setup',tUnstart,'light',anyRes)+' '+fixHtml:'');
+  $('tbBtns').innerHTML=printBtn+launch+(T.status==='complete'?fixHtml:'')+(live?act('Undo last result',tUndo,'light',!tHistory.length)+' '+act('Reset all results',tReset,'light',!anyRes)+' '+act('Back to setup',tUnstart,'light',anyRes)+' '+fixHtml:'');
   if(live&&anyRes){const b=$('tbBtns').querySelector('button:last-child');if(b)b.title='Results have been entered. Use “Reset all results” first — adding or removing a player redraws the bracket.'}
   if($('fixBtn'))$('fixBtn').onclick=async()=>{const id=$('fixSel').value,w=T.results[id];
    if(!confirm(`Clear the result of ${id} (${pn(w)} won)?\n\nThe match becomes ready again so you can enter the correct winner.${T.status==='complete'?'\n\nThe tournament will be reopened.':''}`))return;
@@ -1567,6 +1612,7 @@ function provider(kind){if(kind==='microsoft'){const p=new OAuthProvider('micros
 async function doSignIn(kind,intent,out){sessionStorage.setItem('bgchIntent',intent);$(out).textContent='';
  try{await signInWithPopup(auth,provider(kind))}catch(e){$(out).textContent=authMsg(e)}}
 $('login').onclick=()=>doSignIn('google','signin','status');
+if($('blankBr'))$('blankBr').onclick=e=>{e.preventDefault();blankBracketPicker()};
 $('loginMs').onclick=()=>doSignIn('microsoft','signin','status');
 $('signupGoogle').onclick=()=>doSignIn('google','apply','signupStatus');
 $('signupMs').onclick=()=>doSignIn('microsoft','apply','signupStatus');
