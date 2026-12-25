@@ -13,7 +13,7 @@ function svg(state,o){
  const cols=[];for(let r=Rc-1;r>=0;r--)cols.push(['C',r]);cols.push(['O',0]);for(let r=0;r<Rm;r++)cols.push(['M',r]);
  const wt=cols.map(c=>c[0]==='O'?1.55:1),unit=(W-2*M)/wt.reduce((a,b)=>a+b,0);
  const cx=[];let acc=M;wt.forEach(w=>{cx.push([acc,w*unit]);acc+=w*unit});
- const top=0.98*DPI,bot=H-0.22*DPI;
+ const hasCond=Object.values(N).some(x=>x.a&&x.a.conditional);const top=(hasCond?1.1:0.98)*DPI,bot=H-0.22*DPI;
  const Y={},X={},BW={},SH={};
  const O=R.O[0]||[],pitch=(bot-top)/Math.max(1,O.length);
  O.forEach((k,i)=>Y[k]=top+pitch*(i+.5));
@@ -36,9 +36,13 @@ function svg(state,o){
    if(nm!=null){const lbl=(isO&&seed!=null?seed+'. ':'')+nm;out.push(`<text x="${x+5}" y="${ty}" font-size="${isO?fs+1:fs}" font-weight="600" fill="#000" textLength="${Math.min(bw-10,lbl.length*(isO?fs+1:fs)*0.56)}" lengthAdjust="spacingAndGlyphs">${esc(lbl)}</text>`)}
   });
   if(nd.a&&nd.a.conditional){const p=nd.a.player;const who=names?`${p+1}. ${names[p]}`:`Seed ${p+1}`;
-   out.push(`<text x="${x+bw/2}" y="${ya-5}" font-size="8" text-anchor="middle" fill="#333" font-style="italic">${esc(who)} if they lose first Main match, else BYE</text>`)}
+   out.push(`<text x="${x+bw}" y="${ya-6}" font-size="8" text-anchor="end" fill="#333" font-style="italic">${esc(who)} if they lose first Main match, else BYE</text>`)}
   SY[k]=[ya+sh/2,yb+sh/2]});
- Object.keys(N).forEach(k=>{const nd=N[k];if(X[k]==null)return;[nd.a,nd.b].forEach((s,si)=>{if(!s||!s.id||X[s.id]==null)return;
+ Object.keys(N).forEach(k=>{const nd=N[k];if(X[k]==null)return;[nd.a,nd.b].forEach((s,si)=>{
+  if(s&&s.conditional&&X[s.conditional]!=null){const src=s.conditional,ty=SY[k][si],right=X[k]>X[src];
+   const srcTop=Y[src]-G/2-SH[src]-3,sx=X[src]+BW[src]*0.25,yTop=Math.min(srcTop,ty)-9,tx=right?X[k]-3:X[k]+BW[k]+3,ex=right?tx-8:tx+8;
+   out.push(`<path d="M${sx},${srcTop} L${sx},${yTop} L${ex},${yTop} L${ex},${ty} L${tx},${ty}" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>`);return}
+  if(!s||!s.id||X[s.id]==null)return;
   const src=s.id,ty=SY[k][si],sy=Y[src],right=X[k]>X[src];const sx=right?X[src]+BW[src]+3:X[src]-3,tx=right?X[k]-3:X[k]+BW[k]+3,mx=(sx+tx)/2,L=s.kind==='L';
   out.push(`<path d="M${sx},${sy} L${mx},${sy} L${mx},${ty} L${tx},${ty}" fill="none" stroke="${L?'#555':'#222'}" stroke-width="1.1"${L?' stroke-dasharray="5 3"':''}/>`)})});
  const rl=(st,r,n)=>r===n-1?'Final':r===n-2?'Semifinal':'Rd '+(r+1);
@@ -49,6 +53,7 @@ function svg(state,o){
  out.push(`<text x="${M}" y="${M+40}" font-size="12" fill="#333">${esc((o.sub?o.sub+'  ·  ':'')+(L?`Main ${L.main} pts  ·  Consolation ${L.cons} pts`:'Main ____ pts  ·  Consolation ____ pts')+'  ·  Report results at bgclubhub.com')}</text>`);
  out.push(`<text x="${W-M}" y="${M+20}" font-size="12.5" text-anchor="end">${o.date?'Date: '+esc(o.date):'Date: ______________'}</text>`);
  out.push(`<text x="${W-M}" y="${M+40}" font-size="12.5" text-anchor="end">Director: ${o.director?esc(o.director):'________________________'}</text>`);
+ out.push(`<g font-size="8.5" fill="#333"><text x="${W/2}" y="${H-5}" text-anchor="middle">Solid line: winner advances   ·   Dashed line: loser drops to Consolation   ·   Dotted line: conditional entry (first Main loss)</text></g>`);
  out.push(`<line x1="${M}" y1="${M+47}" x2="${W-M}" y2="${M+47}" stroke="#000" stroke-width="1.6"/>`);
  const pw=cx[0][1];
  const card=(x,title,items)=>{const rh=0.42*DPI,h=0.28*DPI+rh*items.length,y=bot-h;

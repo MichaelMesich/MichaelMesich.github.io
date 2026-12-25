@@ -41,7 +41,7 @@ function render(container,state,v,nameOf,opts){
  const rounds=state.rounds,nodes=state.nodes,RO=!!opts.readOnly;
  let selectedMatch=null,manualZoom=root.__frcvZoom??null;
  container.classList.add('frcv');if(opts.compact)container.classList.add('compact');
- container.innerHTML=`<p class="frcv-legend" style="margin:0 0 6px;font-size:.88rem;color:var(--text2,#53677f)">Click any match to highlight its routes. <b style="color:var(--line-main,#2163a5)">Blue solid = Main</b>; <b style="color:var(--line-cons,#aa542d)">orange dashed = Consolation</b>; <b style="color:var(--line-cond,#7840b2)">purple dotted = conditional first-loss entry</b>.</p>
+ container.innerHTML=`<p class="frcv-legend" style="margin:0 0 6px;font-size:.88rem;color:var(--text2,#53677f)">Click any match to highlight its routes. <b style="color:var(--line-main,#2163a5)">Solid</b> = winner advances (blue Main, <span style="color:var(--line-cons,#aa542d)">orange Consolation</span>); <b>dashed</b> = loser drops to Consolation; <b style="color:var(--line-cond,#7840b2)">dotted</b> = conditional first-loss entry.</p>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><button type="button" class="light" data-fit>Fit to window</button><label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text,#18304e)">Zoom <input type="range" min="30" max="130" step="5" value="100" data-zoom style="width:160px"></label><span data-zl class="muted"></span></div>
   <div class="scroll" data-host></div>`;
  const H=container.querySelector('[data-host]'),Z={label:container.querySelector('[data-zl]'),range:container.querySelector('[data-zoom]')};
@@ -75,7 +75,7 @@ function line(a,b,color,sourceKind,targetIndex,conditional=false){if(!positions[
 const sourceNumber=Number(a.split('-').at(-1))||0;
 const mid=(x1+x2)/2+((sourceNumber%5)-2)*9;
 const d=`M ${x1} ${y1} H ${mid} V ${y2} H ${x2}`;
-for(const halo of [true,false]){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',halo?'#fff':color);path.setAttribute('stroke-width',halo?'6':'2.8');path.setAttribute('stroke-linejoin','round');if(!halo&&(color==='#bd6d4b'||conditional))path.setAttribute('stroke-dasharray',conditional?'3 6':'9 5');path.dataset.from=a;path.dataset.to=b;if(halo)path.classList.add('route-halo');svg.appendChild(path)}}
+for(const halo of [true,false]){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',halo?'#fff':color);path.setAttribute('stroke-width',halo?'6':'2.8');path.setAttribute('stroke-linejoin','round');if(!halo&&(sourceKind==='L'||conditional))path.setAttribute('stroke-dasharray',conditional?'2 5':'9 5');if(!halo&&conditional)path.setAttribute('stroke-linecap','round');path.dataset.from=a;path.dataset.to=b;if(halo)path.classList.add('route-halo');svg.appendChild(path)}}
 for(const stage of ['M','C']){const levels=rounds[stage];levels.forEach((rr,k)=>rr.forEach(id=>{const n=nodes[id];for(const [idx,slot] of [n.a,n.b].entries()){if(slot&&slot.id&&positions[slot.id])line(slot.id,id,stage==='M'?'#3677b7':'#bd6d4b',slot.kind||'W',idx);if(slot&&slot.conditional&&positions[slot.conditional])line(slot.conditional,id,'#7840b2','L',idx,true)}}))}
 canvas.appendChild(svg);
 for(const [stage,levels] of [['C',rounds.C],['O',rounds.O],['M',rounds.M]]){
