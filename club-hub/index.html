@@ -97,7 +97,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v6.0 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v6.1 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -923,10 +923,20 @@ function tBracketView(body,D,readOnly){
   tView=FRCView.render(body.querySelector('#frcConn'),D.state,D.sum.v,nm,{readOnly:readOnly||T.status!=='inprogress',onWin:(id,p)=>tRecordWin(D,id,p),prizes,dots:(i,st)=>spDots(T,i,st,D.sum),lengths:lenOf(T)});
  }
 }
+// Free-play pass-down: who actually finished in each paid place vs who is paid for it.
+function freePass(D){
+ const M=D.money,free=new Set(T.money.free||[]),out=[];if(!free.size||!D.sum)return out;
+ for(const br of ['M','C']){const mine=M.main.prizes.filter(p=>p.bracket===br);if(!mine.length||!mine.some(p=>p.players))continue;
+  const raw=TournamentMoney.finishGroups(D.sum,br);
+  mine.forEach((p,k)=>{const f=raw[k]||[];if(f.some(i=>free.has(i))||(p.players&&f.join()!==p.players.join()))out.push({label:p.label,amount:p.amount,finished:f,paid:p.players||[],freeHere:f.filter(i=>free.has(i))})})}
+ return out;
+}
+function freePassBox(D){const L=freePass(D);if(!L.length)return '';const pn=i=>esc(T.players[i]?.name||'?');const fl=new Set(L.flatMap(x=>x.freeHere));
+ return `<div class="dup" style="border-left:6px solid #c98b15;margin:8px 0"><b>🆓 Free play changed the payouts.</b> ${[...fl].map(pn).join(', ')} played free (club fee only), so ${fl.size>1?'they':'they'} can't collect prize money; each prize passes down to the next paying finisher.<ul style="margin:6px 0 0 18px;padding:0">${L.map(x=>`<li><b>${esc(x.label)}</b> (${money$(x.amount)}): finished by ${x.finished.map(i=>pn(i)+(fl.has(i)?' <span class="badge off">free</span>':'')).join(', ')||'—'} → paid to <b>${x.paid.length?x.paid.map(pn).join(', '):'nobody (unclaimed)'}</b></li>`).join('')}</ul></div>`}
 function bracketPrizes(D){
   const M=D.money,m=M.m,pn=i=>T.players[i]?.name||'?';
   const whoOf=list=>list==null?null:!list.length?'unclaimed':list.map(pn).join(', ');
-  const prize=p=>({label:p.label,amount:money$(p.amount),who:whoOf(p.players)||'TBD',won:!!(p.players&&p.players.length)});
+  const FP=freePass(D);const prize=p=>{const f=FP.find(x=>x.label===p.label&&x.freeHere.length);return {label:p.label,amount:money$(p.amount),who:(whoOf(p.players)||'TBD')+(f&&p.players?' ↓ ('+f.freeHere.map(pn).join(', ')+' played free)':''),won:!!(p.players&&p.players.length)}};
   const pool=(sp,label,fee)=>fee>0&&sp.entrants?{dot:spDot(label==='Side Pool A'?'spA':'spB'),label,amount:money$(sp.pool),who:sp.collect?sp.collect.map(pn).join(', ')+(sp.collect.length>1?' (split)':''):'TBD',won:!!sp.collect}:null;
   const r2=M.r2,r2s=k=>{if(!(m.r2spFee>0)||!r2.entrants)return null;const sd=r2.sides&&!r2.pending.length?r2.sides[k]:null;
    return {dot:spDot('r2sp'),label:k==='W'?'Round 2 SP · winners':'Round 2 SP · losers',amount:sd&&sd.share!=null?money$(sd.share):'by headcount',who:sd&&sd.collect?sd.collect.map(pn).join(', '):sd&&!sd.players.length?'nobody on this side':'TBD',won:!!(sd&&sd.collect)}};
@@ -976,10 +986,10 @@ function tMoneyView(body,D,readOnly){
  const feeCard=readOnly?'':`<div class="card" style="border-left:8px solid ${feeColor.b};background:${feeColor.bg}"><div class="row"><h3 class="grow" style="margin:0">🏦 Club fees → Treasurer</h3><span class="badge" style="background:${feeColor.b};color:#fff">${feeColor.label}</span></div><p>${f.gross?`${T.players.length} × ${money$(m.clubFee)} = ${money$(f.gross)}, less director stipend ${money$(f.stipend)}.`:''} <b>${feeTxt}</b></p>
   ${f.net>0?`<label><input type="checkbox" id="feeSub" ${m.feesSubmitted?'checked':''}> Submitted to the Treasurer</label>`:''}
   <p class="muted">Total collected: ${money$(M.collected)} (entries ${money$(M.main.pool)}${M.main.free?` from ${M.main.paying} paying players`:''}${m.spAFee>0?` + Side Pool A ${money$(M.spA.pool)}`:''}${m.spBFee>0?` + Side Pool B ${money$(M.spB.pool)}`:''}${m.r2spFee>0?` + Round 2 Side Pool ${money$(r2.pool)}`:''} + club fees ${money$(f.gross)}).</p></div>`;
- body.innerHTML=payList+feeCard+`<div class="kpis">${kpi(money$(M.main.pool),'Main prize pool'+(M.main.free?` (${M.main.paying} paying, ${M.main.free} free)`:''))}${m.spAFee>0?kpi(money$(M.spA.pool),'Side Pool A'):''}${m.spBFee>0?kpi(money$(M.spB.pool),'Side Pool B'):''}${m.r2spFee>0?kpi(money$(r2.pool),'Round 2 Side Pool'):''}${kpi(money$(f.net),'Club fees to Treasurer')}${readOnly?'':kpi(paidN+' / '+T.players.length,'Entries paid')}</div>
+ body.innerHTML=freePassBox(D)+payList+feeCard+`<div class="kpis">${kpi(money$(M.main.pool),'Main prize pool'+(M.main.free?` (${M.main.paying} paying, ${M.main.free} free)`:''))}${m.spAFee>0?kpi(money$(M.spA.pool),'Side Pool A'):''}${m.spBFee>0?kpi(money$(M.spB.pool),'Side Pool B'):''}${m.r2spFee>0?kpi(money$(r2.pool),'Round 2 Side Pool'):''}${kpi(money$(f.net),'Club fees to Treasurer')}${readOnly?'':kpi(paidN+' / '+T.players.length,'Entries paid')}</div>
  <div class="card"><h3 style="margin-top:0">Main prizes <span class="muted" style="font-weight:400">· ${m.pct.main1}/${m.pct.main2}/${m.pct.cons1}, rounded to $${m.roundTo}</span></h3>
-  ${table(M.main.prizes,[['Place',p=>esc(p.label)],['Amount',p=>money$(p.amount)],['Player',p=>p.players==null?'<span class="muted">to be decided</span>':!p.players.length?'<span class="muted">unclaimed — no paying finisher</span>':p.players.map(i=>esc(T.players[i]?.name||'?')).join(', ')+(p.players.length>1?` <span class="muted">(${money$(p.each)} each)</span>`:'')]])}
-  ${(M.main.prizes.find(p=>p.skippedFree)?.skippedFree||[]).length?`<p class="muted">Played free, so their prize passed down: ${M.main.prizes.find(p=>p.skippedFree).skippedFree.map(i=>esc(T.players[i].name)).join(', ')}.</p>`:''}
+  ${(()=>{const FP=freePass(D);return table(M.main.prizes,[['Place',p=>esc(p.label)],['Amount',p=>money$(p.amount)],['Finished',p=>{const f=FP.find(x=>x.label===p.label);return f?f.finished.map(i=>esc(T.players[i]?.name||'?')+((T.money.free||[]).includes(i)?' <span class="badge off">free play</span>':'')).join(', '):'<span class="muted">same</span>'}],['Player',p=>p.players==null?'<span class="muted">to be decided</span>':!p.players.length?'<span class="muted">unclaimed — no paying finisher</span>':p.players.map(i=>esc(T.players[i]?.name||'?')).join(', ')+(p.players.length>1?` <span class="muted">(${money$(p.each)} each)</span>`:'')+(FP.find(x=>x.label===p.label&&x.freeHere.length)&&p.players?' <span class="badge" style="background:#fff0c7">↓ passed down</span>':'')]])})()}
+
   ${(()=>{const lo=M.main.leftover+M.main.prizes.reduce((a,p)=>a+(p.split||0)+(p.unclaimed?p.amount:0),0);return lo?`<p class="muted">Left over after rounding${M.main.prizes.some(p=>p.split)?' and splitting tied places':''}${M.main.prizes.some(p=>p.unclaimed)?' (including unclaimed prizes)':''}: ${money$(lo)} — add it to a prize or the club fund.</p>`:''})()}</div>
  ${spPanel(M.spA,'spAFee','Side Pool A','spA')}${spPanel(M.spB,'spBFee','Side Pool B','spB')}
  ${m.r2spFee>0?`<div class="card"><h3 style="margin-top:0">${spDot('r2sp')} Round 2 Side Pool ${tip('r2')} <span class="muted" style="font-weight:400">· ${money$(m.r2spFee)} per entrant, split by headcount</span></h3>${r2html}</div>`:''}
@@ -1024,19 +1034,19 @@ function shareSvgHub(D,S,fmt,showAmt){
  const W=fmt==='wide'?1200:1080,H=fmt==='tall'?1920:fmt==='wide'?630:1080,wide=fmt==='wide',sc=wide?0.62:1;
  const x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const M=D.money,P=D.sum.placing,pn=i=>i==null?'—':T.players[i]?.name||'?';
- const amt=lbl=>{if(!showAmt)return '';const p=M.main.prizes.find(z=>z.label===lbl);return p&&p.players&&p.players.length?money$(p.each):''};
- const lines=[['🥇','Main Champion',pn(P.main1),amt(M.main.prizes[0]?.label)],['🥈','Main Runner-up',pn(P.main2),amt(M.main.prizes[1]?.label)],['🏅','Consolation Champion',pn(P.cons1),amt(M.main.prizes[2]?.label)]];
+ const amtFor=(lbl,who)=>{if(!showAmt)return '';const p=M.main.prizes.find(z=>z.label===lbl);if(!p||!p.players)return '';return p.players.includes(who)?money$(p.each):(T.money.free||[]).includes(who)?'free play':''};
+ const lines=[['🥇','Main Champion',pn(P.main1),amtFor(M.main.prizes[0]?.label,P.main1)],['🥈','Main Runner-up',pn(P.main2),amtFor(M.main.prizes[1]?.label,P.main2)],['🏅','Consolation Champion',pn(P.cons1),amtFor(M.main.prizes[2]?.label,P.cons1)]];
  const m=M.m,side=[];
  if(m.spAFee>0&&M.spA.collect)side.push([SP_COLORS.spA[0],'Side Pool A',M.spA.collect.map(pn).join(' & '),showAmt?money$(M.spA.pool):'']);
  if(m.spBFee>0&&M.spB.collect)side.push([SP_COLORS.spB[0],'Side Pool B',M.spB.collect.map(pn).join(' & '),showAmt?money$(M.spB.pool):'']);
  if(m.r2spFee>0&&M.r2.sides)for(const k of ['W','L']){const sd=M.r2.sides[k];if(sd&&sd.collect)side.push([SP_COLORS.r2sp[0],'Round 2 SP · '+(k==='W'?'winners':'losers'),sd.collect.map(pn).join(' & '),showAmt?money$(sd.share):''])}
  let movers=[];if(S.rate&&T.status==='complete')movers=Object.entries(S.rate).filter(([,r])=>r.delta>0).sort((a,b)=>b[1].delta-a[1].delta).slice(0,3);
  const sub=[T._series?.name,T.date,`${D.n} players`,lenText(T)].filter(Boolean).join('  ·  ');
- let y=wide?70:fmt==='tall'?240:120;const out=[];
+ let y=wide?70:fmt==='tall'?240:100;const out=[];
  const cx=W/2,t=(yy,s,txt,opt='')=>out.push(`<text x="${cx}" y="${yy}" text-anchor="middle" font-size="${s}" ${opt}>${x(txt)}</text>`);
  t(y,30*sc+6,'BACKGAMMON CLUB HUB','fill="#d9a521" letter-spacing="6" font-weight="700"');y+=72*sc+10;
- t(y,60*sc+8,T.name,'fill="#fff" font-weight="800"');y+=52*sc+6;t(y,28*sc+4,sub,'fill="#b9cbe4"');y+=(wide?40:90);
- const rowH=wide?92:fmt==='tall'?150:130;
+ t(y,60*sc+8,T.name,'fill="#fff" font-weight="800"');y+=52*sc+6;t(y,28*sc+4,sub,'fill="#b9cbe4"');y+=(wide?40:fmt==='tall'?90:60);
+ const rowH=wide?92:fmt==='tall'?150:118;
  lines.forEach(([ic,lab,name,a],k)=>{const big=k===0;const bx=wide?90:80,bw=W-bx*2,bh=rowH-18;
   out.push(`<rect x="${bx}" y="${y}" width="${bw}" height="${bh}" rx="18" fill="${big?'#d9a521':'#ffffff'}" fill-opacity="${big?1:0.1}" stroke="#d9a521" stroke-opacity="${big?0:0.6}"/>`);
   out.push(`<text x="${bx+30}" y="${y+bh/2+16*sc}" font-size="${48*sc}">${ic}</text>`);
@@ -1048,8 +1058,11 @@ function shareSvgHub(D,S,fmt,showAmt){
  side.forEach(([col,lab,name,a])=>{const fs=wide?20:28;out.push(`<circle cx="${wide?110:105}" cy="${y-fs*0.35}" r="${fs*0.4}" fill="${col}"/>`);
   out.push(`<text x="${wide?130:130}" y="${y}" font-size="${fs}" fill="#dfe8f5"><tspan font-weight="700">${x(lab)}:</tspan> ${x(name)}</text>`);
   if(a)out.push(`<text x="${W-(wide?90:80)}" y="${y}" text-anchor="end" font-size="${fs}" fill="#d9a521" font-weight="700">${x(a)}</text>`);y+=wide?32:48});
- if(movers.length&&!wide){y+=30;t(y,30,'📈 Biggest Hub Rating gains','fill="#d9a521" font-weight="700"');y+=50;
+ if(movers.length&&!wide){y+=fmt==='tall'?30:14;t(y,30,'📈 Biggest Hub Rating gains','fill="#d9a521" font-weight="700"');y+=50;
   movers.forEach(([i,r])=>{t(y,30,`${pn(+i)}  +${r.delta.toFixed(1)}  (${r.after.toFixed(0)})`,'fill="#fff"');y+=44})}
+ // shrink everything to fit if the content runs past the footer
+ const limit=H-(wide?50:95);let body=out.join('');if(y>limit){const k=limit/y;body=`<g transform="translate(${cx*(1-k)},0) scale(${k})">${body}</g>`}
+ out.length=0;out.push(body);
  out.push(`<text x="${cx}" y="${H-(wide?24:50)}" text-anchor="middle" font-size="${wide?18:24}" fill="#8fa8cc">bgclubhub.com</text>`);
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Helvetica, Arial, sans-serif">
  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4d85"/><stop offset="1" stop-color="#0e2747"/></linearGradient></defs>
