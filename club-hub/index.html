@@ -144,6 +144,9 @@ body.live main>p.muted{display:none}
  #printArea .frcv .match small{color:#000;font-weight:700}#printArea .frcv .match.ready{border-width:1px;padding:9px}#printArea .frcv .match small{font-size:11px}#printArea .frcv .connected-canvas .round-label{font-size:9.5px;letter-spacing:0}#printArea .frcv .slot{font-size:14px}#printArea .frcv .slot span{max-width:none}#printArea .frcv-legend{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .pa-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid #000;padding-bottom:3px;margin-bottom:4px}
 .pa-seeds{width:100%;font-size:11px;margin-bottom:6px}.pa-seeds td{padding:3px 4px;border:0}
+.nf{display:inline-flex;align-items:center;gap:8px;width:calc(50% - 6px);margin:8px 0 0;vertical-align:top}.nf:nth-of-type(odd){margin-right:8px}
+.nf label{flex:1;margin:0;font-size:.85rem}.nf input{width:84px;flex:none;text-align:right;padding:7px 9px}
+@media(max-width:560px){.nf{width:100%;margin-right:0!important}}
 </style></head><body><script>try{if(localStorage.getItem('bgch-theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub</h1><a href="help.html" style="color:#fff;font-weight:600;text-decoration:none" title="How Club Hub works">❓ Help</a><button type="button" class="themebtn" id="themeBtn" title="Switch light / dark mode" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.getElementById('themeBtn').textContent='☀️ Light'</script><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
 <nav id="nav" class="hidden"></nav>
@@ -181,7 +184,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v8.1 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v8.2 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -264,6 +267,8 @@ function formDialog(title,fields,onSave,extraHtml=''){
    if(x.type==='select')return `<label for="${id}">${esc(x.label)}</label><select id="${id}">${x.options.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
    if(x.type==='checkbox')return `<label><input type="checkbox" id="${id}" ${v?'checked':''}> ${esc(x.label)}</label>`;
    if(x.type==='checks')return `<label>${esc(x.label)}</label><div class="checks">${x.options.length?x.options.map(o=>`<label><input type="checkbox" name="${id}" value="${esc(o[0])}" ${v.includes(o[0])?'checked':''}> ${esc(o[1])}</label>`).join(''):'<span class="muted">None available</span>'}</div>`;
+   if(x.type==='number'){const [short,...rest]=String(x.label).split(' — ');const hint=rest.join(' — ');
+    return `<div class="nf"><label for="${id}">${esc(short)}${hint?` <span class="tipq" title="${esc(hint)}">?</span>`:''}</label><input id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(v)}" ${x.readonly?'readonly':''}></div>`}
    return `<label for="${id}">${esc(x.label)}${x.required?' *':''}</label><input id="${id}" type="${x.type||'text'}" value="${esc(v)}" ${x.placeholder?`placeholder="${esc(x.placeholder)}"`:''} ${x.readonly?'readonly':''}>`}).join('')}
    ${extraHtml}<div id="dlgMsg"></div><div class="actions"><button type="button" class="light" id="dlgCancel">Cancel</button><button type="button" id="dlgSave">Save</button></div>`;
   const read=()=>Object.fromEntries(fields.map(x=>{const id='f_'+x.k;if(x.type==='checkbox')return [x.k,$(id).checked];if(x.type==='checks')return [x.k,[...f.querySelectorAll(`[name="${id}"]:checked`)].map(c=>c.value)];return [x.k,$(id).value.trim()]}));
@@ -371,8 +376,8 @@ async function seriesManager(host,club){
    {k:'schedule',label:'When it plays (shown in the directory)',value:d.schedule||'',placeholder:'e.g. Thursdays 7 pm'},
    {k:'masterPoints',label:'Counts toward master points (default for its tournaments)',type:'checkbox',value:ex?d.masterPoints===true:true},
    {k:'rated',label:'Rated — results update the club Hub Rating (default for its tournaments)',type:'checkbox',value:ex?d.rated===true:true},
-   {k:'mainLength',label:'Match length — Opening round & Main (points)',type:'number',value:String(d.mainLength||DEFAULT_LENGTHS.main)},
-   {k:'consLength',label:'Match length — Consolation (points)',type:'number',value:String(d.consLength||DEFAULT_LENGTHS.cons)},
+   {k:'mainLength',label:'Main match length (pts) — also used for the Opening round',type:'number',value:String(d.mainLength||DEFAULT_LENGTHS.main)},
+   {k:'consLength',label:'Consolation match length (pts)',type:'number',value:String(d.consLength||DEFAULT_LENGTHS.cons)},
    {k:'status',label:'Status',type:'select',value:d.status||'active',options:[['active','Active'],['inactive','Inactive']]}
   ],async v=>{const id=ex?ex.id:doc(collection(db,'clubs',club.id,'series')).id;
    await auditedSet(['clubs',club.id,'series',id],{name:v.name,schedule:v.schedule||'',masterPoints:!!v.masterPoints,rated:!!v.rated,mainLength:Math.max(1,Math.round(+v.mainLength||DEFAULT_LENGTHS.main)),consLength:Math.max(1,Math.round(+v.consLength||DEFAULT_LENGTHS.cons)),status:v.status},ex?'series.update':'series.create',ex||null);toast('Series saved')},
@@ -795,7 +800,7 @@ function tDerive(t){
 }
 async function saveT(extraAudit){
  const wasStatus=saveT._last&&saveT._last.id===Tid?saveT._last.status:null;
- const data={...T,sidePools:sidePoolsOf(T.money),updatedBy:me.uid,updatedAt:serverTimestamp()};delete data.id;delete data._series;delete data.money;
+ const data={...T,sidePools:sidePoolsOf(T.money),updatedBy:me.uid,updatedAt:serverTimestamp()};delete data.id;delete data.money;Object.keys(data).forEach(k=>{if(k[0]==='_')delete data[k]}); // screen-only helpers (club name, series) are never saved
  const b=writeBatch(db);b.set(tRef(Tid),data);b.set(tMoneyRef(Tid),{money:JSON.parse(JSON.stringify(T.money)),updatedBy:me.uid,updatedAt:serverTimestamp()});
  if(extraAudit)b.set(doc(collection(db,'auditEvents')),{action:extraAudit.action,target:'tournaments/'+Tid,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:clean(extraAudit.before||null),after:clean(extraAudit.after||{name:T.name})});
  try{await b.commit()}catch(e){toast('Could not save: '+why(e));throw e}
@@ -828,7 +833,7 @@ async function newTournament(after){
  const first=clubs[0]?.[0]||'';
  const ser={};await Promise.all(clubs.map(async c=>{ser[c[0]]=(await seriesFor(c[0])).filter(x=>x.status!=='inactive')}));
  const s0=(ser[first]||[])[0]||null;const d0=pick(first,s0?.id);
- const FEE_FIELDS=[['clubFee','Club fee per player ($) — goes to the club, NOT the prize pool'],['stipend','Director stipend ($) — paid out of the club fees collected, never from the prize pool'],['entry','Entry fee ($) — 100% goes to the prize pool'],['spAFee','Side Pool A ($ per entrant, 0 = off)'],['spBFee','Side Pool B ($ per entrant, 0 = off)'],['r2spFee','Round 2 Side Pool ($ per entrant, 0 = off)']];
+ const FEE_FIELDS=[['clubFee','Club fee per player ($) — goes to the club, NOT the prize pool'],['stipend','Director stipend ($) — paid out of the club fees collected, never from the prize pool'],['entry','Entry fee ($) — 100% goes to the prize pool'],['spAFee','Side Pool A ($) — per entrant; 0 turns it off'],['spBFee','Side Pool B ($) — per entrant; 0 turns it off'],['r2spFee','Round 2 Side Pool ($) — per entrant; 0 turns it off']];
  const note=d=>d.from==='series'?'Amounts filled in from this series’ last First Round Consolation tournament.':d.from==='club'?'Amounts filled in from this club’s last First Round Consolation tournament.':d.from==='you'?'Amounts filled in from your last First Round Consolation tournament.':'Standard amounts.';
  let cur=d0;
  const pr=formDialog('New tournament',[
@@ -839,8 +844,8 @@ async function newTournament(after){
   {k:'seriesId',label:'Series',type:'select',value:s0?.id||'',options:[...(ser[first]||[]).map(x=>[x.id,x.name]),['','No series']]},
   {k:'masterPoints',label:'Counts toward master points',type:'checkbox',value:s0?s0.masterPoints:false},
   {k:'rated',label:'Rated (updates the club Hub Rating)',type:'checkbox',value:s0?s0.rated:!!first},
-  {k:'mainLength',label:'Match length — Opening round & Main (points)',type:'number',value:String(s0?.mainLength||DEFAULT_LENGTHS.main)},
-  {k:'consLength',label:'Match length — Consolation (points)',type:'number',value:String(s0?.consLength||DEFAULT_LENGTHS.cons)},
+  {k:'mainLength',label:'Main match length (pts) — also used for the Opening round',type:'number',value:String(s0?.mainLength||DEFAULT_LENGTHS.main)},
+  {k:'consLength',label:'Consolation match length (pts)',type:'number',value:String(s0?.consLength||DEFAULT_LENGTHS.cons)},
   ...FEE_FIELDS.map(([k,l])=>({k,label:l,type:'number',value:String(d0.money[k])}))
  ],async v=>{
   const id=doc(collection(db,'tournaments')).id;
@@ -859,7 +864,7 @@ async function newTournament(after){
  const applySeries=()=>{const x=(ser[sel.value]||[]).find(y=>y.id===ssel.value);$('f_mainLength').value=String(x?.mainLength||DEFAULT_LENGTHS.main);$('f_consLength').value=String(x?.consLength||DEFAULT_LENGTHS.cons);$('f_masterPoints').checked=x?x.masterPoints:false;$('f_rated').checked=x?x.rated:!!sel.value;$('f_rated').disabled=!sel.value;refill()};
  sel.onchange=()=>{const list=ser[sel.value]||[];ssel.innerHTML=[...list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`),'<option value="">No series</option>'].join('');ssel.value=list[0]?.id||'';applySeries()};
  ssel.onchange=applySeries;
- const fmtSel=$('f_format'),fmtUI=()=>{const se=fmtSel&&fmtSel.value==='se';for(const k of ['consLength','r2spFee']){const el=$('f_'+k);if(el){const lab=el.previousElementSibling;el.style.display=se?'none':'';if(lab&&lab.tagName==='LABEL')lab.style.display=se?'none':''}}const pn=$('seNote');if(pn)pn.style.display=se?'':'none'};if(fmtSel){fmtSel.addEventListener('change',fmtUI);fmtUI()}$('f_rated').disabled=!first;
+ const fmtSel=$('f_format'),fmtUI=()=>{const se=fmtSel&&fmtSel.value==='se';for(const k of ['consLength','r2spFee']){const el=$('f_'+k);if(el){const box=el.closest('.nf');if(box)box.style.display=se?'none':'';else{const lab=el.previousElementSibling;el.style.display=se?'none':'';if(lab&&lab.tagName==='LABEL')lab.style.display=se?'none':''}}}const pn=$('seNote');if(pn)pn.style.display=se?'':'none'};if(fmtSel){fmtSel.addEventListener('change',fmtUI);fmtUI()}$('f_rated').disabled=!first;
  await pr;
 }
 async function openTournament(id){
@@ -998,16 +1003,16 @@ async function tSettings(){
   {k:'name',label:'Name',value:T.name,required:true},{k:'date',label:'Date',type:'date',value:T.date||''},
   ...(T.clubId&&!started?[{k:'seriesId',label:'Series',type:'select',value:T.seriesId||'',options:[...(await seriesFor(T.clubId)).filter(x=>x.status!=='inactive'||x.id===T.seriesId).map(x=>[x.id,x.name]),['','No series']]}]:[]),
   {k:'masterPoints',label:'Counts toward master points (untick for special events)',type:'checkbox',value:!!T.masterPoints},
-  {k:'mainLength',label:'Match length — Opening round & Main (points)',type:'number',value:String(lenOf(T).main),readonly:Object.keys(T.results||{}).length>0},
-  {k:'consLength',label:'Match length — Consolation (points)',type:'number',value:String(lenOf(T).cons),readonly:Object.keys(T.results||{}).length>0},
+  {k:'mainLength',label:'Main match length (pts) — also used for the Opening round',type:'number',value:String(lenOf(T).main),readonly:Object.keys(T.results||{}).length>0},
+  {k:'consLength',label:'Consolation match length (pts)',type:'number',value:String(lenOf(T).cons),readonly:Object.keys(T.results||{}).length>0},
   ...(T.clubId&&!started?[{k:'rated',label:'Rated (updates the club Hub Rating)',type:'checkbox',value:!!T.rated}]:[]),
   {k:'entry',label:'Entry fee ($)',type:'number',value:String(m.entry),readonly:started},
   {k:'roundTo',label:'Round prizes to',type:'select',value:String(m.roundTo),options:[['5','Nearest $5 (standard)'],['1','Nearest $1']]},
-  {k:'main2',label:'Main 2nd (% of main pool)',type:'number',value:String(m.pct.main2)},
-  {k:'cons1',label:'Consolation 1st (% of main pool)',type:'number',value:String(m.pct.cons1)},
-  {k:'spAFee',label:'Side Pool A ($ per entrant)',type:'number',value:String(m.spAFee),readonly:started},
-  {k:'spBFee',label:'Side Pool B ($ per entrant)',type:'number',value:String(m.spBFee),readonly:started},
-  {k:'r2spFee',label:'Round 2 Side Pool ($ per entrant)',type:'number',value:String(m.r2spFee),readonly:started},
+  {k:'main2',label:'Main 2nd (%) — of the main prize pool',type:'number',value:String(m.pct.main2)},
+  {k:'cons1',label:'Consolation 1st (%) — of the main prize pool',type:'number',value:String(m.pct.cons1)},
+  {k:'spAFee',label:'Side Pool A ($) — per entrant',type:'number',value:String(m.spAFee),readonly:started},
+  {k:'spBFee',label:'Side Pool B ($) — per entrant',type:'number',value:String(m.spBFee),readonly:started},
+  {k:'r2spFee',label:'Round 2 Side Pool ($) — per entrant',type:'number',value:String(m.r2spFee),readonly:started},
   {k:'clubFee',label:'Club fee per player ($)',type:'number',value:String(m.clubFee)},
   {k:'stipend',label:'Director stipend ($) — paid out of the club fees, not the prize pool',type:'number',value:String(m.stipend)},
   {k:'status',label:'Status',type:'select',value:T.status,options:[[T.status,STATUS_LABEL[T.status]],...(T.status!=='cancelled'?[['cancelled','Cancel this tournament']]:[]),...(T.status==='cancelled'?[['draft','Restore as draft']]:[])]}
