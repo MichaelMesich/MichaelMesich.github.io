@@ -9,11 +9,11 @@ const CSS=`.frcv .bracket-scale-holder{position:relative;flex:none}.frcv .connec
 .frcv .match.ready{border-color:var(--m-ready,#2478d2);border-width:2px;padding:8px;background:var(--m-ready-bg,#f1f7ff)}.frcv .match.done{border-color:var(--m-done,#c3cedb);background:var(--m-done-bg,#f7f9fc)}
 .frcv .match small{display:block;color:var(--text2,#667b96);margin-bottom:6px;font-size:12px}
 .frcv .slot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px;border-radius:5px;font-size:13px}
-.frcv .slot.win{background:var(--win-bg,#fff1c7);color:var(--win-text,#3d2b00);font-weight:750;box-shadow:inset 3px 0 0 var(--gold,#d9a521)}.frcv .slot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.frcv .slot.win{background:var(--win-bg,#fff1c7);color:var(--win-text,#3d2b00);font-weight:750;}.frcv .slot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
 .frcv .slot button{padding:3px 7px;font-size:11px;border:0;border-radius:6px;background:var(--primary,#1a56a8);color:var(--on-primary,#fff);cursor:pointer;font-weight:700}
 .frcv .match.st-O{background:var(--st-O,#eceff4);border-color:var(--st-O-b,#a9b6c8)}.frcv .match.st-M{background:var(--st-M,#e2ecf9);border-color:var(--st-M-b,#8fb0dc)}.frcv .match.st-C{background:var(--st-C,#fbeadf);border-color:var(--st-C-b,#e0ad8c)}
 .frcv .match.ready{border-color:var(--m-ready,#2478d2)!important;border-width:2px;padding:8px;box-shadow:0 0 0 3px color-mix(in srgb,var(--m-ready,#2478d2) 25%,transparent)}
-.frcv .match.done .slot:not(.win){opacity:.8}
+.frcv .match.done .slot:not(.win){color:var(--text2,#5a6b82)}.frcv .scroll{background:var(--br-bg,transparent);border-radius:12px;padding:6px}.frcv .match{box-shadow:0 1px 3px #0f22401f}
 .frcv .connected-canvas .match{position:absolute;width:215px;z-index:2;min-height:88px;margin:0}
 .frcv .connected-canvas .round-label{position:absolute;top:9px;font-size:12px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--text2,#49617d)}
 .frcv .match{cursor:pointer}.frcv .match:focus-visible{outline:4px solid var(--focus,#e5a321);outline-offset:3px}
