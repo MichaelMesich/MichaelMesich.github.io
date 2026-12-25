@@ -138,7 +138,7 @@ body.live main>p.muted{display:none}
 [style*="color:#2e7d32"]{color:var(--ok)!important}[style*="color:#b3261e"]{color:var(--bad)!important}
 .ok[style]{color:var(--ok)!important}
 #printArea{display:none}
-@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block;color:#000;background:#fff}
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}body.printing #printArea{display:block;color:#000;background:#fff}
  body.printing{background:#fff}#printArea .frcv .match{box-shadow:none;background:#fff!important;border-color:#555!important}#printArea .frcv .scroll{background:#fff;overflow:visible}
  #printArea .frcv .slot.win{background:#e6e6e6!important;color:#000!important}#printArea .frcv .slot{border-bottom:1px solid #bbb;border-radius:0;min-height:20px}
  #printArea .frcv .match small{color:#000;font-weight:700}#printArea .frcv .match.ready{border-width:1px;padding:9px}#printArea .frcv .match small{font-size:11px}#printArea .frcv .connected-canvas .round-label{font-size:9.5px;letter-spacing:0}#printArea .frcv .slot{font-size:14px}#printArea .frcv .slot span{max-width:none}#printArea .frcv-legend{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -149,9 +149,17 @@ body.live main>p.muted{display:none}
 <nav id="nav" class="hidden"></nav>
 <main>
  <section id="signin">
-  <div class="hero"><h2>Run your backgammon club and tournaments with ease</h2><p>Brackets, payouts, side pools, club fees, ratings and master points — the tools club directors and tournament runners need, all in one place.</p><p style="margin-top:10px"><a href="#" id="blankBr" style="color:#fff;font-weight:600">🖨 Print a blank tournament bracket</a></p></div>
+  <div class="hero"><h2>Run your backgammon club and tournaments with ease</h2><p>Brackets, payouts, side pools, club fees, ratings and master points — the tools club directors and tournament runners need, all in one place.</p></div>
   <div class="grid2">
-   <div><div id="liveList"></div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Club directory</h3><input type="search" id="dirSearch" placeholder="Search by name or city…"></div><div id="directory" class="muted">Loading clubs…</div></div></div>
+   <div><div id="liveList"></div>
+    <div class="card" style="border-left:6px solid var(--gold)"><div class="row" style="margin:0"><h3 class="grow" style="margin:0">🖨 Free printable brackets</h3><a href="brackets/FRC_Blank_Brackets_4-32.pdf" download><button type="button">⬇ Download the bracket pack (PDF)</button></a></div>
+     <p style="margin:10px 0 6px">No big screen at your venue? Run the night on paper. The pack has a ready-to-print <b>First Round Consolation</b> bracket for every field size from <b>4 to 32 players</b> — one page each, US Letter landscape.</p>
+     <ol class="muted" style="margin:0 0 6px 18px;padding:0;line-height:1.6"><li>Enter your players in Club Hub, or simply number them 1, 2, 3… in sign-up order.</li>
+      <li>Print the page for your player count at <b>Actual size / 100%</b>.</li>
+      <li>Write each player's full name next to their seed number in the wide Opening Round boxes, then write winners forward as matches finish — first names are fine in later rounds.</li>
+      <li>Fill in the prize amounts in the bottom corners and post the sheet where everyone can see it.</li>
+      <li>Directors can enter the results into Club Hub afterwards for ratings and master points.</li></ol>
+     <p class="muted" style="margin:0">Need a bigger field or prefer names printed for you? Directors can print any bracket from 4–64 players, with names and prize amounts, from the tournament's Bracket tab. <a href="#" id="blankBr">Print a single blank bracket</a></p></div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Club directory</h3><input type="search" id="dirSearch" placeholder="Search by name or city…"></div><div id="directory" class="muted">Loading clubs…</div></div></div>
    <div>
     <div class="card"><h3 style="margin-top:0">Director sign in</h3><p class="muted">Already a director or administrator? Sign in to your dashboard.</p>
      <button id="login" class="sso" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Sign in with Google</span></button>
@@ -167,7 +175,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v7.6 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v7.7 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -175,6 +183,7 @@ body.live main>p.muted{display:none}
 <script src="engines/tournament-money.js"></script>
 <script src="engines/first-round-consolation-view.js"></script>
 <script src="engines/club-stats.js"></script>
+<script src="engines/print-bracket.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,OAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
@@ -1021,22 +1030,22 @@ function fitPrint(host,maxW,maxH){const c=host.querySelector('.connected-canvas'
 // ---- Printable brackets: same layout and match codes as the website ----
 function printBracket(n,opt){
  if(n<4||n>64){alert('Printable brackets are for 4 to 64 players.');return}
- opt=opt||{};const E=globalThis.FRCEngine,st=E.create(n),res=opt.results||{},sum=E.summary(st,res),names=opt.names||null,big=n>16;
- const nm=s=>s.state==='known'?(names?names[s.id]:`${s.id+1}. ______________`):s.state==='empty'?'BYE':'';
- const wasDark=document.body.classList.contains('dark');document.body.classList.remove('dark');
- let area=document.getElementById('printArea');if(area)area.remove();area=document.createElement('div');area.id='printArea';
- const L=opt.lengths||{main:7,cons:5},W=big?1550:990,Hh=big?915:690;
- area.innerHTML=`<div class="pa-head"><b style="font-size:16px">${esc(opt.title||'First Round Consolation — '+n+' players')}</b><span style="font-size:11px">${esc(opt.sub||'')} · Main ${L.main} pts · Consolation ${L.cons} pts · Report results at bgclubhub.com</span></div><div id="paB" style="width:${W}px"></div>`;
- document.body.appendChild(area);
- const host=area.querySelector('#paB');
- FRCView.render(host,st,sum.v,nm,{readOnly:true,compact:true,lengths:L,dots:opt.dots||null});
- fitPrint(host,W,Hh);
+ opt=opt||{};const E=globalThis.FRCEngine,st=E.create(n),v=opt.results?E.summary(st,opt.results).v:null;
+ const r=PrintBracket.svg(st,{names:opt.names||null,v,lengths:opt.lengths||null,title:opt.title,sub:opt.sub,date:opt.date,director:opt.director,prizes:opt.prizes});
+ let area=document.getElementById('printArea');if(area)area.remove();area=document.createElement('div');area.id='printArea';area.innerHTML=r.svg;document.body.appendChild(area);
  let ps=document.getElementById('paPage');if(!ps){ps=document.createElement('style');ps.id='paPage';document.head.appendChild(ps)}
- ps.textContent=big?'@media print{@page{size:17in 11in;margin:10mm}}':'@media print{@page{size:letter landscape;margin:8mm}}';
+ ps.textContent=`@media print{@page{size:${r.page};margin:0}#printArea svg{display:block;width:100%;height:auto}}`;
  document.body.classList.add('printing');
- const done=()=>{document.body.classList.remove('printing');if(wasDark)document.body.classList.add('dark');area.remove();window.removeEventListener('afterprint',done)};
- window.addEventListener('afterprint',done);setTimeout(()=>window.print(),300);
+ const done=()=>{document.body.classList.remove('printing');area.remove();window.removeEventListener('afterprint',done)};
+ window.addEventListener('afterprint',done);setTimeout(()=>window.print(),200);
 }
+function tPrintPrizes(D){const M=D.money,m=M.m,f=x=>money$(x).replace('$','');
+ const pz=l=>M.main.prizes.find(p=>p.label===l);const main=[],cons=[];
+ M.main.prizes.forEach(p=>(p.bracket==='C'?cons:main).push({label:p.label.replace(/^(Main|Consolation) /,'')+' place',amount:f(p.amount)}));
+ if(m.spAFee>0)main.push({label:'Side Pool A',dot:'#d9a521',amount:M.spA.entrants?f(M.spA.pool):''});
+ if(m.spBFee>0)main.push({label:'Side Pool B',dot:'#2f7fc0',amount:M.spB.entrants?f(M.spB.pool):''});
+ if(m.r2spFee>0){const sd=M.r2.sides;main.push({label:'R2 SP winners',dot:'#7b3fb3',amount:sd&&sd.W.share!=null&&!M.r2.pending.length?f(sd.W.share):''});cons.push({label:'R2 SP losers',dot:'#7b3fb3',amount:sd&&sd.L.share!=null&&!M.r2.pending.length?f(sd.L.share):''})}
+ return {main,cons}}
 function blankBracketPicker(){
  /* 17+ players print on 11x17 */const o=document.createElement('div');o.className='tc-ov';document.body.appendChild(o);
  o.innerHTML=`<div class="tc-box" style="text-align:left;max-width:520px"><div class="row"><h3 class="grow" style="margin:0">🖨 Printable blank bracket</h3><button type="button" class="light" data-x>✕</button></div>
@@ -1065,7 +1074,7 @@ function tBracketView(body,D,readOnly){
   const clearable=Object.keys(T.results).filter(id=>!deps(id).some(d=>T.results[d]!==undefined));
   const pn=i=>T.players[i]?.name||'?';
   const fixHtml=(T.status==='inprogress'||T.status==='complete')&&clearable.length?`<span style="display:inline-flex;gap:6px;align-items:center">Correct a result: <select id="fixSel" style="width:auto">${clearable.map(id=>`<option value="${esc(id)}">${esc(id)} — ${esc(pn(T.results[id]))} won</option>`).join('')}</select><button type="button" class="light" id="fixBtn">Clear it</button></span>`:'';
-  const printBtn=act('🖨 Print bracket',()=>printBracket(T.players.length,{names:T.players.map((p,i)=>`${i+1}. ${p.name}`),results:T.results,lengths:lenOf(T),title:T.name,sub:[T._club,T._series?.name,T.date,T.players.length+' players'].filter(Boolean).join(' · ')}),'light')+' ';
+  const printBtn=act('🖨 Print bracket',()=>printBracket(T.players.length,{names:T.players.map(p=>p.name),results:T.results,lengths:lenOf(T),title:T.name,sub:[T._club,T._series?.name,T.players.length+' players'].filter(Boolean).join(' · '),date:T.date,director:T.directorName,prizes:tPrintPrizes(D)}),'light')+' ';
   const launch=T.status!=='draft'?`<a href="?t=${esc(Tid)}&mode=director" target="_blank" rel="noopener"><button type="button">⛶ Full-screen director view</button></a> <a href="?t=${esc(Tid)}" target="_blank" rel="noopener"><button type="button" class="light">Player link</button></a> `:'';
   $('tbBtns').innerHTML=printBtn+launch+(T.status==='complete'?fixHtml:'')+(live?act('Undo last result',tUndo,'light',!tHistory.length)+' '+act('Reset all results',tReset,'light',!anyRes)+' '+act('Back to setup',tUnstart,'light',anyRes)+' '+fixHtml:'');
   if(live&&anyRes){const b=$('tbBtns').querySelector('button:last-child');if(b)b.title='Results have been entered. Use “Reset all results” first — adding or removing a player redraws the bracket.'}
