@@ -16,8 +16,14 @@ table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:.95rem}th,
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;border:1px solid #0003;margin-right:4px}
 .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:.8rem;background:#e3ecf6}
 code{background:#eef3f9;padding:1px 5px;border-radius:5px}
-</style></head><body>
-<header><img src="favicon.svg" alt="" width="32" height="32"><h1>How Backgammon Club Hub works</h1><a href="./">← Back to Club Hub</a></header>
+body.dark{background:#0e2747;color:#e8eef7}body.dark header{background:#0a1d36;border-bottom:2px solid #d9a521}
+body.dark nav.toc,body.dark section{background:#163a63;border:1px solid #24507f;box-shadow:0 2px 14px #0006}
+body.dark nav.toc a{color:#8cc0ff}body.dark a{color:#8cc0ff}body.dark h2{color:#ffd46b}body.dark h3{color:#8cc0ff}
+body.dark th{background:#122f55;color:#a9bcd6}body.dark th,body.dark td{border-bottom-color:#24507f}
+body.dark .note{background:#3a3010;color:#f6e7b8}body.dark .badge,body.dark code{background:#24507f;color:#e8eef7}
+.themebtn{background:none;border:1px solid #ffffff55;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit}
+</style></head><body><script>try{if(localStorage.getItem('bgch-theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
+<header><img src="favicon.svg" alt="" width="32" height="32"><h1>How Backgammon Club Hub works</h1><button type="button" class="themebtn" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.currentScript.previousElementSibling.textContent='☀️ Light'</script><a href="./">← Back to Club Hub</a></header>
 <div class="wrap">
 <nav class="toc"><b>Contents</b>
 <a href="#overview">Overview</a><a href="#directors">Directors &amp; sign-in</a><a href="#clubs">Clubs &amp; series</a><a href="#players">Players &amp; duplicates</a>
@@ -115,12 +121,13 @@ code{background:#eef3f9;padding:1px 5px;border-radius:5px}
 <p>Wins drive the race, bigger fields are worth a little more because there are more rounds, and regular attendance adds up. Example, 12 players: champion 18, runner-up 13, Consolation winner 10, one Consolation win 3, two losses 1.</p>
 <div class="note"><b>Coming soon:</b> master-point standings, Player of the Month and Player of the Year per series.</div></section>
 
-<section id="summary"><h2>Event summary, finalizing &amp; sharing</h2>
+<section id="summary"><h2>Event summary &amp; sharing</h2>
 <p>Every started tournament has a <b>Summary</b> tab listing each player's finish, win–loss record, master points earned (with the breakdown) and Hub Rating before → after.</p>
-<p>Until the tournament is finalized, the rating changes are only a <b>preview</b>. When the tournament is complete and you've checked the results, click <b>Finalize &amp; apply Hub Ratings</b>. This saves the new ratings for every club member who played, updates the public rankings, and <b>locks the results for good</b> — no more corrections. Finalize tournaments in the order they were played.</p>
-<p>Players who are not members of the club are shown as unrated, and their matches don't change anyone's rating. Imported ratings count as established (experienced) ratings; brand-new players at the default 1500 move faster in their first events, as in FIBS.</p>
-<p>Master points need no finalizing: the club page's <b>Master points</b> tab adds them up from completed tournaments, by series, year and month.</p>
-<p><b>Share results image</b> makes a picture of the winners, side pool winners and (after finalizing) the biggest rating gains, in square, tall (Stories) or wide format. Download it, share it from a phone, or copy a text version. Prize amounts are hidden unless you tick “Show prize amounts”.</p>
+<p><b>Hub Ratings are calculated, not stored.</b> Each player's rating starts from their imported rating (or the default 1500) and is replayed through every completed, rated tournament of the club in date order. Nothing needs to be finalized. If a result turns out to be misreported, reopen it with <b>Correct a result</b>, enter the right winner, and that tournament and every later one are re-calculated automatically.</p>
+<p>Once a player has played a rated tournament in the club, a bulk import can no longer replace their rating — it shows as “kept · from play”. Their imported starting rating stays as the starting point.</p>
+<p>Players who are not members of the club are shown as unrated, and their matches don't change anyone's rating. Imported ratings count as established (experienced) ratings; new players at 1500 move faster in their first events, as in FIBS.</p>
+<p>The club page's <b>Master points</b> tab adds up master points from completed tournaments, by series, year and month.</p>
+<p><b>Share results image</b> makes a picture of the winners, side pool winners and biggest rating gains, in square, tall (Stories) or wide format. Download it, share it from a phone, or copy a text version. Prize amounts are hidden unless you tick “Show prize amounts”.</p>
 </section>
 <section id="running"><h2>Running a tournament</h2>
 <ol><li><b>New tournament:</b> name, date, club, series, master points / rated, fees and pools.</li>

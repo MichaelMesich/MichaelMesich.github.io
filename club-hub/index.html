@@ -74,8 +74,48 @@ body.live main>p.muted{display:none}
 .lb-exit{display:inline-flex;align-items:center;height:48px;padding:0 6px}
 .livebracket{padding:8px clamp(6px,1.5vw,20px)}
 .livebracket .frcv .slot{font-size:14px}
-</style></head><body>
-<header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub</h1><a href="help.html" style="color:#fff;font-weight:600;text-decoration:none" title="How Club Hub works">❓ Help</a><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
+/* ---- Dark mode: Club Hub navy & gold (matches the share picture) ---- */
+body.dark{background:#0e2747;color:#e8eef7;color-scheme:dark}
+body.dark header{background:#0a1d36;border-bottom:2px solid #d9a521}
+body.dark nav{background:#122f55;border-bottom-color:#24507f}body.dark nav button{color:#dbe6f4}body.dark nav button.active{border-bottom-color:#d9a521}
+body.dark .card,body.dark .kpi,body.dark dialog,body.dark .tc-box{background:#163a63;color:#e8eef7;box-shadow:0 2px 14px #0006}
+body.dark .card,body.dark .kpi{border:1px solid #24507f}
+body.dark .muted,body.dark th,body.dark label,body.dark .kpi span{color:#a9bcd6}
+body.dark th,body.dark td{border-bottom-color:#24507f}
+body.dark a{color:#8cc0ff}body.dark .ok{color:#7fe0a0}body.dark .err{color:#ff9b93}
+body.dark button{background:#2f78c9}body.dark button.light{background:#24507f;color:#e8eef7}
+body.dark button.sso{background:#fff;color:#1f1f1f}
+body.dark input,body.dark select,body.dark textarea{background:#0e2747;color:#e8eef7;border-color:#3a6595}
+body.dark .badge{background:#24507f;color:#e8eef7}body.dark .badge.off{background:#5c2420;color:#ffd6d2}
+body.dark .dup,body.dark .tipbox{background:#3a3010;border-color:#a98420;color:#f6e7b8}
+body.dark .clubcard,body.dark .choice{background:#122f55;border-color:#24507f;color:#e8eef7}body.dark .choice:has(input:checked){background:#1c4675;border-color:#d9a521}
+body.dark .checks,body.dark fieldset{border-color:#24507f}body.dark .checks label{color:#e8eef7}
+body.dark .tipq{background:#24507f;color:#ffd46b}
+body.dark .hero{background:linear-gradient(135deg,#1f4d85,#0e2747);border:2px solid #d9a521}
+body.dark .livebar{background:#0a1d36;border-bottom:2px solid #d9a521}
+body.dark #toast{background:#d9a521;color:#0e2747}
+/* inline light backgrounds used around the app */
+body.dark [style*="background:#fff6e0"],body.dark [style*="background:#fff0c7"]{background:#3a3010!important;color:#f6e7b8!important}
+body.dark [style*="background:#eef8ef"],body.dark [style*="background:#f3fff7"],body.dark [style*="background:#d5f5df"]{background:#173f2c!important;color:#d4f5df!important}
+body.dark [style*="background:#fdecea"]{background:#4a1d1a!important;color:#ffd6d2!important}
+body.dark [style*="background:#f6f7f9"],body.dark [style*="background:#eef2f7"],body.dark [style*="background:#f1f7ff"],body.dark [style*="background:#fbfdff"]{background:#122f55!important;color:#e8eef7!important}
+body.dark [style*="color:#18304e"]{color:#e8eef7!important}
+body.dark [style*="border:1px solid #c9d6e6"],body.dark [style*="border:1px solid #e3ebf4"]{border-color:#24507f!important}
+body.dark [style*="border:1px solid #c9d6e6"]{background:#163a63}
+body.dark [style*="color:#8a5a00"]{color:#ffd46b!important}
+/* bracket drawing */
+body.dark .frcv .match{background:#163a63;border-color:#3a6595;color:#e8eef7}
+body.dark .frcv .match.ready{background:#1c4675;border-color:#6fb0ff}body.dark .frcv .match.done{background:#163f3a;border-color:#3f9a6a}
+body.dark .frcv .match small,body.dark .frcv .connected-canvas .round-label{color:#a9bcd6}
+body.dark .frcv .slot.win{background:#1f5a3c;color:#eafff0}
+body.dark .frcv .me-hl{background:#7a5c10!important;color:#fff}
+body.dark .frcv .connector-lines path.route-halo{stroke:#0e2747}
+body.dark .frcv .prizebox{background:#2a2a14;border-color:#d9a521;color:#f6e7b8}body.dark .frcv .prizebox h5{color:#ffd46b}
+body.dark .frcv .prizebox .who{color:#e8d9a8}body.dark .frcv .prizebox .who.won{color:#8ff0b0}body.dark .frcv .prizebox .pnote{color:#ffd46b}
+body.dark .spdot{border-color:#fff6}
+.themebtn{background:none!important;border:1px solid #ffffff55!important;color:#fff!important;padding:6px 10px;border-radius:8px}
+</style></head><body><script>try{if(localStorage.getItem('bgch-theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
+<header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub</h1><a href="help.html" style="color:#fff;font-weight:600;text-decoration:none" title="How Club Hub works">❓ Help</a><button type="button" class="themebtn" id="themeBtn" title="Switch light / dark mode" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.getElementById('themeBtn').textContent='☀️ Light'</script><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
 <nav id="nav" class="hidden"></nav>
 <main>
  <section id="signin">
@@ -97,7 +137,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v6.2 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v6.3 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -1152,7 +1192,7 @@ async function livePlayerView(id,opt){
      <select id="pvPick" aria-label="Find your player"><option value="">👤 Find your player…</option>${names.map(n=>`<option ${n===selName?'selected':''}>${esc(n)}</option>`).join('')}</select>
      <button type="button" class="light lb-btn" id="pvClear" ${selName?'':'disabled'} aria-label="Clear player">✕</button>
      ${DIR?`<button type="button" class="light lb-btn" id="dvUndo" ${dirHist.length?'':'disabled'}>↶ Undo</button><a href="${esc(location.pathname)}" class="lb-exit">Exit</a>`:''}
-     <button type="button" class="light lb-btn" id="pvMode">${pvMode==='bracket'?'☰ Columns':'⛶ Bracket'}</button>
+     <button type="button" class="light lb-btn" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️':'🌙'" aria-label="Light or dark mode">${document.body.classList.contains('dark')?'☀️':'🌙'}</button><button type="button" class="light lb-btn" id="pvMode">${pvMode==='bracket'?'☰ Columns':'⛶ Bracket'}</button>
      <button type="button" class="light lb-btn" id="pvOut" aria-label="Zoom out" ${pvMode==='bracket'?'':'hidden'}>−</button>
      <button type="button" class="light lb-btn" id="pvFit" ${pvMode==='bracket'?'':'hidden'}>Fit</button>
      <button type="button" class="light lb-btn" id="pvIn" aria-label="Zoom in" ${pvMode==='bracket'?'':'hidden'}>+</button>
