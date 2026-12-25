@@ -152,14 +152,20 @@ body.live main>p.muted{display:none}
   <div class="hero"><h2>Run your backgammon club and tournaments with ease</h2><p>Brackets, payouts, side pools, club fees, ratings and master points — the tools club directors and tournament runners need, all in one place.</p></div>
   <div class="grid2">
    <div><div id="liveList"></div>
-    <div class="card" style="border-left:6px solid var(--gold)"><div class="row" style="margin:0"><h3 class="grow" style="margin:0">🖨 Free printable brackets</h3><a href="brackets/FRC_Blank_Brackets_4-32.pdf" download><button type="button">⬇ Download the bracket pack (PDF)</button></a></div>
-     <p style="margin:10px 0 6px">No big screen at your venue? Run the night on paper. The pack has a ready-to-print <b>First Round Consolation</b> bracket for every field size from <b>4 to 32 players</b> — one page each, US Letter landscape.</p>
-     <ol class="muted" style="margin:0 0 6px 18px;padding:0;line-height:1.6"><li>Enter your players in Club Hub, or simply number them 1, 2, 3… in sign-up order.</li>
-      <li>Print the page for your player count at <b>Actual size / 100%</b>.</li>
-      <li>Write each player's full name next to their seed number in the wide Opening Round boxes, then write winners forward as matches finish — first names are fine in later rounds.</li>
-      <li>Fill in the prize amounts in the bottom corners and post the sheet where everyone can see it.</li>
-      <li>Directors can enter the results into Club Hub afterwards for ratings and master points.</li></ol>
-     <p class="muted" style="margin:0">Need a bigger field or prefer names printed for you? Directors can print any bracket from 4–64 players, with names and prize amounts, from the tournament's Bracket tab. <a href="#" id="blankBr">Print a single blank bracket</a></p></div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Club directory</h3><input type="search" id="dirSearch" placeholder="Search by name or city…"></div><div id="directory" class="muted">Loading clubs…</div></div></div>
+    <div class="card" style="border-left:6px solid var(--gold)"><h3 style="margin:0 0 6px">🖨 Free printable brackets</h3>
+     <p style="margin:0 0 12px">No big screen at your venue? Run the night on paper with a <b>First Round Consolation</b> bracket designed for handwriting — big boxes for names, prize amounts in the corners, US Letter landscape. Pick whichever way suits your night:</p>
+     <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+      <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2)"><b>1 · Blank Bracket Pack</b>
+       <p class="muted" style="margin:6px 0 10px">Print a stack ahead of time — one page for every field size from 4 to 32 players. On the night, enter your players in Club Hub and tap <b>Roll seeds</b> (or use any randomizer), then write the names into the wide Opening Round boxes in that order.</p>
+       <a href="brackets/FRC_Blank_Brackets_4-32.pdf" download><button type="button">⬇ Download the pack (PDF)</button></a></div>
+      <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2)"><b>2 · Pre-filled bracket</b>
+       <p class="muted" style="margin:6px 0 10px">Have a printer on site, or know your players ahead of time? Directors enter the players in Club Hub, tap <b>Roll seeds</b> to shuffle, then use <b>🖨 Print bracket</b> on the tournament's Bracket tab — names, match lengths and prize amounts come out already filled in.</p>
+       <span class="muted" style="font-size:.8rem">Director sign-in required</span></div>
+      <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2)"><b>3 · Single bracket on demand</b>
+       <p class="muted" style="margin:6px 0 10px">Need just one sheet, or a field bigger than 32? Generate a blank bracket for any size from 4 to 64 players and print it straight away (11×17 paper above 32 players).</p>
+       <button type="button" class="light" id="blankBr">🖨 Make a blank bracket</button></div>
+     </div>
+     <p class="muted" style="margin:12px 0 0">Tips: print at <b>Actual size / 100%</b>. Write winners forward as matches finish — first names are fine after the Opening Round. Directors can enter the results into Club Hub afterwards for Hub Ratings and master points.</p></div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Club directory</h3><input type="search" id="dirSearch" placeholder="Search by name or city…"></div><div id="directory" class="muted">Loading clubs…</div></div></div>
    <div>
     <div class="card"><h3 style="margin-top:0">Director sign in</h3><p class="muted">Already a director or administrator? Sign in to your dashboard.</p>
      <button id="login" class="sso" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Sign in with Google</span></button>
@@ -175,7 +181,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v7.7 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v7.8 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
