@@ -23,7 +23,7 @@ code{background:#eef3f9;padding:1px 5px;border-radius:5px}
 <a href="#overview">Overview</a><a href="#directors">Directors &amp; sign-in</a><a href="#clubs">Clubs &amp; series</a><a href="#players">Players &amp; duplicates</a>
 <a href="#rating">Hub Rating</a><a href="#frc">First Round Consolation</a><a href="#seeding">Seeding &amp; byes</a><a href="#money">Fees &amp; prize pool</a>
 <a href="#payouts">Payouts</a><a href="#pools">Side pools</a><a href="#free">Free play</a><a href="#points">Master points</a>
-<a href="#running">Running a tournament</a><a href="#views">Player link &amp; director view</a><a href="#privacy">Privacy &amp; records</a></nav>
+<a href="#summary">Summary &amp; sharing</a> <a href="#running">Running a tournament</a><a href="#views">Player link &amp; director view</a><a href="#privacy">Privacy &amp; records</a></nav>
 <main>
 
 <section id="overview"><h2>Overview</h2>
@@ -47,7 +47,8 @@ code{background:#eef3f9;padding:1px 5px;border-radius:5px}
 <table><tr><th>Series setting</th><th>What it does</th></tr>
 <tr><td>Name &amp; when it plays</td><td>Shown on the club's directory card.</td></tr>
 <tr><td>Master points (default)</td><td>Whether its tournaments count toward the series points race. Each tournament can still opt out (e.g. special events).</td></tr>
-<tr><td>Rated (default)</td><td>Whether its results update the club's Hub Rating.</td></tr></table>
+<tr><td>Rated (default)</td><td>Whether its results update the club's Hub Rating.</td></tr>
+<tr><td>Match lengths</td><td>Points per match for the Opening round &amp; Main, and for Consolation (standard 7 and 5). Shown on every bracket; each tournament can adjust them before play starts. Longer matches move Hub Ratings more.</td></tr></table>
 <p>When creating a tournament, fees and side pools are pre-filled from the last tournament in the same series (then the club, then your own).</p></section>
 
 <section id="players"><h2>Players &amp; duplicates</h2>
@@ -70,6 +71,7 @@ code{background:#eef3f9;padding:1px 5px;border-radius:5px}
 <ol><li><b>Opening round:</b> players are paired in seed order (1 v 2, 3 v 4 …).</li>
 <li>Opening winners go into the <b>Main</b> bracket; opening losers go into the <b>Consolation</b> bracket.</li>
 <li>Main and Consolation are single-elimination and advance independently as results come in.</li></ol>
+<p>Match lengths are shown on every round heading, e.g. <i>MAIN · ROUND 2 · 7 pts</i> and <i>CONSOLATION · ROUND 1 · 5 pts</i> (the Opening round uses the Main length).</p>
 <p>On the bracket, <span style="color:#2163a5"><b>blue solid</b></span> lines are Main, <span style="color:#aa542d"><b>orange dashed</b></span> lines are Consolation, and <span style="color:#7840b2"><b>purple dotted</b></span> lines are the conditional first-loss entry. Tap any match to highlight where its players came from and where they go next.</p>
 <p>Bracket layouts are validated for 4–32 players; odd fields from 5 to 31 use placements proven to minimise waiting. Fields up to 64 are supported.</p></section>
 
@@ -113,6 +115,13 @@ code{background:#eef3f9;padding:1px 5px;border-radius:5px}
 <p>Wins drive the race, bigger fields are worth a little more because there are more rounds, and regular attendance adds up. Example, 12 players: champion 18, runner-up 13, Consolation winner 10, one Consolation win 3, two losses 1.</p>
 <div class="note"><b>Coming soon:</b> master-point standings, Player of the Month and Player of the Year per series.</div></section>
 
+<section id="summary"><h2>Event summary, finalizing &amp; sharing</h2>
+<p>Every started tournament has a <b>Summary</b> tab listing each player's finish, win–loss record, master points earned (with the breakdown) and Hub Rating before → after.</p>
+<p>Until the tournament is finalized, the rating changes are only a <b>preview</b>. When the tournament is complete and you've checked the results, click <b>Finalize &amp; apply Hub Ratings</b>. This saves the new ratings for every club member who played, updates the public rankings, and <b>locks the results for good</b> — no more corrections. Finalize tournaments in the order they were played.</p>
+<p>Players who are not members of the club are shown as unrated, and their matches don't change anyone's rating. Imported ratings count as established (experienced) ratings; brand-new players at the default 1500 move faster in their first events, as in FIBS.</p>
+<p>Master points need no finalizing: the club page's <b>Master points</b> tab adds them up from completed tournaments, by series, year and month.</p>
+<p><b>Share results image</b> makes a picture of the winners, side pool winners and (after finalizing) the biggest rating gains, in square, tall (Stories) or wide format. Download it, share it from a phone, or copy a text version. Prize amounts are hidden unless you tick “Show prize amounts”.</p>
+</section>
 <section id="running"><h2>Running a tournament</h2>
 <ol><li><b>New tournament:</b> name, date, club, series, master points / rated, fees and pools.</li>
 <li><b>Players &amp; seeds:</b> add players with the search box (club members ★ first), mark Paid / Free play / pools, roll seeds.</li>

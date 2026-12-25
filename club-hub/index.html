@@ -97,13 +97,14 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v5.8 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v6.0 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
 <script src="engines/first-round-consolation.js"></script>
 <script src="engines/tournament-money.js"></script>
 <script src="engines/first-round-consolation-view.js"></script>
+<script src="engines/club-stats.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,OAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
@@ -135,7 +136,7 @@ const loadAudit=()=>safe(async()=>docsOf(await getDocs(query(collection(db,'audi
 // starts at 1500 marked 'default' (an import can replace it); 'play' ratings are locked by the rules.
 const DEFAULT_RATING=1500;
 const defaultRating=()=>({rating:DEFAULT_RATING,ratingSource:'default',ratingAt:serverTimestamp()});
-const keepRating=m=>m&&m.rating!=null?{rating:m.rating,ratingSource:m.ratingSource||'',ratingAt:m.ratingAt||null}:defaultRating();
+const keepRating=m=>m&&m.rating!=null?{rating:m.rating,ratingSource:m.ratingSource||'',ratingAt:m.ratingAt||null,...(m.ratingExp!=null?{ratingExp:m.ratingExp}:{}),...(m.ratingTournament?{ratingTournament:m.ratingTournament}:{})}:defaultRating();
 const myClubIds=()=>(grant?.clubIds||[]).filter(x=>typeof x==='string'&&x.trim());
 
 // ================= Writes (always with an audit entry) =================
@@ -298,11 +299,29 @@ async function seriesManager(host,club){
 }
 
 // ================= Public rankings snapshot (names + Hub Ratings only) =================
+// ---- Hub Rating = starting rating (imported or default 1500) replayed through every completed, rated
+// tournament of the club in date order. Nothing is stored: correcting an old result re-calculates everything after it.
+const tKey=t=>(t.date||'')+'|'+String(t.createdAt?.toMillis?t.createdAt.toMillis():0).padStart(15,'0');
+const fmtR=r=>r==null?null:Math.round(r*100)/100;
+async function clubRatingHistory(clubId,memList,beforeT){
+ const ml=memList||(await loadMembers(clubId)).data||[];
+ const tr=await safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('clubId','==',clubId),limit(1000)))));
+ let list=(tr.ok?tr.data:[]).filter(t=>t.status==='complete'&&t.rated&&FORMATS[t.format]).sort((a,b)=>tKey(a).localeCompare(tKey(b)));
+ if(beforeT)list=list.filter(t=>t.id!==beforeT.id&&tKey(t)<tKey(beforeT));
+ const cur={};ml.forEach(m=>{const pid=m.playerId||m.id;cur[pid]={r:m.rating!=null?+m.rating:DEFAULT_RATING,exp:ClubStats.startExp(m),events:0,base:m.rating??null,src:m.ratingSource||''}});
+ const perT={};
+ for(const t of list){try{const D=tDerive({...t,money:TournamentMoney.withDefaults(t.money),results:t.results||{}});if(!D.sum)continue;
+  const start={};t.players.forEach((p,i)=>{const c=cur[p.pid];if(c)start[i]={r:c.r,exp:c.exp}});
+  const rt=ClubStats.rateTournament(D.state,D.sum.v,start,lenOf(t));perT[t.id]=rt;
+  Object.entries(rt).forEach(([i,x])=>{const c=cur[t.players[i].pid];c.r=x.after;c.exp=x.exp;c.events++})}catch(e){console.warn('rating replay skipped',t.id,e)}}
+ return {cur,perT,count:list.length};
+}
 async function publishRankings(clubId){
  if(!clubId)return;
  const [m,p]=await Promise.all([loadMembers(clubId),loadPlayers()]);if(!m.ok||!p.ok)return;
  const byId=Object.fromEntries(p.data.map(x=>[x.id,x]));
- const rows=m.data.filter(x=>x.status!=='inactive'&&byId[x.playerId||x.id]).map(x=>({n:pName(byId[x.playerId||x.id]),r:x.rating??null,s:x.ratingSource||''}))
+ const H=await clubRatingHistory(clubId,m.data);
+ const rows=m.data.filter(x=>x.status!=='inactive'&&byId[x.playerId||x.id]).map(x=>{const c=H.cur[x.playerId||x.id];return {n:pName(byId[x.playerId||x.id]),r:c&&c.events?fmtR(c.r):x.rating??null,s:c&&c.events?'play':x.ratingSource||''}})
   .sort((a,b)=>(b.r??-1)-(a.r??-1)||a.n.localeCompare(b.n));
  const b=writeBatch(db);b.set(doc(db,'clubs',clubId,'public','rankings'),{rows,updatedBy:me.uid,updatedAt:serverTimestamp()});
  try{await b.commit()}catch(e){console.warn('rankings not published',e)}
@@ -335,7 +354,8 @@ async function roster(host,club){
  const [m,p]=await Promise.all([loadMembers(club.id),loadPlayers()]);
  const players=p.ok?p.data:[];const byId=Object.fromEntries(players.map(x=>[x.id,x]));
  if(!m.ok){host.innerHTML=`<div class="card"><h2>${esc(club.name||club.id)}</h2>${errBox(m)}</div>`;return}
- const members=m.data.map(x=>({...x,playerId:x.playerId||x.id}));const inClub=new Set(members.map(x=>x.playerId));
+ const H=await clubRatingHistory(club.id,m.data);
+ const members=m.data.map(x=>{const pid=x.playerId||x.id,c=H.cur[pid];return {...x,playerId:pid,start:x.rating??null,live:c&&c.events?fmtR(c.r):null,events:c?c.events:0}});const inClub=new Set(members.map(x=>x.playerId));
  const reload=()=>roster(host,club);
  // Create the club's public rankings copy the first time a director opens a roster that doesn't have one yet.
  safe(async()=>{const d=await getDoc(doc(db,'clubs',club.id,'public','rankings'));if(!d.exists())await publishRankings(club.id)});
@@ -347,7 +367,7 @@ async function roster(host,club){
  const newPlayer=()=>playerForm(null,players,reload,club.id);
  host.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(club.name||club.id)} · roster (${members.filter(x=>x.status!=='inactive').length} active)</h2><span id="addM"></span></div><div id="mtab"></div></div>`;
  $('addM').innerHTML=act('+ Add existing player',addMember,'light')+' '+act('+ New player',newPlayer,'')+' '+act('Bulk add',()=>bulkImport(club.id,reload),'light');bindActions($('addM'));
- searchTable($('mtab'),members.sort((a,b)=>(b.rating??-1)-(a.rating??-1)),[['Player',r=>esc(byId[r.playerId]?pName(byId[r.playerId]):r.playerId)],['Hub Rating',r=>r.rating!=null?`<b>${r.rating}</b>${r.ratingSource==='play'?' <span class="muted" title="Updated through match play">🔒</span>':r.ratingSource==='import'?' <span class="muted" title="Starting rating from an import">(imported)</span>':r.ratingSource==='default'?' <span class="muted" title="Standard starting rating — no rating was imported for this player yet">(default)</span>':''}`:'<span class="muted">—</span>'],['City',r=>esc(byId[r.playerId]?.city||'')],['Joined',r=>esc(r.joinedAt?.toDate?r.joinedAt.toDate().toLocaleDateString():'—')],['Status',r=>statusBadge(r.status)],
+ searchTable($('mtab'),members.sort((a,b)=>((b.live??b.rating)??-1)-((a.live??a.rating)??-1)),[['Player',r=>esc(byId[r.playerId]?pName(byId[r.playerId]):r.playerId)],['Hub Rating',r=>r.live!=null?`<b>${r.live}</b> <span class="muted" title="Calculated from the starting rating ${r.start??DEFAULT_RATING} through ${r.events} rated tournament(s)">(${r.events} event${r.events===1?'':'s'})</span>`:r.rating!=null?`<b>${r.rating}</b>${r.ratingSource==='import'?' <span class="muted" title="Starting rating from an import">(imported)</span>':r.ratingSource==='default'?' <span class="muted" title="Standard starting rating — no rating was imported for this player yet">(default)</span>':''}`:'<span class="muted">—</span>'],['City',r=>esc(byId[r.playerId]?.city||'')],['Joined',r=>esc(r.joinedAt?.toDate?r.joinedAt.toDate().toLocaleDateString():'—')],['Status',r=>statusBadge(r.status)],
   ['',r=>r.status==='inactive'?act('Reactivate',()=>setStatus(r,'active')):act('Deactivate',()=>setStatus(r,'inactive'))]],'No members yet.');
 }
 async function clubsView(v){
@@ -638,10 +658,13 @@ function tDerive(t){
  return {E,state,sum,money,n,err};
 }
 async function saveT(extraAudit){
+ const wasStatus=saveT._last&&saveT._last.id===Tid?saveT._last.status:null;
  const data={...T,updatedBy:me.uid,updatedAt:serverTimestamp()};delete data.id;delete data._series;
  const b=writeBatch(db);b.set(tRef(Tid),data);
  if(extraAudit)b.set(doc(collection(db,'auditEvents')),{action:extraAudit.action,target:'tournaments/'+Tid,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:clean(extraAudit.before||null),after:clean(extraAudit.after||{name:T.name})});
  try{await b.commit()}catch(e){toast('Could not save: '+why(e));throw e}
+ if(T.rated&&T.clubId&&(T.status==='complete'||wasStatus==='complete'))publishRankings(T.clubId);
+ saveT._last={id:Tid,status:T.status};
 }
 // Last-used money settings: the most recent tournament of this format for the chosen club
 // (by any of its directors), otherwise this director's most recent one. Falls back to the standard defaults.
@@ -720,10 +743,10 @@ async function renderTournament(){
   </div>
   <nav class="card" style="padding:0 12px;display:flex;gap:4px;flex-wrap:wrap" id="tTabs"></nav><div id="tBody"></div>`;
  $('tTop').innerHTML=act('← Back',()=>{T=null;buildNav()},'light')+' '+act('Settings',tSettings,'light');
- $('tTabs').innerHTML=[['players','Players & seeds'],['bracket','Bracket'],['money','Payouts & fees']].map(([k,l])=>`<button type="button" class="${tTab===k?'active':''}" style="background:none;color:#18304e;border-radius:0;border-bottom:3px solid ${tTab===k?'#2368b5':'transparent'};padding:12px 14px" data-ttab="${k}">${l}</button>`).join('');
+ $('tTabs').innerHTML=[['players','Players & seeds'],['bracket','Bracket'],['money','Payouts & fees'],...(T.status!=='draft'?[['summary','Summary']]:[])].map(([k,l])=>`<button type="button" class="${tTab===k?'active':''}" style="background:none;color:#18304e;border-radius:0;border-bottom:3px solid ${tTab===k?'#2368b5':'transparent'};padding:12px 14px" data-ttab="${k}">${l}</button>`).join('');
  $('tTabs').querySelectorAll('[data-ttab]').forEach(b=>b.onclick=()=>{tTab=b.dataset.ttab;renderTournament()});
  const body=$('tBody');
- if(tTab==='players')await tPlayersView(body,D);else if(tTab==='bracket')tBracketView(body,D,false);else tMoneyView(body,D,false);
+ if(tTab==='players')await tPlayersView(body,D);else if(tTab==='bracket')tBracketView(body,D,false);else if(tTab==='summary')await tSummaryView(body,D,false);else tMoneyView(body,D,false);
  bindActions(v);
 }
 // ---- Players & seeds ----
@@ -774,7 +797,7 @@ async function tRollSeeds(){
 }
 async function tAddPlayers(){
  const p=await loadPlayers();let all=p.ok?p.data.filter(x=>x.status!=='inactive'):[];
- let members=new Map();if(T.clubId){const m=await loadMembers(T.clubId);if(m.ok)m.data.forEach(x=>{if(x.status!=='inactive')members.set(x.playerId||x.id,x)})}
+ let members=new Map();if(T.clubId){const m=await loadMembers(T.clubId);if(m.ok){const H=await clubRatingHistory(T.clubId,m.data);m.data.forEach(x=>{const c=H.cur[x.playerId||x.id];if(x.status!=='inactive')members.set(x.playerId||x.id,{...x,rating:c&&c.events?fmtR(c.r):x.rating})})}}
  const inT=new Set(T.players.map(x=>x.pid)),picked=[];
  const f=$('dlgForm');
  f.innerHTML=`<h3>Add players to ${esc(T.name)}</h3>
@@ -873,7 +896,7 @@ function tBracketView(body,D,readOnly){
    return `<div style="border:1px solid #c9d6e6;border-radius:9px;padding:6px;margin-bottom:8px;${cls2}"><div class="muted" style="font-size:.75rem">${esc(id)}${m.bye?' · bye':m.ready?' · ready':m.state==='done'?' · complete':' · waiting'}</div>${line(m.a,nd.a)}${line(m.b,nd.b)}</div>`}).join('')}</div>`).join('')}</div></div>`};
  const sm=D.sum;
  const unpaidL=T.players.map((p,i)=>({p,i})).filter(x=>!T.money.paid[x.i]);
- body.innerHTML=`${!readOnly&&T.status!=='draft'&&unpaidL.length?`<div class="dup" style="margin-bottom:12px"><b>${unpaidL.length} player${unpaidL.length>1?'s':''} still unpaid:</b> ${unpaidL.map(x=>esc(x.p.name)).join(', ')} — <a href="#" data-gopaid>mark as paid</a></div>`:''}${readOnly?'':`<div class="card"><div class="row"><div class="grow muted">${T.status==='draft'?'Preview — results can be entered once the tournament is started.':T.status==='complete'?'Tournament complete. A wrong result can still be corrected →':`${sm.ready.length} match(es) ready. Click “Won” next to the winner.`}</div><span id="tbBtns"></span></div></div>`}
+ body.innerHTML=`${!readOnly&&T.status!=='draft'&&unpaidL.length?`<div class="dup" style="margin-bottom:12px"><b>${unpaidL.length} player${unpaidL.length>1?'s':''} still unpaid:</b> ${unpaidL.map(x=>esc(x.p.name)).join(', ')} — <a href="#" data-gopaid>mark as paid</a></div>`:''}${readOnly?'':`<div class="card"><div class="row"><div class="grow muted">${T.status==='draft'?'Preview — results can be entered once the tournament is started.':T.status==='complete'?'Tournament complete. A wrong result can still be corrected — ratings re-calculate automatically →':`${sm.ready.length} match(es) ready. Click “Won” next to the winner.`}</div><span id="tbBtns"></span></div></div>`}
   ${bracketMode==='connected'&&globalThis.FRCView?`<div class="card"><div class="row"><h3 class="grow" style="margin:0">Consolation ← Opening Round → Main</h3>${spLegend(T)} &nbsp; <a href="#" data-bmode="columns">Simple columns view</a></div><div id="frcConn" style="margin-top:8px"></div></div>`:`<div class="row" style="justify-content:flex-end;margin-bottom:6px">${globalThis.FRCView?'<a href="#" data-bmode="connected">Connected bracket view</a>':''}</div>${stage('O','Opening round')}${stage('M','Main')}${stage('C','Consolation')}`}
   <div class="card"><h3 style="margin-top:0">Player records</h3>${table(T.players.map((p,i)=>({p,i})),[['Seed',r=>r.i+1],['Player',r=>esc(r.p.name)+spDots(T,r.i)],['Won',r=>sm.w[r.i]],['Lost',r=>sm.l[r.i]],['Byes',r=>sm.byes[r.i]],['Status',r=>esc(sm.status[r.i])]])}</div>`;
  if(!readOnly){
@@ -964,6 +987,93 @@ function tMoneyView(body,D,readOnly){
  body.querySelectorAll('[data-paidout]').forEach(c=>c.onchange=()=>{const i=+c.dataset.paidout;T.money.paidOut=T.money.paidOut||{};if(c.checked)T.money.paidOut[i]=true;else delete T.money.paidOut[i];saveT()});
  if(!readOnly&&$('feeSub'))$('feeSub').onchange=e=>{T.money.feesSubmitted=e.target.checked;T.money.feesSubmittedAt=e.target.checked?new Date().toISOString():null;T.money.feesSubmittedAmt=e.target.checked?f.net:0;saveT({action:'tournament.fees.'+(e.target.checked?'submitted':'unsubmitted'),after:{name:T.name,amount:f.net}}).then(renderTournament)};
 }
+// ---- Event summary: finish, master points, Hub Rating changes; Finalize; share image ----
+const RANK_LABEL=(D,i)=>{const P=D.sum.placing,s=D.sum;if(P.main1===i)return '🥇 Main winner';if(P.main2===i)return '🥈 Main runner-up';if(P.cons1===i)return '🏅 Consolation winner';if(P.cons2===i)return 'Consolation runner-up';
+ const rM=s.reach.M[i],rC=s.reach.C[i];if(rM!=null&&rM>=0)return 'Main round '+(rM+1);if(rC!=null&&rC>=0)return 'Consolation round '+(rC+1);return 'Opening round'};
+const finishOrder=(D,i)=>{const P=D.sum.placing;if(P.main1===i)return 1000;if(P.main2===i)return 900;if(P.cons1===i)return 800;const rM=D.sum.reach.M[i],rC=D.sum.reach.C[i];return (rM!=null&&rM>=0?500+rM*10:0)+(rC!=null&&rC>=0?100+rC*10:0)+D.sum.w[i]};
+async function eventStats(D){
+ const mp=T.masterPoints&&D.sum?ClubStats.masterPoints(D.state,D.sum,T._series&&T._series.mpSettings):null;
+ let rate=null,note='';
+ if(T.rated&&T.clubId&&D.sum){const r=await loadMembers(T.clubId);
+  if(r.ok){const H=await clubRatingHistory(T.clubId,r.data,T);const start={};
+   T.players.forEach((p,i)=>{const c=H.cur[p.pid];if(c)start[i]={r:c.r,exp:c.exp}});
+   rate=ClubStats.rateTournament(D.state,D.sum.v,start,lenOf(T));
+   Object.values(rate).forEach(x=>{x.before=fmtR(x.before)})}
+  else note='Could not load club ratings: '+why(r.error)}
+ return {mp,rate,note};
+}
+async function tSummaryView(body,D,readOnly){
+ if(!D.sum){body.innerHTML='<div class="card muted">The summary appears once the tournament has started.</div>';return}
+ body.innerHTML='<div class="card muted">Working out points and ratings…</div>';
+ const S=await eventStats(D),done=T.status==='complete';
+ const rows=T.players.map((p,i)=>({p,i,o:finishOrder(D,i)})).sort((a,b)=>b.o-a.o||a.i-b.i);
+ const fmtD=d=>d==null?'':`<b style="color:${d>0?'#2e7d32':d<0?'#b3261e':'#555'}">${d>0?'+':''}${d.toFixed(2)}</b>`;
+ const ratingCol=T.rated?[['Hub Rating',r=>{const x=S.rate&&S.rate[r.i];return x?`${x.before.toFixed(2)} → ${x.after.toFixed(2)} ${fmtD(x.delta)}`:'<span class="muted">not rated (not a club member)</span>'}]]:[];
+ const mpCol=S.mp?[['Master points',r=>{const x=S.mp[r.i];return `<b>${x.total}</b> <span class="muted" style="font-size:.85em">(${[`${x.play} played`,x.mainWins?`${x.mainWins} Main win${x.mainWins>1?'s':''}`:'',x.consWins?`${x.consWins} Cons win${x.consWins>1?'s':''}`:'',...x.bonusFor].filter(Boolean).join(' · ')})</span>`}]]:[];
+ const status=T.rated?(done?'<p class="muted">These rating changes count as soon as the tournament is complete. If a result is corrected later, this tournament and every later one are re-calculated automatically.</p>':'<div class="dup">Preview so far — the changes count once the tournament is complete.</div>'):'';
+ body.innerHTML=`<div class="card"><div class="row"><h3 class="grow" style="margin:0">📊 Event summary</h3>${done?act('📣 Share results image',()=>shareModal(D,S),''):''}</div>
+  ${S.note?`<p class="err">${esc(S.note)}</p>`:''}${status}
+  ${!T.masterPoints&&!T.rated?'<p class="muted">This tournament earns no master points and is unrated.</p>':''}
+  ${table(rows,[['Finish',r=>esc(RANK_LABEL(D,r.i))],['Player',r=>`<b>${esc(r.p.name)}</b>`],['W–L',r=>`${D.sum.w[r.i]}–${D.sum.l[r.i]}`],...mpCol,...ratingCol])}
+  ${S.mp?'<p class="muted">Master points: 1 for playing, 3 per Main win (Opening round counts as Main), 2 per Consolation win, +5 Main winner, +3 Main runner-up, +3 Consolation winner. Byes earn nothing.</p>':''}
+  ${T.rated?`<p class="muted">Hub Rating uses the FIBS formula, match by match in round order, with ${esc(lenText(T))}.</p>`:''}</div>`;
+ bindActions(body);
+}
+// ---- Share image (square / tall / wide) ----
+function shareSvgHub(D,S,fmt,showAmt){
+ const W=fmt==='wide'?1200:1080,H=fmt==='tall'?1920:fmt==='wide'?630:1080,wide=fmt==='wide',sc=wide?0.62:1;
+ const x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const M=D.money,P=D.sum.placing,pn=i=>i==null?'—':T.players[i]?.name||'?';
+ const amt=lbl=>{if(!showAmt)return '';const p=M.main.prizes.find(z=>z.label===lbl);return p&&p.players&&p.players.length?money$(p.each):''};
+ const lines=[['🥇','Main Champion',pn(P.main1),amt(M.main.prizes[0]?.label)],['🥈','Main Runner-up',pn(P.main2),amt(M.main.prizes[1]?.label)],['🏅','Consolation Champion',pn(P.cons1),amt(M.main.prizes[2]?.label)]];
+ const m=M.m,side=[];
+ if(m.spAFee>0&&M.spA.collect)side.push([SP_COLORS.spA[0],'Side Pool A',M.spA.collect.map(pn).join(' & '),showAmt?money$(M.spA.pool):'']);
+ if(m.spBFee>0&&M.spB.collect)side.push([SP_COLORS.spB[0],'Side Pool B',M.spB.collect.map(pn).join(' & '),showAmt?money$(M.spB.pool):'']);
+ if(m.r2spFee>0&&M.r2.sides)for(const k of ['W','L']){const sd=M.r2.sides[k];if(sd&&sd.collect)side.push([SP_COLORS.r2sp[0],'Round 2 SP · '+(k==='W'?'winners':'losers'),sd.collect.map(pn).join(' & '),showAmt?money$(sd.share):''])}
+ let movers=[];if(S.rate&&T.status==='complete')movers=Object.entries(S.rate).filter(([,r])=>r.delta>0).sort((a,b)=>b[1].delta-a[1].delta).slice(0,3);
+ const sub=[T._series?.name,T.date,`${D.n} players`,lenText(T)].filter(Boolean).join('  ·  ');
+ let y=wide?70:fmt==='tall'?240:120;const out=[];
+ const cx=W/2,t=(yy,s,txt,opt='')=>out.push(`<text x="${cx}" y="${yy}" text-anchor="middle" font-size="${s}" ${opt}>${x(txt)}</text>`);
+ t(y,30*sc+6,'BACKGAMMON CLUB HUB','fill="#d9a521" letter-spacing="6" font-weight="700"');y+=72*sc+10;
+ t(y,60*sc+8,T.name,'fill="#fff" font-weight="800"');y+=52*sc+6;t(y,28*sc+4,sub,'fill="#b9cbe4"');y+=(wide?40:90);
+ const rowH=wide?92:fmt==='tall'?150:130;
+ lines.forEach(([ic,lab,name,a],k)=>{const big=k===0;const bx=wide?90:80,bw=W-bx*2,bh=rowH-18;
+  out.push(`<rect x="${bx}" y="${y}" width="${bw}" height="${bh}" rx="18" fill="${big?'#d9a521':'#ffffff'}" fill-opacity="${big?1:0.1}" stroke="#d9a521" stroke-opacity="${big?0:0.6}"/>`);
+  out.push(`<text x="${bx+30}" y="${y+bh/2+16*sc}" font-size="${48*sc}">${ic}</text>`);
+  out.push(`<text x="${bx+110*sc+10}" y="${y+bh*0.38}" font-size="${24*sc+2}" fill="${big?'#183e6c':'#d9a521'}" font-weight="700" letter-spacing="2">${x(lab.toUpperCase())}</text>`);
+  out.push(`<text x="${bx+110*sc+10}" y="${y+bh*0.8}" font-size="${(big?50:42)*sc}" fill="${big?'#10294a':'#fff'}" font-weight="800">${x(name)}</text>`);
+  if(a)out.push(`<text x="${bx+bw-30}" y="${y+bh*0.66}" text-anchor="end" font-size="${40*sc}" fill="${big?'#10294a':'#d9a521'}" font-weight="800">${x(a)}</text>`);
+  y+=rowH});
+ y+=wide?6:20;
+ side.forEach(([col,lab,name,a])=>{const fs=wide?20:28;out.push(`<circle cx="${wide?110:105}" cy="${y-fs*0.35}" r="${fs*0.4}" fill="${col}"/>`);
+  out.push(`<text x="${wide?130:130}" y="${y}" font-size="${fs}" fill="#dfe8f5"><tspan font-weight="700">${x(lab)}:</tspan> ${x(name)}</text>`);
+  if(a)out.push(`<text x="${W-(wide?90:80)}" y="${y}" text-anchor="end" font-size="${fs}" fill="#d9a521" font-weight="700">${x(a)}</text>`);y+=wide?32:48});
+ if(movers.length&&!wide){y+=30;t(y,30,'📈 Biggest Hub Rating gains','fill="#d9a521" font-weight="700"');y+=50;
+  movers.forEach(([i,r])=>{t(y,30,`${pn(+i)}  +${r.delta.toFixed(1)}  (${r.after.toFixed(0)})`,'fill="#fff"');y+=44})}
+ out.push(`<text x="${cx}" y="${H-(wide?24:50)}" text-anchor="middle" font-size="${wide?18:24}" fill="#8fa8cc">bgclubhub.com</text>`);
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+ <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4d85"/><stop offset="1" stop-color="#0e2747"/></linearGradient></defs>
+ <rect width="${W}" height="${H}" fill="url(#bg)"/><rect x="16" y="16" width="${W-32}" height="${H-32}" rx="26" fill="none" stroke="#d9a521" stroke-width="5"/>${out.join('')}</svg>`;
+}
+function shareText(D,S,showAmt){const M=D.money,P=D.sum.placing,pn=i=>i==null?'—':T.players[i]?.name||'?',a=k=>{const p=M.main.prizes[k];return showAmt&&p&&p.players&&p.players.length?' ('+money$(p.each)+')':''};
+ return [`🎲 ${T.name}${T._series?' — '+T._series.name:''}`,`${T.date||''} · ${D.n} players · ${lenText(T)}`,'',`🥇 Main: ${pn(P.main1)}${a(0)}`,`🥈 Runner-up: ${pn(P.main2)}${a(1)}`,`🏅 Consolation: ${pn(P.cons1)}${a(2)}`,'',`Full bracket: ${location.origin+location.pathname}?t=${Tid}`].join('\n')}
+function shareModal(D,S){let fmt='square',amt=false;
+ const o=document.createElement('div');o.className='tc-ov';document.body.appendChild(o);
+ const draw=()=>{o.innerHTML=`<div class="tc-box" style="max-width:760px;width:94vw;text-align:left"><div class="row"><h3 class="grow" style="margin:0">📣 Share results</h3><button type="button" class="light" data-x>✕</button></div>
+  <div class="row" style="margin:10px 0;gap:6px;flex-wrap:wrap">${[['square','Square (Instagram/Facebook)'],['tall','Tall (Stories)'],['wide','Wide (link post)']].map(([k,l])=>`<button type="button" class="${fmt===k?'':'light'}" data-f="${k}">${l}</button>`).join('')}
+   <label style="margin:0 0 0 8px"><input type="checkbox" id="shAmt" ${amt?'checked':''}> Show prize amounts</label></div>
+  <div style="text-align:center;background:#eef2f7;border-radius:10px;padding:8px"><img id="shImg" style="max-width:100%;max-height:55vh" alt="Results image preview"></div>
+  <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button type="button" data-dl>⬇ Download picture</button>${navigator.share?'<button type="button" data-sh>Share…</button>':''}<button type="button" class="light" data-tx>Copy text</button></div></div>`;
+  const svg=shareSvgHub(D,S,fmt,amt);o.querySelector('#shImg').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  o.querySelector('[data-x]').onclick=()=>o.remove();o.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fmt=b.dataset.f;draw()});
+  o.querySelector('#shAmt').onchange=e=>{amt=e.target.checked;draw()};
+  const png=()=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),m=svg.match(/width="(\d+)" height="(\d+)"/);c.width=+m[1];c.height=+m[2];c.getContext('2d').drawImage(im,0,0);c.toBlob(res,'image/png')};im.onerror=rej;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+  const fname=(T.name||'results').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')+'_'+fmt+'.png';
+  o.querySelector('[data-dl]').onclick=async()=>{const b=await png();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+  const sh=o.querySelector('[data-sh]');if(sh)sh.onclick=async()=>{const b=await png();const f=new File([b],fname,{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:shareText(D,S,amt)});else await navigator.share({text:shareText(D,S,amt)})}catch(e){}};
+  o.querySelector('[data-tx]').onclick=()=>navigator.clipboard.writeText(shareText(D,S,amt)).then(()=>toast('Text copied'));
+ };draw();o.onclick=e=>{if(e.target===o)o.remove()};
+}
 // ---- Lists ----
 async function tournamentsTable(list){
  return table(list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')),[['Date',t=>esc(t.date||'')],['Name',t=>esc(t.name)],['Format',t=>esc(FORMATS[t.format]?.label||t.format)],['Players',t=>(t.players||[]).length],['Status',t=>statusBadgeT(t.status)],['',t=>act('Open',()=>openTournament(t.id))]],'No tournaments yet.');
@@ -978,21 +1088,30 @@ async function clubPublicView(cid,tabName){
   safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('clubId','==',cid),where('status','in',['inprogress','complete']),limit(500)))))]);
  if(!c.ok||!c.data){v.innerHTML=`<div class="card">This club isn't listed in the directory. <a href="${esc(location.pathname)}">Back to Club Hub</a></div>`;return}
  const club=c.data,series=(ser.ok?ser.data:[]).filter(x=>x.status!=='inactive'),sName=Object.fromEntries(series.map(x=>[x.id,x.name]));
- let tab=tabName==='tournaments'?'tournaments':'rankings',sf='';
+ let tab=['tournaments','mp'].includes(tabName)?tabName:'rankings',sf='';const yr0=String(new Date().getFullYear());let mpYear=yr0,mpMonth='';
  const draw=()=>{
   let body='';
   if(tab==='rankings'){const rows=(rk.ok&&rk.data?rk.data.rows:[])||[];let rank=0,prev=null;
    body=rows.length?`<p class="muted">Hub Rating for ${esc(club.name)} — one rating per player for the whole club. <span title="Standard starting rating until a real rating is imported or earned">(default)</span> = starting rating of 1500.</p>`+table(rows.map((x,i)=>{if(x.r!==prev){rank=i+1;prev=x.r}return {...x,rank}}),[['#',x=>x.r==null?'':x.rank],['Player',x=>`<b>${esc(x.n)}</b>`],['Hub Rating',x=>x.r==null?'<span class="muted">—</span>':`${x.r}${x.s==='default'?' <span class="muted">(default)</span>':''}`]]):'<p class="muted">Rankings haven\'t been published for this club yet.</p>'}
+  else if(tab==='mp'){const all=(tl.ok?tl.data:[]).filter(t=>t.status==='complete'&&t.masterPoints&&(t.date||'').startsWith(mpYear)&&(!mpMonth||(t.date||'').slice(5,7)===mpMonth)&&(!sf||t.seriesId===sf));
+   const tot=new Map();all.forEach(t=>{try{const D=tDerive({...t,money:TournamentMoney.withDefaults(t.money),results:t.results||{}});if(!D.sum)return;ClubStats.masterPoints(D.state,D.sum).forEach((x,i)=>{const p=t.players[i];const k=p.pid||p.name;const c=tot.get(k)||{n:p.name,mp:0,ev:0,wins:0,titles:0};c.mp+=x.total;c.ev++;c.wins+=x.mainWins+x.consWins;c.titles+=D.sum.placing.main1===i?1:0;tot.set(k,c)})}catch(e){}});
+   const rows=[...tot.values()].sort((a,b)=>b.mp-a.mp||a.n.localeCompare(b.n));let rank=0,prev=null;rows.forEach((x,i)=>{if(x.mp!==prev){rank=i+1;prev=x.mp}x.rank=rank});
+   const years=[...new Set([yr0,...(tl.ok?tl.data:[]).map(t=>(t.date||'').slice(0,4)).filter(Boolean)])].sort().reverse();
+   const months=['01','02','03','04','05','06','07','08','09','10','11','12'];
+   body=`<div class="row" style="gap:8px;flex-wrap:wrap">${series.length?`<select id="cpSer" style="width:auto"><option value="">All series</option>${series.map(x=>`<option value="${esc(x.id)}" ${x.id===sf?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}<select id="mpY" style="width:auto">${years.map(y=>`<option ${y===mpYear?'selected':''}>${y}</option>`).join('')}</select><select id="mpM" style="width:auto"><option value="">Whole year</option>${months.map(m=>`<option value="${m}" ${m===mpMonth?'selected':''}>${new Date(2000,+m-1,1).toLocaleString('en-US',{month:'long'})}</option>`).join('')}</select><span class="muted">${all.length} tournament${all.length===1?'':'s'}</span></div>`
+    +table(rows,[['#',x=>x.rank],['Player',x=>`<b>${esc(x.n)}</b>`],['Master points',x=>`<b>${x.mp}</b>`],['Events',x=>x.ev],['Match wins',x=>x.wins],['Main titles',x=>x.titles||'']],'No master-point tournaments in this period yet.')
+    +'<p class="muted">1 point for playing, 3 per Main win (Opening counts as Main), 2 per Consolation win, +5 Main winner, +3 Main runner-up, +3 Consolation winner. <a href="help.html#points">How master points work</a></p>'}
   else{const list=(tl.ok?tl.data:[]).filter(t=>!sf||t.seriesId===sf).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
    const win=t=>{try{const D=tDerive({...t,money:TournamentMoney.withDefaults(t.money),results:t.results||{}});const p=D.sum?.placing||{};return p.main1!=null?'🏆 '+esc(t.players[p.main1]?.name||''):''}catch(e){return ''}};
    body=(series.length?`<div class="row"><label style="margin:0">Series</label><select id="cpSer" style="width:auto"><option value="">All</option>${series.map(x=>`<option value="${esc(x.id)}" ${x.id===sf?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`:'')
     +table(list,[['Date',t=>esc(t.date||'')],['Tournament',t=>`<b>${esc(t.name)}</b>`],['Series',t=>esc(sName[t.seriesId]||'')],['Players',t=>(t.players||[]).length],['Status',t=>statusBadgeT(t.status)],['Winner',win],['',t=>`<a href="?t=${esc(t.id)}"><button type="button" class="light">${t.status==='inprogress'?'View live':'View bracket'}</button></a>`]],'No tournaments yet.')}
   v.innerHTML=`<p><a href="${esc(location.pathname)}">← Club Hub</a></p>
    <div class="card"><h2 style="margin:0">${esc(club.name)}</h2><div class="muted">${esc(club.city||'')}${series.length?' · '+series.map(x=>esc(x.name)).join(' · '):''}</div>
-    <div style="display:flex;gap:6px;margin-top:12px">${[['rankings','🏅 Player rankings'],['tournaments','📋 Tournaments']].map(([k,l])=>`<button type="button" class="${tab===k?'':'light'}" data-cpt="${k}">${l}</button>`).join('')}</div></div>
+    <div style="display:flex;gap:6px;margin-top:12px">${[['rankings','🏅 Player rankings'],['mp','🏆 Master points'],['tournaments','📋 Tournaments']].map(([k,l])=>`<button type="button" class="${tab===k?'':'light'}" data-cpt="${k}">${l}</button>`).join('')}</div></div>
    <div class="card">${body}</div>`;
   v.querySelectorAll('[data-cpt]').forEach(b=>b.onclick=()=>{tab=b.dataset.cpt;history.replaceState(null,'',`?club=${cid}&tab=${tab}`);draw()});
   if($('cpSer'))$('cpSer').onchange=e=>{sf=e.target.value;draw()};
+  if($('mpY'))$('mpY').onchange=e=>{mpYear=e.target.value;draw()};if($('mpM'))$('mpM').onchange=e=>{mpMonth=e.target.value;draw()};
  };
  draw();
 }
@@ -1118,12 +1237,12 @@ async function bulkImport(preClub,after){
   if(!parsed.length){alert('No names found in that text.');return}
   const hasRatings=parsed.some(x=>x.rating!=null);
   if(hasRatings&&!club&&!confirm('This list includes ratings. Hub Ratings are kept per club, so they will only be saved if you choose a club.\n\nContinue without saving ratings?'))return;
-  let members=new Map(),memDocs=new Map();if(club){const m=await loadMembers(club);if(m.ok)m.data.forEach(x=>{members.set(x.playerId||x.id,x.status);memDocs.set(x.playerId||x.id,x)})}
+  let members=new Map(),memDocs=new Map();let H={cur:{}};if(club){const m=await loadMembers(club);if(m.ok){H=await clubRatingHistory(club,m.data);m.data.forEach(x=>{members.set(x.playerId||x.id,x.status);memDocs.set(x.playerId||x.id,x)})}}
   const rows=parsed.map(({name:n,rating})=>{
    const exact=all.filter(x=>normalize(pName(x))===normalize(n));
    const similar=exact.length?[]:all.map(x=>({x,why:matchReasons({displayName:n},x)})).filter(c=>c.why.length);
    const match=exact[0]||similar[0]?.x||null;
-   const md=match&&club?memDocs.get(match.id):null,cur=md?.rating;const locked=md?.ratingSource==='play';
+   const md=match&&club?memDocs.get(match.id):null,hc=match?H.cur[match.id]:null,locked=!!(hc&&hc.events),cur=locked?fmtR(hc.r):md?.rating;
    return {name:n,rating:club?rating:null,curRating:cur??null,curSource:md?.ratingSource||'',locked,exact:exact.length>0,match,why:exact.length?['Same name']:(similar[0]?.why||[]),choice:exact.length?'existing':similar.length?'skip':'new'};
   });
   const counts=()=>({n:rows.filter(r=>r.choice==='new').length,e:rows.filter(r=>r.choice==='existing').length,s:rows.filter(r=>r.choice==='skip').length});
@@ -1135,7 +1254,7 @@ async function bulkImport(preClub,after){
    const joinRated=rows.filter(r=>r.rating!=null&&(r.choice==='new'||(r.choice==='existing'&&r.match&&members.get(r.match.id)!=='active'))).length;
    f.innerHTML=`<h3>Review ${rows.length} names</h3>
    <p class="muted">Exact matches link to the existing player. <b>Possible matches are skipped</b> until you choose — the Hub never merges people automatically.</p>
-   <div style="max-height:50vh;overflow:auto"><table><thead><tr><th>Name</th>${club&&hasRatings?'<th>Hub Rating</th>':''}<th>In the Hub</th><th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.match&&!r.exact?' style="background:#fff6e0"':''}><td>${esc(r.name)}</td>${club&&hasRatings?`<td>${r.rating==null?(r.curRating!=null?`<span class="muted">${r.curRating} (kept)</span>`:r.choice==='skip'?'<span class="muted">—</span>':'<span class="muted">none → 1500 (default)</span>'):r.choice==='skip'?`<span class="muted">${r.rating}</span>`:r.locked?`<b>${r.curRating}</b> <span class="badge" title="This rating has been updated through match play and can no longer be changed by an import.">locked · from play</span>`:r.curRating===r.rating&&r.curSource!=='default'?`${r.rating} <span class="muted">(no change)</span>`:`<span class="muted">${r.curRating??'none'}${r.curSource==='default'?' (default)':''}</span> → <b>${r.rating}</b>`}</td>`:''}
+   <div style="max-height:50vh;overflow:auto"><table><thead><tr><th>Name</th>${club&&hasRatings?'<th>Hub Rating</th>':''}<th>In the Hub</th><th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.match&&!r.exact?' style="background:#fff6e0"':''}><td>${esc(r.name)}</td>${club&&hasRatings?`<td>${r.rating==null?(r.curRating!=null?`<span class="muted">${r.curRating} (kept)</span>`:r.choice==='skip'?'<span class="muted">—</span>':'<span class="muted">none → 1500 (default)</span>'):r.choice==='skip'?`<span class="muted">${r.rating}</span>`:r.locked?`<b>${r.curRating}</b> <span class="badge" title="This player has played rated tournaments in this club, so their Hub Rating now comes from their results and an import can't replace it.">kept · from play</span>`:r.curRating===r.rating&&r.curSource!=='default'?`${r.rating} <span class="muted">(no change)</span>`:`<span class="muted">${r.curRating??'none'}${r.curSource==='default'?' (default)':''}</span> → <b>${r.rating}</b>`}</td>`:''}
     <td>${r.match?`${esc(pName(r.match))}${r.match.city?' · '+esc(r.match.city):''} <span class="badge">${esc(r.why.join(', '))}</span>${club&&members.get(r.match.id)==='active'?' <span class="muted">(already in club)</span>':''}`:'<span class="muted">—</span>'}</td>
     <td><select data-row="${i}" style="width:auto">${r.match?`<option value="existing" ${r.choice==='existing'?'selected':''}>Use existing</option>`:''}<option value="new" ${r.choice==='new'?'selected':''}>Create new player</option><option value="skip" ${r.choice==='skip'?'selected':''}>Skip</option></select></td></tr>`).join('')}</tbody></table></div>
    ${club&&hasRatings?`<label><input type="checkbox" id="bulkRate" ${updRatings?'checked':''}> Update Hub Ratings for players already in this club (${rc} change${rc===1?'':'s'})</label>${lockedN?`<p class="muted">${lockedN} rating(s) are locked because they have been updated through match play — imports never change those.</p>`:''}`:''}
@@ -1161,7 +1280,7 @@ async function bulkImport(preClub,after){
         stageSet(b,['players',pid],{displayName:r.name,normalizedName:normalize(r.name),city:'',email:'',notes:'',status:'active',createdBy:me.uid,createdAt:serverTimestamp()},'player.create',null);made++}
        else pid=r.match.id;
        if(club){const prevDoc=memDocs.get(pid),prev=members.get(pid);
-        const isLocked=prevDoc?.ratingSource==='play';
+        const isLocked=r.locked||prevDoc?.ratingSource==='play';
         const rate=r.rating!=null&&!isLocked?{rating:r.rating,ratingSource:'import',ratingAt:serverTimestamp()}:{};
         const keep=keepRating(prevDoc);
         if(prev!=='active'){
