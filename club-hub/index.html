@@ -159,7 +159,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v6.9 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v7.0 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -1172,6 +1172,78 @@ async function tournamentsTable(list){
  return table(list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')),[['Date',t=>esc(t.date||'')],['Name',t=>esc(t.name)],['Format',t=>esc(FORMATS[t.format]?.label||t.format)],['Players',t=>(t.players||[]).length],['Status',t=>statusBadgeT(t.status)],['',t=>act('Open',()=>openTournament(t.id))]],'No tournaments yet.');
 }
 // ---- Public live Player view (?t=ID) ----
+// ---- Master points standings + share pictures (month race, year race, Player of the Month) ----
+function mpStandings(list,sf,yr,mo){
+ const all=list.filter(t=>t.status==='complete'&&t.masterPoints&&(t.date||'').startsWith(yr)&&(!mo||(t.date||'').slice(5,7)===mo)&&(!sf||t.seriesId===sf));
+ const tot=new Map();all.forEach(t=>{try{const D=tDerive({...t,money:TournamentMoney.withDefaults(null),results:t.results||{}});if(!D.sum)return;ClubStats.masterPoints(D.state,D.sum).forEach((x,i)=>{const p=t.players[i];const k=p.pid||p.name;const c=tot.get(k)||{n:p.name,mp:0,ev:0,wins:0,titles:0};c.mp+=x.total;c.ev++;c.wins+=x.mainWins+x.consWins;c.titles+=D.sum.placing.main1===i?1:0;tot.set(k,c)})}catch(e){}});
+ const rows=[...tot.values()].sort((a,b)=>b.mp-a.mp||b.wins-a.wins||a.n.localeCompare(b.n));let rank=0,prev=null;rows.forEach((x,i)=>{if(x.mp!==prev){rank=i+1;prev=x.mp}x.rank=rank});
+ return {rows,events:all.length};
+}
+const monthName=(y,m)=>new Date(+y,+m-1,1).toLocaleString('en-US',{month:'long',year:'numeric'});
+function standingsSvg(kind,club,seriesName,data,fmt){
+ const W=fmt==='wide'?1200:1080,H=fmt==='tall'?1920:fmt==='wide'?630:1080,wide=fmt==='wide',cx=W/2;
+ const x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const out=[],t=(yy,sz,txt,opt='')=>out.push(`<text x="${cx}" y="${yy}" text-anchor="middle" font-size="${sz}" ${opt}>${x(txt)}</text>`);
+ let y=wide?62:fmt==='tall'?(kind==='potm'?420:220):100;
+ t(y,wide?24:34,club.toUpperCase(),`fill="#f2c14e" letter-spacing="${club.length>24?2:5}" font-weight="700"`);y+=wide?52:84;
+ const title={month:'Player of the Month Race',year:'Player of the Year Race',potm:'Player of the Month'}[kind];
+ t(y,wide?44:64,title,'fill="#fff" font-weight="800"');y+=wide?36:56;
+ t(y,wide?22:30,[data.period,seriesName,`${data.events} event${data.events===1?'':'s'}`].filter(Boolean).join('  ·  '),'fill="#b4c3d8"');y+=wide?30:70;
+ if(kind==='potm'){
+  const w=data.rows[0];
+  if(!w){t(y+120,40,'No master-point events that month','fill="#b4c3d8"')}else{
+   const winners=data.rows.filter(r=>r.rank===1);
+   t(y+(wide?70:150),wide?80:150,'🏆','');y+=wide?140:270;
+   winners.forEach(r=>{t(y,wide?56:92,r.n,'fill="#f2c14e" font-weight="900"');y+=wide?50:90});
+   t(y,wide?24:36,`${w.mp} master points  ·  ${w.ev} event${w.ev===1?'':'s'}  ·  ${w.wins} match wins${w.titles?`  ·  ${w.titles} title${w.titles>1?'s':''}`:''}`,'fill="#edf2f9"');y+=wide?46:90;
+   const rest=data.rows.filter(r=>r.rank>1).slice(0,wide?2:4);
+   if(rest.length){t(y,wide?20:28,'Also in the hunt','fill="#f2c14e" font-weight="700" letter-spacing="3"');y+=wide?30:50;
+    rest.forEach(r=>{t(y,wide?22:32,`${r.rank}. ${r.n} — ${r.mp}`,'fill="#edf2f9"');y+=wide?28:46})}
+   if(!wide){y+=30;t(y,34,'Congratulations!','fill="#fff" font-weight="700"');y+=40}
+  }
+ }else{
+  const max=wide?6:fmt==='tall'?15:10,rows=data.rows.slice(0,max),rh=wide?56:fmt==='tall'?84:66,bx=wide?150:90,bw=W-bx*2;
+  if(!rows.length)t(y+100,40,'No results yet — the race is wide open!','fill="#b4c3d8"');
+  rows.forEach((r,k)=>{const top=r.rank===1,yy=y+k*rh,bh=rh-10;
+   out.push(`<rect x="${bx}" y="${yy}" width="${bw}" height="${bh}" rx="14" fill="${top?'#f2c14e':'#ffffff'}" fill-opacity="${top?1:0.08}" stroke="#f2c14e" stroke-opacity="${top?0:0.35}"/>`);
+   const medal=['🥇','🥈','🥉'][r.rank-1];const fs=Math.round(bh*0.46),cy=yy+bh/2+fs*0.36;
+   out.push(`<text x="${bx+26}" y="${cy}" font-size="${fs}" fill="${top?'#11223b':'#f2c14e'}" font-weight="800">${medal||r.rank}</text>`);
+   out.push(`<text x="${bx+100}" y="${cy}" font-size="${fs}" fill="${top?'#11223b':'#fff'}" font-weight="${top?800:600}">${x(r.n)}</text>`);
+   out.push(`<text x="${bx+bw-26}" y="${cy}" text-anchor="end" font-size="${fs}" fill="${top?'#11223b':'#f2c14e'}" font-weight="800">${r.mp}</text>`)});
+  y+=rows.length*rh+(wide?22:30);
+  if(rows.length)t(y,wide?18:24,'Master points  ·  '+(kind==='month'?'resets each month':'running total for the year'),'fill="#b4c3d8"');y+=30;
+ }
+ const limit=H-(wide?44:95);let body=out.join('');if(y>limit){const k=limit/y;body=`<g transform="translate(${cx*(1-k)},0) scale(${k})">${body}</g>`}
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+ <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c4a82"/><stop offset="1" stop-color="#0b1d36"/></linearGradient></defs>
+ <rect width="${W}" height="${H}" fill="url(#bg)"/><rect x="16" y="16" width="${W-32}" height="${H-32}" rx="26" fill="none" stroke="#f2c14e" stroke-width="5"/>${body}
+ <text x="${cx}" y="${H-(wide?24:50)}" text-anchor="middle" font-size="${wide?18:24}" fill="#8fa8cc">bgclubhub.com</text></svg>`;
+}
+function standingsShare(club,series,list,sf){
+ const now=new Date(),yr=String(now.getFullYear()),mo=String(now.getMonth()+1).padStart(2,'0');
+ const pd=new Date(now.getFullYear(),now.getMonth()-1,1),pyr=String(pd.getFullYear()),pmo=String(pd.getMonth()+1).padStart(2,'0');
+ let kind='month',fmt='square';
+ const sName=sf?(series.find(s=>s.id===sf)?.name||''):'';
+ const get=()=>kind==='month'?{...mpStandings(list,sf,yr,mo),period:monthName(yr,mo)}:kind==='year'?{...mpStandings(list,sf,yr,''),period:yr}:{...mpStandings(list,sf,pyr,pmo),period:monthName(pyr,pmo)};
+ const text=d=>kind==='potm'?(d.rows[0]?`🏆 ${club} Player of the Month — ${d.period}${sName?' ('+sName+')':''}: ${d.rows.filter(r=>r.rank===1).map(r=>r.n).join(' & ')} with ${d.rows[0].mp} master points! Congratulations!`:'')
+  :[`🎲 ${club} — ${kind==='month'?'Player of the Month':'Player of the Year'} race, ${d.period}${sName?' ('+sName+')':''}`,...d.rows.slice(0,10).map(r=>`${r.rank}. ${r.n} — ${r.mp}`)].join('\n');
+ const o=document.createElement('div');o.className='tc-ov';document.body.appendChild(o);
+ const draw=()=>{const d=get(),svg=standingsSvg(kind,club,sName,d,fmt);
+  o.innerHTML=`<div class="tc-box" style="max-width:780px;width:94vw;text-align:left"><div class="row"><h3 class="grow" style="margin:0">📣 Share standings</h3><button type="button" class="light" data-x>✕</button></div>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${[['month','📅 Month race'],['year','📆 Year race'],['potm','🏆 Last month’s winner']].map(([k,l])=>`<button type="button" class="${kind===k?'':'light'}" data-k="${k}">${l}</button>`).join('')}</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${[['square','Square'],['tall','Tall (Stories)'],['wide','Wide']].map(([k,l])=>`<button type="button" class="${fmt===k?'':'light'}" data-f="${k}">${l}</button>`).join('')}${sName?`<span class="muted">Series: ${esc(sName)}</span>`:'<span class="muted">All series</span>'}</div>
+  <div style="text-align:center;background:var(--sunken);border-radius:10px;padding:8px"><img id="ssImg" style="max-width:100%;max-height:52vh" alt="Standings picture preview"></div>
+  <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button type="button" data-dl>⬇ Download picture</button>${navigator.share?'<button type="button" data-sh>Share…</button>':''}<button type="button" class="light" data-tx>Copy text</button></div></div>`;
+  const src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);o.querySelector('#ssImg').src=src;
+  o.querySelector('[data-x]').onclick=()=>o.remove();
+  o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;draw()});o.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fmt=b.dataset.f;draw()});
+  const png=()=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),m=svg.match(/width="(\d+)" height="(\d+)"/);c.width=+m[1];c.height=+m[2];c.getContext('2d').drawImage(im,0,0);c.toBlob(res,'image/png')};im.onerror=rej;im.src=src});
+  const fname=(club+'_'+kind+'_'+d.period).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')+'_'+fmt+'.png';
+  o.querySelector('[data-dl]').onclick=async()=>{const b=await png();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+  const sh=o.querySelector('[data-sh]');if(sh)sh.onclick=async()=>{const b=await png();const f=new File([b],fname,{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:text(d)});else await navigator.share({text:text(d)})}catch(e){}};
+  o.querySelector('[data-tx]').onclick=()=>navigator.clipboard.writeText(text(d)).then(()=>toast('Text copied'));
+ };draw();o.onclick=e=>{if(e.target===o)o.remove()};
+}
 // ---- Public club page (?club=ID&tab=rankings|tournaments) ----
 async function clubPublicView(cid,tabName){
  $('signin').classList.add('hidden');
@@ -1191,7 +1263,7 @@ async function clubPublicView(cid,tabName){
    const rows=[...tot.values()].sort((a,b)=>b.mp-a.mp||a.n.localeCompare(b.n));let rank=0,prev=null;rows.forEach((x,i)=>{if(x.mp!==prev){rank=i+1;prev=x.mp}x.rank=rank});
    const years=[...new Set([yr0,...(tl.ok?tl.data:[]).map(t=>(t.date||'').slice(0,4)).filter(Boolean)])].sort().reverse();
    const months=['01','02','03','04','05','06','07','08','09','10','11','12'];
-   body=`<div class="row" style="gap:8px;flex-wrap:wrap">${series.length?`<select id="cpSer" style="width:auto"><option value="">All series</option>${series.map(x=>`<option value="${esc(x.id)}" ${x.id===sf?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}<select id="mpY" style="width:auto">${years.map(y=>`<option ${y===mpYear?'selected':''}>${y}</option>`).join('')}</select><select id="mpM" style="width:auto"><option value="">Whole year</option>${months.map(m=>`<option value="${m}" ${m===mpMonth?'selected':''}>${new Date(2000,+m-1,1).toLocaleString('en-US',{month:'long'})}</option>`).join('')}</select><span class="muted">${all.length} tournament${all.length===1?'':'s'}</span></div>`
+   body=`<div class="row" style="gap:8px;flex-wrap:wrap">${series.length?`<select id="cpSer" style="width:auto"><option value="">All series</option>${series.map(x=>`<option value="${esc(x.id)}" ${x.id===sf?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}<select id="mpY" style="width:auto">${years.map(y=>`<option ${y===mpYear?'selected':''}>${y}</option>`).join('')}</select><select id="mpM" style="width:auto"><option value="">Whole year</option>${months.map(m=>`<option value="${m}" ${m===mpMonth?'selected':''}>${new Date(2000,+m-1,1).toLocaleString('en-US',{month:'long'})}</option>`).join('')}</select><span class="muted">${all.length} tournament${all.length===1?'':'s'}</span><span class="grow"></span><button type="button" id="mpShare">📣 Share standings</button></div>`
     +table(rows,[['#',x=>x.rank],['Player',x=>`<b>${esc(x.n)}</b>`],['Master points',x=>`<b>${x.mp}</b>`],['Events',x=>x.ev],['Match wins',x=>x.wins],['Main titles',x=>x.titles||'']],'No master-point tournaments in this period yet.')
     +'<p class="muted">1 point for playing, 3 per Main win (Opening counts as Main), 2 per Consolation win, +5 Main winner, +3 Main runner-up, +3 Consolation winner. <a href="help.html#points">How master points work</a></p>'}
   else{const list=(tl.ok?tl.data:[]).filter(t=>!sf||t.seriesId===sf).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
@@ -1204,6 +1276,7 @@ async function clubPublicView(cid,tabName){
    <div class="card">${body}</div>`;
   v.querySelectorAll('[data-cpt]').forEach(b=>b.onclick=()=>{tab=b.dataset.cpt;history.replaceState(null,'',`?club=${cid}&tab=${tab}`);draw()});
   if($('cpSer'))$('cpSer').onchange=e=>{sf=e.target.value;draw()};
+  if($('mpShare'))$('mpShare').onclick=()=>standingsShare(club.name||'Backgammon Club',series,tl.ok?tl.data:[],sf);
   if($('mpY'))$('mpY').onchange=e=>{mpYear=e.target.value;draw()};if($('mpM'))$('mpM').onchange=e=>{mpMonth=e.target.value;draw()};
  };
  draw();
