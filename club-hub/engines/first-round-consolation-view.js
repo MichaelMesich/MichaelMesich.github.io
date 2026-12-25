@@ -16,7 +16,7 @@ const CSS=`.frcv .bracket-scale-holder{position:relative;flex:none}.frcv .connec
 .frcv .match.done .slot:not(.win){color:var(--text2,#5a6b82)}.frcv .scroll{background:var(--br-bg,transparent);border-radius:12px;padding:6px}.frcv .match{box-shadow:0 1px 3px #0f22401f}
 .frcv .connected-canvas .match{position:absolute;width:215px;z-index:2;min-height:88px;margin:0}
 .frcv .connected-canvas .round-label{position:absolute;top:9px;font-size:12px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--text2,#49617d)}
-.frcv .match{cursor:pointer}.frcv .match:focus-visible{outline:4px solid var(--focus,#e5a321);outline-offset:3px}
+.frcv .match{cursor:default}.frcv .match:focus-visible{outline:4px solid var(--focus,#e5a321);outline-offset:3px}
 .frcv .match.route-focus{outline:3px solid var(--focus,#e5a321);outline-offset:2px;z-index:5}.frcv .match.route-dim{opacity:.38}
 .frcv .connector-lines{position:absolute;inset:0;z-index:1;pointer-events:none}
 .frcv .connector-lines path.route-dim{opacity:.1}.frcv .connector-lines path.route-focus{stroke-width:5}
@@ -41,7 +41,7 @@ function render(container,state,v,nameOf,opts){
  const rounds=state.rounds,nodes=state.nodes,RO=!!opts.readOnly;
  let selectedMatch=null,manualZoom=root.__frcvZoom??null;
  container.classList.add('frcv');if(opts.compact)container.classList.add('compact');
- container.innerHTML=`<p class="frcv-legend" style="margin:0 0 6px;font-size:.88rem;color:var(--text2,#53677f)">Click any match to highlight its routes. ${state.format==='se'?'Winners advance along the lines — one loss and you are out.':`<b style="color:var(--line-main,#2163a5)">Solid</b> = winner advances (blue Main, <span style="color:var(--line-cons,#aa542d)">orange Consolation</span>); <b>dashed</b> = loser drops to Consolation; <b style="color:var(--line-cond,#7840b2)">dotted</b> = conditional first-loss entry.`}</p>
+ container.innerHTML=`<p class="frcv-legend" style="margin:0 0 6px;font-size:.88rem;color:var(--text2,#53677f)">${state.format==='se'?'Winners advance along the lines — one loss and you are out.':`<b style="color:var(--line-main,#2163a5)">Solid</b> = winner advances (blue Main, <span style="color:var(--line-cons,#aa542d)">orange Consolation</span>); <b>dashed</b> = loser drops to Consolation; <b style="color:var(--line-cond,#7840b2)">dotted</b> = conditional first-loss entry.`}</p>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><button type="button" class="light" data-fit>Fit to window</button><label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text,#18304e)">Zoom <input type="range" min="30" max="130" step="5" value="100" data-zoom style="width:160px"></label><span data-zl class="muted"></span></div>
   <div class="scroll" data-host></div>`;
  const H=container.querySelector('[data-host]'),Z={label:container.querySelector('[data-zl]'),range:container.querySelector('[data-zoom]')};
@@ -61,13 +61,28 @@ function render(container,state,v,nameOf,opts){
  }
 function renderCombined(v,display){
 const mCount=rounds.M.length,cCount=rounds.C.length,step=242,cardW=215,cardH=92,rowH=112,openingX=cCount*step+30,positions={};
-const maxLeaf=Math.max((rounds.M[0]||[]).length,(rounds.C[0]||[]).length,rounds.O[0].length);const height=130+maxLeaf*rowH,width=(cCount+mCount)*step+cardW+70;
-rounds.O[0].forEach((id,j)=>positions[id]={x:openingX,y:100+(j+.5)*rowH-cardH/2});
+const maxLeaf=Math.max((rounds.M[0]||[]).length,(rounds.C[0]||[]).length,rounds.O[0].length);let height=130+maxLeaf*rowH,width=(cCount+mCount)*step+cardW+70;
+if(!opts.hideDone){rounds.O[0].forEach((id,j)=>positions[id]={x:openingX,y:100+(j+.5)*rowH-cardH/2});
 for(const [stage,levels,sign] of [['M',rounds.M,1],['C',rounds.C,-1]]){
 levels.forEach((rr,k)=>{const desired=rr.map((id,j)=>{const n=nodes[id];const feeds=[n.a,n.b].filter(Boolean).flatMap(q=>q.id&&positions[q.id]?[positions[q.id].y+cardH/2]:[]);return {id,cy:feeds.length?feeds.reduce((a,b)=>a+b,0)/feeds.length:100+(j+.5)*2**k*rowH}});
 for(let j=1;j<desired.length;j++)desired[j].cy=Math.max(desired[j].cy,desired[j-1].cy+cardH+13);
 for(let j=desired.length-2;j>=0;j--)desired[j].cy=Math.min(desired[j].cy,desired[j+1].cy-cardH-13);
 desired.forEach(({id,cy})=>positions[id]={x:openingX+sign*(k+1)*step,y:cy-cardH/2});});}
+}else{
+ const allDone=ids=>ids.length>0&&ids.every(id=>v[id]&&v[id].state==='done');
+ const keepM=rounds.M.map((rr,k)=>!(allDone(rr)&&k<rounds.M.length-2)),keepC=rounds.C.map((rr,k)=>!(allDone(rr)&&k<rounds.C.length-2));
+ const keepO=rounds.O[0].length>0&&!(allDone(rounds.O[0])&&rounds.M.length>=2);
+ const VC=rounds.C.map((rr,k)=>[rr,k]).filter(([,k])=>keepC[k]),VM=rounds.M.map((rr,k)=>[rr,k]).filter(([,k])=>keepM[k]);
+ const cols=[...VC.slice().reverse().map(([rr])=>rr),...(keepO?[rounds.O[0]]:[]),...VM.map(([rr])=>rr)];
+ const colX=new Map();cols.forEach((rr,ci)=>colX.set(rr,30+ci*step));
+ const place=(rr,leaf)=>{const desired=rr.map((id,j)=>{const n=nodes[id];const feeds=leaf?[]:[n.a,n.b].filter(Boolean).flatMap(q=>q.id&&positions[q.id]?[positions[q.id].y+cardH/2]:[]);return {id,cy:feeds.length?feeds.reduce((a,b)=>a+b,0)/feeds.length:100+(j+.5)*rowH}});
+  for(let j=1;j<desired.length;j++)desired[j].cy=Math.max(desired[j].cy,desired[j-1].cy+cardH+13);
+  desired.forEach(({id,cy})=>positions[id]={x:colX.get(rr),y:cy-cardH/2})};
+ if(keepO)place(rounds.O[0],true);
+ VM.forEach(([rr],i)=>place(rr,!keepO&&i===0));VC.forEach(([rr],i)=>place(rr,!keepO&&i===0));
+ const minY=Math.min(...Object.values(positions).map(p=>p.y));Object.values(positions).forEach(p=>p.y+=100-minY+0);
+ width=30+(cols.length-1)*step+cardW+40;height=Math.max(...Object.values(positions).map(p=>p.y+cardH+30),300);
+}
 const actualHeight=Math.max(height,...Object.values(positions).map(p=>p.y+cardH+30));const canvas=document.createElement('div');canvas.className='connected-canvas';canvas.style.width=width+'px';canvas.style.height=actualHeight+'px';
 const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','connector-lines');svg.setAttribute('width',width);svg.setAttribute('height',actualHeight);svg.setAttribute('aria-hidden','true');
 function line(a,b,color,sourceKind,targetIndex,conditional=false){if(!positions[a]||!positions[b])return;const A=positions[a],B=positions[b],right=B.x>A.x,x1=right?A.x+cardW:A.x,x2=right?B.x:B.x+cardW,y1=A.y+(sourceKind==='W'?46:sourceKind==='L'?74:cardH/2),y2=B.y+(targetIndex===0?46:targetIndex===1?74:cardH/2);
@@ -79,8 +94,8 @@ for(const halo of [true,false]){const path=document.createElementNS('http://www.
 for(const stage of ['M','C']){const levels=rounds[stage];levels.forEach((rr,k)=>rr.forEach(id=>{const n=nodes[id];for(const [idx,slot] of [n.a,n.b].entries()){if(slot&&slot.id&&positions[slot.id])line(slot.id,id,stage==='M'?'#3677b7':'#bd6d4b',slot.kind||'W',idx);if(slot&&slot.conditional&&positions[slot.conditional])line(slot.conditional,id,'#7840b2','L',idx,true)}}))}
 canvas.appendChild(svg);
 for(const [stage,levels] of [['C',rounds.C],['O',rounds.O],['M',rounds.M]]){
-levels.forEach((rr,k)=>{const label=document.createElement('div');label.className='round-label';const first=positions[rr[0]];label.style.left=first.x+'px';label.textContent=(state.format==='se'?(stage==='O'?'ROUND 1':(k===rounds.M.length-1?'FINAL':k===rounds.M.length-2?'SEMIFINAL':'ROUND '+(k+2))):stage==='O'?'OPENING ROUND':(stage==='M'?'MAIN':'CONSOLATION')+' · ROUND '+(k+1))+(LEN&&LEN[stage==='C'?'cons':'main']?' · '+LEN[stage==='C'?'cons':'main']+' pts':'');canvas.appendChild(label);
-rr.forEach(id=>{const m=v[id],p=positions[id],box=document.createElement('div');box.className='match st-'+String(id)[0]+' '+(m.ready?'ready':m.state==='done'?'done':'');box.style.left=p.x+'px';box.style.top=p.y+'px';box.dataset.match=id;box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label','Highlight routes for '+id);let lines='';for(const [slotIndex,slot] of [m.a,m.b].entries()){const spec=[nodes[id].a,nodes[id].b][slotIndex];const pendingLabel=spec&&spec.conditional&&slot.state==='pending'?'Waiting on '+spec.conditional+' (first loss only)':null;const won=slot.state==='known'&&slot.id===m.winner;lines+='<div class="slot '+(won?'win':'')+'"><span title="'+esc(display(slot))+'">'+esc(pendingLabel||display(slot))+(slot.state==='known'&&DOTS?DOTS(slot.id,stage):'')+'</span>'+(!RO&&m.ready&&slot.state==='known'?'<button type="button" data-win="'+id+'" data-player="'+slot.id+'">Won</button>':'')+'</div>'}box.innerHTML='<small>'+esc(id)+(nodes[id].a&&nodes[id].a.conditional||nodes[id].b&&nodes[id].b.conditional?' · conditional entry':'')+(m.bye?' · bye':m.ready?' · ready':m.state==='done'?' · complete':' · waiting')+'</small>'+lines;canvas.appendChild(box)})})}
+levels.forEach((rr,k)=>{if(!rr.length||!positions[rr[0]])return;const label=document.createElement('div');label.className='round-label';const first=positions[rr[0]];label.style.left=first.x+'px';label.textContent=(state.format==='se'?(stage==='O'?'ROUND 1':(k===rounds.M.length-1?'FINAL':k===rounds.M.length-2?'SEMIFINAL':'ROUND '+(k+2))):stage==='O'?'OPENING ROUND':(stage==='M'?'MAIN':'CONSOLATION')+' · ROUND '+(k+1))+(LEN&&LEN[stage==='C'?'cons':'main']?' · '+LEN[stage==='C'?'cons':'main']+' pts':'');canvas.appendChild(label);
+rr.forEach(id=>{const m=v[id],p=positions[id],box=document.createElement('div');box.className='match st-'+String(id)[0]+' '+(m.ready?'ready':m.state==='done'?'done':'');box.style.left=p.x+'px';box.style.top=p.y+'px';box.dataset.match=id;let lines='';for(const [slotIndex,slot] of [m.a,m.b].entries()){const spec=[nodes[id].a,nodes[id].b][slotIndex];const pendingLabel=spec&&spec.conditional&&slot.state==='pending'?'Waiting on '+spec.conditional+' (first loss only)':null;const won=slot.state==='known'&&slot.id===m.winner;lines+='<div class="slot '+(won?'win':'')+'"><span title="'+esc(display(slot))+'">'+esc(pendingLabel||display(slot))+(slot.state==='known'&&DOTS?DOTS(slot.id,stage):'')+'</span>'+(!RO&&m.ready&&slot.state==='known'?'<button type="button" data-win="'+id+'" data-player="'+slot.id+'">Won</button>':'')+'</div>'}box.innerHTML='<small>'+esc(id)+(nodes[id].a&&nodes[id].a.conditional||nodes[id].b&&nodes[id].b.conditional?' · conditional entry':'')+(m.bye?' · bye':m.ready?' · ready':m.state==='done'?' · complete':' · waiting')+'</small>'+lines;canvas.appendChild(box)})})}
 H.replaceChildren(canvas);applyBracketZoom();highlightRoutes();
 }
 function applyBracketZoom(){const host=H;if(host.dataset.printLocked)return;const canvas=host.querySelector('.connected-canvas');if(!canvas)return;const width=parseFloat(canvas.style.width),height=parseFloat(canvas.style.height);const available=Math.max(260,host.clientWidth-12);let fit=Math.min(1,available/width);if(opts.fitHeight){const availH=Math.max(240,window.innerHeight-host.getBoundingClientRect().top-10);fit=Math.min(1.6,available/width,availH/height)}const scale=manualZoom===null?fit:manualZoom;let holder=host.querySelector('.bracket-scale-holder');if(!holder){holder=document.createElement('div');holder.className='bracket-scale-holder';canvas.replaceWith(holder);holder.appendChild(canvas)}holder.style.width=(width*scale)+'px';holder.style.height=(height*scale)+'px';canvas.style.transform='scale('+scale+')';canvas.style.transformOrigin='top left';Z.label.textContent=Math.round(scale*100)+'%'+(manualZoom===null?' (fit)':'');Z.range.value=Math.max(30,Math.min(130,Math.round(scale*100/5)*5))}
@@ -93,8 +108,7 @@ function highlightRoutes(){const root=H;if(!root)return;const paths=[...root.que
  Z.range.oninput=e=>{manualZoom=Number(e.target.value)/100;root.__frcvZoom=manualZoom;applyBracketZoom()};
  H.addEventListener('click',e=>{const b=e.target.closest('button[data-win]');
   if(b){if(!RO&&opts.onWin)opts.onWin(b.dataset.win,Number(b.dataset.player));return}
-  const card=e.target.closest('.match[data-match]');selectedMatch=card?(selectedMatch===card.dataset.match?null:card.dataset.match):null;highlightRoutes()});
- H.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(e.target.closest('button'))return;const card=e.target.closest('.match[data-match]');if(card){e.preventDefault();selectedMatch=selectedMatch===card.dataset.match?null:card.dataset.match;highlightRoutes()}});
+  });
  const onResize=()=>{if(!document.body.contains(H)){window.removeEventListener('resize',onResize);return}if(manualZoom===null)applyBracketZoom()};window.addEventListener('resize',onResize);
  return {highlightName(q){q=(q||'').trim().toLowerCase();H.querySelectorAll('.slot').forEach(sl=>sl.classList.toggle('me-hl',!!q&&sl.textContent.toLowerCase().includes(q)))},
   // exact player highlight (touch screens): marks every slot with that name and returns the latest match card

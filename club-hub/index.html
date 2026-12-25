@@ -194,7 +194,7 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v8.6 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v8.8 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -593,8 +593,8 @@ async function directorHome(v,target){
  v.innerHTML=`${target?`<div class="card" style="border-left:4px solid #2368b5"><b>Viewing as ${esc(target.label)}</b><span class="muted"> — this is exactly what they see. Any changes you make here are saved under your own name in the audit log.</span></div>`:''}
   <div class="kpis">${kpi(ids.length,'My clubs')}${kpi(t.ok?t.data.length:'—','My tournaments')}${kpi(t.ok?t.data.filter(x=>x.status==='draft').length:'—','Drafts')}</div>
   <div id="dAlerts"><div class="card muted">Checking for anything that needs attention…</div></div>
-  <div class="card"><h2>My clubs</h2><div id="myc"></div></div><div id="clubDetail"></div>
-  <div class="card"><div class="row"><h2 class="grow" style="margin:0">My tournaments</h2><span id="newT"></span></div>${t.ok?await tournamentsTable(t.data):errBox(t)}</div>`;
+  <div class="card"><div class="row"><h2 class="grow" style="margin:0">My tournaments</h2><span id="newT"></span></div>${t.ok?await tournamentsTable(t.data):errBox(t)}</div>
+  <div class="card"><h2>My clubs</h2><div id="myc"></div></div><div id="clubDetail"></div>`;
  if(!target){$('newT').innerHTML=act('🖨 Blank bracket',blankBracketPicker,'light')+' '+act('+ New tournament',()=>newTournament(),'');}
  $('myc').innerHTML=table(list,[['Club',x=>x.r.ok?(x.r.data?esc(x.r.data.name||'Unnamed'):'<span class="err">Not found</span>'):`<span class="err">${esc(x.r.error)}</span>`],['',x=>x.r.ok&&x.r.data?act('Roster',()=>roster($('clubDetail'),x.r.data))+' '+act('Series',()=>seriesManager($('clubDetail'),x.r.data))+' '+act('Edit details',()=>clubForm(x.r.data,render)):'']],'No clubs assigned. You can still run independent tournaments.');
  bindActions($('myc'));
@@ -1428,7 +1428,7 @@ async function livePlayerView(id,opt){
  document.body.classList.add('live');
  for(const sel of ['header','nav','#signin'])document.querySelector(sel)?.classList.add('hidden');
  const v=$('view');v.innerHTML='<div class="card muted" style="margin:16px">Connecting to the live results…</div>';
- let selName='',view=null,firstRender=true,pvMode=window.innerWidth<760?'columns':'bracket';
+ let remOnly=(()=>{try{return localStorage.getItem('bgch-remaining')==='1'}catch(e){return false}})(),selName='',view=null,firstRender=true,pvMode=window.innerWidth<760?'columns':'bracket';
  let renderPV=()=>{};
  onSnapshot(tRef(id),async s=>{
   if(!s.exists()){v.innerHTML='<div class="card" style="margin:16px">This tournament could not be found.</div>';return}
@@ -1446,7 +1446,7 @@ async function livePlayerView(id,opt){
      <select id="pvPick" aria-label="Find your player"><option value="">👤 Find your player…</option>${names.map(n=>`<option ${n===selName?'selected':''}>${esc(n)}</option>`).join('')}</select>
      <button type="button" class="light lb-btn" id="pvClear" ${selName?'':'disabled'} aria-label="Clear player">✕</button>
      ${DIR?(()=>{try{const P=payoutState(D);return P.plist.length?`<span class="lb-btn" style="background:${P.owed.length?'#c98b15':'#2e9d57'};color:#fff;cursor:default">${P.owed.length?`💵 ${P.owed.length} to pay`:'✅ all paid'}</span>`:''}catch(e){return ''}})():''}${DIR?`<button type="button" class="light lb-btn" id="dvUndo" ${dirHist.length?'':'disabled'}>↶ Undo</button><a href="${esc(location.pathname)}" class="lb-exit">Exit</a>`:''}
-     <button type="button" class="light lb-btn" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️':'🌙'" aria-label="Light or dark mode">${document.body.classList.contains('dark')?'☀️':'🌙'}</button><button type="button" class="light lb-btn" id="pvMode">${pvMode==='bracket'?'☰ Columns':'⛶ Bracket'}</button>
+     <button type="button" class="light lb-btn" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️':'🌙'" aria-label="Light or dark mode">${document.body.classList.contains('dark')?'☀️':'🌙'}</button><button type="button" class="light lb-btn" id="pvRem" ${pvMode==='bracket'?'':'hidden'} title="Hide finished early rounds (semifinals and finals always show)">${remOnly?'👁 Show all rounds':'⏩ Remaining only'}</button><button type="button" class="light lb-btn" id="pvMode">${pvMode==='bracket'?'☰ Columns':'⛶ Bracket'}</button>
      <button type="button" class="light lb-btn" id="pvOut" aria-label="Zoom out" ${pvMode==='bracket'?'':'hidden'}>−</button>
      <button type="button" class="light lb-btn" id="pvFit" ${pvMode==='bracket'?'':'hidden'}>Fit</button>
      <button type="button" class="light lb-btn" id="pvIn" aria-label="Zoom in" ${pvMode==='bracket'?'':'hidden'}>+</button>
@@ -1457,10 +1457,11 @@ async function livePlayerView(id,opt){
   if(pvMode==='bracket'&&globalThis.FRCView&&D.state){
    const nm=s2=>s2.state==='known'?(T.players[s2.id]?.name||('Seed '+(s2.id+1))):s2.state==='empty'?'BYE / vacant':'TBD';
    if(DIR)host.classList.add('dirmode');
-   view=FRCView.render(host,D.state,D.sum.v,nm,{readOnly:!(DIR&&T.status==='inprogress'),onWin:(mid,p)=>dirReport(D,mid,p),compact:true,fitHeight:true,prizes:DIR?bracketPrizes(D):null,dots:(i,st)=>spDots(T,i,st,D.sum),lengths:lenOf(T)});
+   view=FRCView.render(host,D.state,D.sum.v,nm,{readOnly:!(DIR&&T.status==='inprogress'),onWin:(mid,p)=>dirReport(D,mid,p),compact:true,fitHeight:true,hideDone:remOnly,prizes:DIR?bracketPrizes(D):null,dots:(i,st)=>spDots(T,i,st,D.sum),lengths:lenOf(T)});
    if(selName)view.highlightPlayer(selName); // keep the highlight across live updates without jumping around
   }else{const bm=bracketMode;bracketMode='columns';tBracketView(host,D,true);bracketMode=bm;view=null;host.querySelectorAll('[data-bmode]').forEach(a=>a.parentElement.remove());hlCols()}
   $('pvPick').onchange=e=>{selName=e.target.value;$('pvClear').disabled=!selName;if(view)view.highlightPlayer(selName);else{hlCols();const f=[...host.querySelectorAll('span:not(.spdot):not(.badge):not(.tipq)')].find(sp=>sp.style.background);if(f)f.scrollIntoView({behavior:'smooth',block:'center'})}};
+  $('pvRem').onclick=()=>{remOnly=!remOnly;try{localStorage.setItem('bgch-remaining',remOnly?'1':'0')}catch(e){};renderPV()};
   $('pvMode').onclick=()=>{pvMode=pvMode==='bracket'?'columns':'bracket';renderPV()};
   $('pvClear').onclick=()=>{selName='';$('pvPick').value='';$('pvClear').disabled=true;if(view)view.highlightPlayer('');else hlCols()};
   if(DIR&&$('dvUndo'))$('dvUndo').onclick=async()=>{if(!dirHist.length)return;const prev=dirHist.pop();T.results=prev;if(T.status==='complete')T.status='inprogress';try{await saveT()}catch(e){}};
