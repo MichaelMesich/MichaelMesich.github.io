@@ -27,7 +27,7 @@ const CSS=`.frcv .bracket-scale-holder{position:relative;flex:none}.frcv .connec
 .frcv .prizebox{position:absolute;width:215px;z-index:3;box-sizing:border-box;border:2px solid #d9a521;background:#fffbea;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.35;color:#3a2a00;box-shadow:0 2px 8px #0001}
 .frcv .prizebox h5{margin:0 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#8a6400}
 .frcv .prizebox .pr{display:flex;justify-content:space-between;gap:6px}.frcv .prizebox .pr b{white-space:nowrap}
-.frcv .prizebox .who{color:#5b4a1a;font-size:12px;margin:0 0 4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frcv .prizebox .who{color:#5b4a1a;font-size:12px;margin:0 0 4px 0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}.frcv .prizebox .pnote{color:#8a5a00;font-size:11px;font-style:italic;margin:-2px 0 5px 0;line-height:1.25}
 .frcv .prizebox .who.won{color:#14532d;font-weight:700}`;
 function ensureCss(){if(document.getElementById('frcv-css'))return;const st=document.createElement('style');st.id='frcv-css';st.textContent=CSS;document.head.appendChild(st)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -49,7 +49,7 @@ function render(container,state,v,nameOf,opts){
   for(const [st,title] of [['C','Consolation prizes'],['M','Main prizes']]){const items=pz[st];if(!items||!items.length)continue;
    const lv=rounds[st],fid=lv[lv.length-1][0],card=canvas.querySelector(`.match[data-match="${fid}"]`);if(!card)continue;
    const box=document.createElement('div');box.className='prizebox';
-   box.innerHTML=`<h5>🏆 ${esc(title)}</h5>`+items.map(it=>`<div class="pr"><span>${it.dot||''}${esc(it.label)}</span><b>${esc(it.amount)}</b></div><div class="who${it.won?' won':''}">${esc(it.who||'TBD')}</div>`).join('');
+   box.innerHTML=`<h5>🏆 ${esc(title)}</h5>`+items.map(it=>`<div class="pr"><span>${it.dot||''}${esc(it.label)}</span><b>${esc(it.amount)}</b></div><div class="who${it.won?' won':''}">${String(it.who||'TBD').split(', ').map(esc).join('<br>')}</div>${it.note?`<div class="pnote">${esc(it.note)}</div>`:''}`).join('');
    const top=parseFloat(card.style.top)+(card.offsetHeight||94)+16;
    box.style.left=card.style.left;box.style.top=top+'px';canvas.appendChild(box);
    need=Math.max(need,top+(box.offsetHeight||(30+items.length*34))+20);}
