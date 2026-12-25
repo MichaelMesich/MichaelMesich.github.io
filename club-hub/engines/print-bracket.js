@@ -28,12 +28,14 @@ function svg(state,o){
  Object.keys(N).forEach(k=>{const nd=N[k];if(X[k]==null)return;const x=X[k],y=Y[k],bw=BW[k],sh=SH[k],ya=y-G/2-sh,yb=y+G/2,isO=k[0]==='O';
   out.push(`<rect x="${x-3}" y="${ya-3}" width="${bw+6}" height="${2*sh+G+6}" rx="6" fill="#e3e8ef" stroke="#7d8a9c" stroke-width="1"/>`);
   [['a',ya],['b',yb]].forEach(([side,yy])=>{const s=nd[side],bye=s==null;
-   out.push(`<rect x="${x}" y="${yy}" width="${bw}" height="${sh}" rx="3" fill="${bye?'#eeeeee':'#fff'}" stroke="#222" stroke-width="1.1"/>`);
+   const mv=v&&v[k],q=mv&&mv[side],done=mv&&mv.state==='done'&&!mv.bye&&q&&q.state==='known',won=done&&q.id===mv.winner,lost=done&&!won;
+   out.push(`<rect x="${x}" y="${yy}" width="${bw}" height="${sh}" rx="3" fill="${bye?'#eeeeee':won?'#dcdcdc':'#fff'}" stroke="#222" stroke-width="${won?2.2:1.1}"/>`);
+   if(won)out.push(`<text x="${x+bw-5}" y="${yy+sh*0.7}" font-size="${Math.max(9,sh*0.55)}" text-anchor="end" font-weight="800">✔</text>`);
    const ty=yy+sh*0.68;
    if(bye){out.push(`<text x="${x+5}" y="${ty}" font-size="${fs-1}" fill="#777">BYE</text>`);return}
    const nm=nameAt(k,side),seed=s.player!=null&&!s.conditional?s.player+1:null;
    if(seed!=null&&!names)out.push(`<text x="${x+4}" y="${ty}" font-size="${fs-1}" font-weight="700" fill="#555">${seed}</text>`);
-   if(nm!=null){const lbl=(isO&&seed!=null?seed+'. ':'')+nm;out.push(`<text x="${x+5}" y="${ty}" font-size="${isO?fs+1:fs}" font-weight="600" fill="#000" textLength="${Math.min(bw-10,lbl.length*(isO?fs+1:fs)*0.56)}" lengthAdjust="spacingAndGlyphs">${esc(lbl)}</text>`)}
+   if(nm!=null){const lbl=(isO&&seed!=null?seed+'. ':'')+nm;out.push(`<text x="${x+5}" y="${ty}" font-size="${isO?fs+1:fs}" font-weight="${won?800:600}" fill="${lost?'#888':'#000'}" textLength="${Math.min(bw-(won?22:10),lbl.length*(isO?fs+1:fs)*0.56)}" lengthAdjust="spacingAndGlyphs">${esc(lbl)}</text>`)}
   });
   if(nd.a&&nd.a.conditional){const p=nd.a.player;const who=names?`${p+1}. ${names[p]}`:`Seed ${p+1}`;
    out.push(`<text x="${x+bw}" y="${ya-6}" font-size="8" text-anchor="end" fill="#333" font-style="italic">${esc(who)} if they lose first Main match, else BYE</text>`)}
