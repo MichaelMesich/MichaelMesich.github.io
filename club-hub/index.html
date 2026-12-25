@@ -66,9 +66,12 @@ body.live main{padding:0!important;margin:0!important}
 body.live main>p.muted{display:none}
 .livebar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#183e6c;color:#fff;padding:10px clamp(10px,2vw,24px)}
 .livebar .muted{color:#d4e2f5!important;display:block;font-size:.9rem}.livebar .ok{color:#8ff0b0}
-.lb-title b{font-size:1.25rem}.lb-ctrl{display:flex;gap:8px;align-items:center}
-.lb-ctrl select{min-height:48px;font-size:1.05rem;min-width:240px;border-radius:10px}
-.lb-btn{min-height:48px;min-width:48px;font-size:1.2rem;font-weight:700;border-radius:10px}
+.lb-title b{font-size:1.25rem}.lb-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lb-ctrl select{height:48px;font-size:1.05rem;min-width:220px;border-radius:10px;padding:0 10px}
+.lb-btn{height:48px;min-width:48px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:1.05rem;font-weight:700;line-height:1;border-radius:10px;box-sizing:border-box}
+.lb-btn[hidden]{display:none}
+.lb-btn:disabled{opacity:.45}
+.lb-exit{display:inline-flex;align-items:center;height:48px;padding:0 6px}
 .livebracket{padding:8px clamp(6px,1.5vw,20px)}
 .livebracket .frcv .slot{font-size:14px}
 </style></head><body>
@@ -94,7 +97,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center">v5.5 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center">v5.6 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -1007,22 +1010,22 @@ async function livePlayerView(id,opt){
     <div class="lb-ctrl">
      <select id="pvPick" aria-label="Find your player"><option value="">👤 Find your player…</option>${names.map(n=>`<option ${n===selName?'selected':''}>${esc(n)}</option>`).join('')}</select>
      <button type="button" class="light lb-btn" id="pvClear" ${selName?'':'disabled'} aria-label="Clear player">✕</button>
-     ${DIR?`<button type="button" class="light lb-btn" id="dvUndo" ${dirHist.length?'':'disabled'} style="font-size:1rem">↶ Undo</button><a href="${esc(location.pathname)}" class="lb-exit">Exit</a>`:''}
-     <button type="button" class="light lb-btn" id="pvMode" style="font-size:1rem">${pvMode==='bracket'?'☰ Columns':'⛶ Bracket'}</button>
+     ${DIR?`<button type="button" class="light lb-btn" id="dvUndo" ${dirHist.length?'':'disabled'}>↶ Undo</button><a href="${esc(location.pathname)}" class="lb-exit">Exit</a>`:''}
+     <button type="button" class="light lb-btn" id="pvMode">${pvMode==='bracket'?'☰ Columns':'⛶ Bracket'}</button>
      <button type="button" class="light lb-btn" id="pvOut" aria-label="Zoom out" ${pvMode==='bracket'?'':'hidden'}>−</button>
      <button type="button" class="light lb-btn" id="pvFit" ${pvMode==='bracket'?'':'hidden'}>Fit</button>
      <button type="button" class="light lb-btn" id="pvIn" aria-label="Zoom in" ${pvMode==='bracket'?'':'hidden'}>+</button>
     </div></div>
    <div id="pvB" class="livebracket"></div>`;
   const host=$('pvB');
-  const hlCols=()=>{host.querySelectorAll('span').forEach(sp=>{sp.style.background=selName&&sp.textContent.replace(/^🏆 /,'').trim().startsWith(selName)?'#ffe9a8':''})};
+  const hlCols=()=>{host.querySelectorAll('span:not(.spdot):not(.badge):not(.tipq)').forEach(sp=>{sp.style.background=selName&&sp.textContent.replace(/^🏆 /,'').trim().startsWith(selName)?'#ffe9a8':''})};
   if(pvMode==='bracket'&&globalThis.FRCView&&D.state){
    const nm=s2=>s2.state==='known'?(T.players[s2.id]?.name||('Seed '+(s2.id+1))):s2.state==='empty'?'BYE / vacant':'TBD';
    if(DIR)host.classList.add('dirmode');
    view=FRCView.render(host,D.state,D.sum.v,nm,{readOnly:!(DIR&&T.status==='inprogress'),onWin:(mid,p)=>dirReport(D,mid,p),compact:true,fitHeight:true,prizes:bracketPrizes(D),dots:(i,st)=>spDots(T,i,st,D.sum)});
    if(selName)view.highlightPlayer(selName); // keep the highlight across live updates without jumping around
   }else{const bm=bracketMode;bracketMode='columns';tBracketView(host,D,true);bracketMode=bm;view=null;host.querySelectorAll('[data-bmode]').forEach(a=>a.parentElement.remove());hlCols()}
-  $('pvPick').onchange=e=>{selName=e.target.value;$('pvClear').disabled=!selName;if(view)view.highlightPlayer(selName);else{hlCols();const f=[...host.querySelectorAll('span')].find(sp=>sp.style.background);if(f)f.scrollIntoView({behavior:'smooth',block:'center'})}};
+  $('pvPick').onchange=e=>{selName=e.target.value;$('pvClear').disabled=!selName;if(view)view.highlightPlayer(selName);else{hlCols();const f=[...host.querySelectorAll('span:not(.spdot):not(.badge):not(.tipq)')].find(sp=>sp.style.background);if(f)f.scrollIntoView({behavior:'smooth',block:'center'})}};
   $('pvMode').onclick=()=>{pvMode=pvMode==='bracket'?'columns':'bracket';renderPV()};
   $('pvClear').onclick=()=>{selName='';$('pvPick').value='';$('pvClear').disabled=true;if(view)view.highlightPlayer('');else hlCols()};
   if(DIR&&$('dvUndo'))$('dvUndo').onclick=async()=>{if(!dirHist.length)return;const prev=dirHist.pop();T.results=prev;if(T.status==='complete')T.status='inprogress';try{await saveT()}catch(e){}};
