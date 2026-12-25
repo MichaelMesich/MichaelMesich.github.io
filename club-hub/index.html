@@ -97,7 +97,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v5.7 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v5.8 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -284,14 +284,16 @@ async function seriesManager(host,club){
    {k:'schedule',label:'When it plays (shown in the directory)',value:d.schedule||'',placeholder:'e.g. Thursdays 7 pm'},
    {k:'masterPoints',label:'Counts toward master points (default for its tournaments)',type:'checkbox',value:ex?d.masterPoints===true:true},
    {k:'rated',label:'Rated — results update the club Hub Rating (default for its tournaments)',type:'checkbox',value:ex?d.rated===true:true},
+   {k:'mainLength',label:'Match length — Opening round & Main (points)',type:'number',value:String(d.mainLength||DEFAULT_LENGTHS.main)},
+   {k:'consLength',label:'Match length — Consolation (points)',type:'number',value:String(d.consLength||DEFAULT_LENGTHS.cons)},
    {k:'status',label:'Status',type:'select',value:d.status||'active',options:[['active','Active'],['inactive','Inactive']]}
   ],async v=>{const id=ex?ex.id:doc(collection(db,'clubs',club.id,'series')).id;
-   await auditedSet(['clubs',club.id,'series',id],{name:v.name,schedule:v.schedule||'',masterPoints:!!v.masterPoints,rated:!!v.rated,status:v.status},ex?'series.update':'series.create',ex||null);toast('Series saved')},
+   await auditedSet(['clubs',club.id,'series',id],{name:v.name,schedule:v.schedule||'',masterPoints:!!v.masterPoints,rated:!!v.rated,mainLength:Math.max(1,Math.round(+v.mainLength||DEFAULT_LENGTHS.main)),consLength:Math.max(1,Math.round(+v.consLength||DEFAULT_LENGTHS.cons)),status:v.status},ex?'series.update':'series.create',ex||null);toast('Series saved')},
    '<p class="muted">Each tournament can still opt out of master points (for example special events).</p>');seriesManager(host,club)};
  host.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(club.name||'Club')} · series</h2><span id="addS"></span></div>
   <p class="muted">Series keep separate master-point races inside one club — for example Thursday Competitive, Monday Competitive and Social. Players, roster and Hub Ratings stay shared across the club.</p><div id="stab"></div></div>`;
  $('addS').innerHTML=act('+ Add series',()=>form(null),'');bindActions($('addS'));
- $('stab').innerHTML=table(list,[['Series',r=>esc(r.name)],['When',r=>esc(r.schedule||'')],['Master points',r=>yn(r.masterPoints)],['Rated',r=>yn(r.rated)],['Status',r=>statusBadge(r.status)],['',r=>act('Edit',()=>form(r))]],'No series yet. A club with one regular night can skip this.');
+ $('stab').innerHTML=table(list,[['Series',r=>esc(r.name)],['When',r=>esc(r.schedule||'')],['Master points',r=>yn(r.masterPoints)],['Rated',r=>yn(r.rated)],['Match lengths',r=>`${r.mainLength||DEFAULT_LENGTHS.main} / ${r.consLength||DEFAULT_LENGTHS.cons} pts`],['Status',r=>statusBadge(r.status)],['',r=>act('Edit',()=>form(r))]],'No series yet. A club with one regular night can skip this.');
  bindActions($('stab'));
 }
 
@@ -617,6 +619,9 @@ const spDots=(t,i,stage,sum)=>{const m=t.money||{};
  const inMain=k=>!sum||(m[k]||[]).some(j=>sum.reach.M[j]>=0);
  return ['spA','spB','r2sp'].filter(k=>(m[k+'Fee']>0)&&(m[k]||[]).includes(i)&&(stage!=='C'||k==='r2sp'||!inMain(k))).map(spDot).join('')};
 const spLegend=t=>{const m=t.money||{};const on=['spA','spB','r2sp'].filter(k=>m[k+'Fee']>0);return on.length?`<span class="muted" style="font-size:.85rem">${on.map(k=>spDot(k)+' '+SP_COLORS[k][1]).join(' &nbsp; ')}</span>`:''};
+const DEFAULT_LENGTHS={main:7,cons:5};
+const lenOf=t=>({main:+(t.matchLength?.main)||DEFAULT_LENGTHS.main,cons:+(t.matchLength?.cons)||DEFAULT_LENGTHS.cons});
+const lenText=t=>{const L=lenOf(t);return `Main ${L.main} pts · Consolation ${L.cons} pts`};
 const FORMATS={frc:{label:'First Round Consolation',engine:()=>globalThis.FRCEngine,min:4,max:64}};
 const tRef=id=>doc(db,'tournaments',id);
 const STATUS_LABEL={draft:'Draft',inprogress:'In progress',complete:'Complete',cancelled:'Cancelled'};
@@ -674,10 +679,12 @@ async function newTournament(after){
   {k:'seriesId',label:'Series',type:'select',value:s0?.id||'',options:[...(ser[first]||[]).map(x=>[x.id,x.name]),['','No series']]},
   {k:'masterPoints',label:'Counts toward master points',type:'checkbox',value:s0?s0.masterPoints:false},
   {k:'rated',label:'Rated (updates the club Hub Rating)',type:'checkbox',value:s0?s0.rated:!!first},
+  {k:'mainLength',label:'Match length — Opening round & Main (points)',type:'number',value:String(s0?.mainLength||DEFAULT_LENGTHS.main)},
+  {k:'consLength',label:'Match length — Consolation (points)',type:'number',value:String(s0?.consLength||DEFAULT_LENGTHS.cons)},
   ...FEE_FIELDS.map(([k,l])=>({k,label:l,type:'number',value:String(d0.money[k])}))
  ],async v=>{
   const id=doc(collection(db,'tournaments')).id;
-  const t={name:v.name,date:v.date||todayStr(),format:v.format,clubId:v.clubId||null,seriesId:v.clubId&&v.seriesId?v.seriesId:null,masterPoints:!!v.masterPoints,rated:!!(v.clubId&&v.rated),directorUid:me.uid,directorName:me.displayName||me.email||'',status:'draft',players:[],seedsRolled:false,results:{},
+  const t={name:v.name,date:v.date||todayStr(),format:v.format,clubId:v.clubId||null,seriesId:v.clubId&&v.seriesId?v.seriesId:null,masterPoints:!!v.masterPoints,rated:!!(v.clubId&&v.rated),matchLength:{main:Math.max(1,Math.round(+v.mainLength||7)),cons:Math.max(1,Math.round(+v.consLength||5))},directorUid:me.uid,directorName:me.displayName||me.email||'',status:'draft',players:[],seedsRolled:false,results:{},
    money:{...TournamentMoney.DEFAULTS,roundTo:cur.money.roundTo,pct:{...cur.money.pct},entry:+v.entry||0,spAFee:+v.spAFee||0,spBFee:+v.spBFee||0,r2spFee:+v.r2spFee||0,clubFee:+v.clubFee||0,stipend:+v.stipend||0},createdAt:serverTimestamp()};
   const b=writeBatch(db);b.set(tRef(id),{...t,updatedBy:me.uid,updatedAt:serverTimestamp()});
   b.set(doc(collection(db,'auditEvents')),{action:'tournament.create',target:'tournaments/'+id,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:null,after:clean({name:t.name,format:t.format})});
@@ -689,7 +696,7 @@ async function newTournament(after){
   $('payLine').innerHTML=`<b>Tell players: ${money$(cf+en)} to play</b>${cf>0?` (${money$(cf)} club fee + ${money$(en)} entry)`:` (${money$(en)} entry)`}.${opt.length?`<br>Optional: ${opt.join(' · ')}.`:''}${num('stipend')>0?`<br><span class="muted">Club fees collected, less the ${money$(num('stipend'))} director stipend, go to the Treasurer.</span>`:''}`};
  const refill=()=>{cur=pick(sel.value,ssel.value);FEE_FIELDS.forEach(([k])=>{const el=$('f_'+k);if(el)el.value=String(cur.money[k])});const n=$('feeSrc');if(n)n.textContent=note(cur);payLine()};
  FEE_FIELDS.forEach(([k])=>{const el=$('f_'+k);if(el)el.oninput=payLine});payLine();
- const applySeries=()=>{const x=(ser[sel.value]||[]).find(y=>y.id===ssel.value);$('f_masterPoints').checked=x?x.masterPoints:false;$('f_rated').checked=x?x.rated:!!sel.value;$('f_rated').disabled=!sel.value;refill()};
+ const applySeries=()=>{const x=(ser[sel.value]||[]).find(y=>y.id===ssel.value);$('f_mainLength').value=String(x?.mainLength||DEFAULT_LENGTHS.main);$('f_consLength').value=String(x?.consLength||DEFAULT_LENGTHS.cons);$('f_masterPoints').checked=x?x.masterPoints:false;$('f_rated').checked=x?x.rated:!!sel.value;$('f_rated').disabled=!sel.value;refill()};
  sel.onchange=()=>{const list=ser[sel.value]||[];ssel.innerHTML=[...list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`),'<option value="">No series</option>'].join('');ssel.value=list[0]?.id||'';applySeries()};
  ssel.onchange=applySeries;$('f_rated').disabled=!first;
  await pr;
@@ -707,7 +714,7 @@ async function renderTournament(){
  const v=$('view');actions={};if(!T){v.innerHTML='';return}
  const D=tDerive(T),F=FORMATS[T.format];
  const link=location.origin+location.pathname+'?t='+Tid;
- v.innerHTML=`<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${esc(T.name)}</h2><div class="muted">${T._series?esc(T._series.name)+' · ':''}${esc(F.label)} · ${esc(T.date||'')} · ${D.n} players · ${statusBadgeT(T.status)} ${T.masterPoints?'<span class="badge dir">Master points</span>':'<span class="badge">No master points</span>'} ${T.rated?'<span class="badge dir">Rated</span>':'<span class="badge">Unrated</span>'}</div></div>
+ v.innerHTML=`<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${esc(T.name)}</h2><div class="muted">${T._series?esc(T._series.name)+' · ':''}${esc(F.label)} · ${esc(T.date||'')} · ${D.n} players · ${statusBadgeT(T.status)} · ${esc(lenText(T))} ${T.masterPoints?'<span class="badge dir">Master points</span>':'<span class="badge">No master points</span>'} ${T.rated?'<span class="badge dir">Rated</span>':'<span class="badge">Unrated</span>'}</div></div>
   <span id="tTop"></span></div>
   ${T.status!=='draft'?`<p class="muted" style="margin:10px 0 0">Player link (view only): <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a> ${act('Copy link',()=>navigator.clipboard.writeText(link).then(()=>toast('Link copied')))}</p>`:''}
   </div>
@@ -828,6 +835,8 @@ async function tSettings(){
   {k:'name',label:'Name',value:T.name,required:true},{k:'date',label:'Date',type:'date',value:T.date||''},
   ...(T.clubId&&!started?[{k:'seriesId',label:'Series',type:'select',value:T.seriesId||'',options:[...(await seriesFor(T.clubId)).filter(x=>x.status!=='inactive'||x.id===T.seriesId).map(x=>[x.id,x.name]),['','No series']]}]:[]),
   {k:'masterPoints',label:'Counts toward master points (untick for special events)',type:'checkbox',value:!!T.masterPoints},
+  {k:'mainLength',label:'Match length — Opening round & Main (points)',type:'number',value:String(lenOf(T).main),readonly:Object.keys(T.results||{}).length>0},
+  {k:'consLength',label:'Match length — Consolation (points)',type:'number',value:String(lenOf(T).cons),readonly:Object.keys(T.results||{}).length>0},
   ...(T.clubId&&!started?[{k:'rated',label:'Rated (updates the club Hub Rating)',type:'checkbox',value:!!T.rated}]:[]),
   {k:'entry',label:'Entry fee ($)',type:'number',value:String(m.entry),readonly:started},
   {k:'roundTo',label:'Round prizes to',type:'select',value:String(m.roundTo),options:[['5','Nearest $5 (standard)'],['1','Nearest $1']]},
@@ -842,7 +851,7 @@ async function tSettings(){
  ],async v=>{
   const m2=+v.main2,c1=+v.cons1;if(!(m2>=0&&c1>=0&&m2+c1<100)){alert('Main 2nd + Consolation 1st must be less than 100%. Main 1st gets the rest.');return false}
   const before={...T.money,status:T.status};
-  T.name=v.name;T.date=v.date;T.masterPoints=!!v.masterPoints;if('seriesId' in v){T.seriesId=v.seriesId||null;T._series=T.seriesId?(await seriesFor(T.clubId)).find(x=>x.id===T.seriesId)||null:null}if('rated' in v)T.rated=!!v.rated;Object.assign(T.money,{entry:+v.entry||0,roundTo:+v.roundTo===1?1:5,pct:{main1:100-m2-c1,main2:m2,cons1:c1},spAFee:+v.spAFee||0,spBFee:+v.spBFee||0,r2spFee:+v.r2spFee||0,clubFee:+v.clubFee||0,stipend:+v.stipend||0});
+  T.name=v.name;T.date=v.date;T.masterPoints=!!v.masterPoints;T.matchLength={main:Math.max(1,Math.round(+v.mainLength||7)),cons:Math.max(1,Math.round(+v.consLength||5))};if('seriesId' in v){T.seriesId=v.seriesId||null;T._series=T.seriesId?(await seriesFor(T.clubId)).find(x=>x.id===T.seriesId)||null:null}if('rated' in v)T.rated=!!v.rated;Object.assign(T.money,{entry:+v.entry||0,roundTo:+v.roundTo===1?1:5,pct:{main1:100-m2-c1,main2:m2,cons1:c1},spAFee:+v.spAFee||0,spBFee:+v.spBFee||0,r2spFee:+v.r2spFee||0,clubFee:+v.clubFee||0,stipend:+v.stipend||0});
   const st=v.status!==T.status;if(st)T.status=v.status;
   await saveT({action:st?'tournament.status':'tournament.settings',before,after:{name:T.name,status:T.status,pct:T.money.pct,roundTo:T.money.roundTo}});toast('Settings saved');
  },'<p class="muted">Main 1st automatically gets the remainder (standard 50 / 25 / 25).</p>');
@@ -858,7 +867,7 @@ function slotName(t,D,nd,slot,s){
 function tBracketView(body,D,readOnly){
  if(!D.state){body.innerHTML=`<div class="card muted">${D.n<4?'Add at least 4 players and start the tournament to see the bracket.':esc(D.err)}</div>`;return}
  const v=D.sum.v,st=D.state,live=T.status==='inprogress'&&!readOnly;
- const stage=(key,title,cls)=>{const levels=st.rounds[key];return `<div class="card"><h3 style="margin-top:0">${title}</h3><div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:6px">${levels.map((rr,k)=>`<div style="min-width:220px"><div class="muted" style="font-weight:700;margin-bottom:6px">${key==='O'?'Opening round':'Round '+(k+1)}</div>${rr.map(id=>{const m=v[id],nd=st.nodes[id];
+ const stage=(key,title,cls)=>{const levels=st.rounds[key];return `<div class="card"><h3 style="margin-top:0">${title}</h3><div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:6px">${levels.map((rr,k)=>`<div style="min-width:220px"><div class="muted" style="font-weight:700;margin-bottom:6px">${key==='O'?'Opening round':'Round '+(k+1)} · ${key==='C'?lenOf(T).cons:lenOf(T).main} pts</div>${rr.map(id=>{const m=v[id],nd=st.nodes[id];
    const cls2=m.ready?'border-color:#2368b5;background:#f1f7ff':m.state==='done'?'border-color:#9cdbb4;background:#f3fff7':'';
    const line=(s,slot)=>{const won=m.winner!==null&&s.state==='known'&&s.id===m.winner;return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;${won?'background:#d5f5df;font-weight:700':''}"><span>${won?'🏆 ':''}${esc(slotName(T,D,nd,slot,s))}${s.state==='known'?spDots(T,s.id,key,D.sum):''}</span>${live&&m.ready&&s.state==='known'?`<button type="button" data-win="${id}" data-p="${s.id}" style="padding:2px 8px;font-size:.8rem">Won</button>`:''}</div>`};
    return `<div style="border:1px solid #c9d6e6;border-radius:9px;padding:6px;margin-bottom:8px;${cls2}"><div class="muted" style="font-size:.75rem">${esc(id)}${m.bye?' · bye':m.ready?' · ready':m.state==='done'?' · complete':' · waiting'}</div>${line(m.a,nd.a)}${line(m.b,nd.b)}</div>`}).join('')}</div>`).join('')}</div></div>`};
@@ -888,7 +897,7 @@ function tBracketView(body,D,readOnly){
  if(bracketMode==='connected'&&globalThis.FRCView&&body.querySelector('#frcConn')){
   const nm=s=>s.state==='known'?(T.players[s.id]?.name||('Seed '+(s.id+1))):s.state==='empty'?'BYE / vacant':'TBD';
   const prizes=bracketPrizes(D);
-  tView=FRCView.render(body.querySelector('#frcConn'),D.state,D.sum.v,nm,{readOnly:readOnly||T.status!=='inprogress',onWin:(id,p)=>tRecordWin(D,id,p),prizes,dots:(i,st)=>spDots(T,i,st,D.sum)});
+  tView=FRCView.render(body.querySelector('#frcConn'),D.state,D.sum.v,nm,{readOnly:readOnly||T.status!=='inprogress',onWin:(id,p)=>tRecordWin(D,id,p),prizes,dots:(i,st)=>spDots(T,i,st,D.sum),lengths:lenOf(T)});
  }
 }
 function bracketPrizes(D){
@@ -1006,7 +1015,7 @@ async function livePlayerView(id,opt){
   if(selName&&!names.includes(selName))selName='';
   const done=D.sum?Object.values(D.sum.v).filter(x=>x.state==='done'&&!x.bye).length:0,ready=D.sum?D.sum.ready.length:0;
   v.innerHTML=`<div class="livebar">
-    <div class="lb-title"><b>${DIR?'🎯 Director · ':''}${esc(T.name)}</b><span class="muted">${T._series?esc(T._series.name)+' · ':''}${esc(T.date||'')} · ${D.n} players · ${T.status==='complete'?'🏁 Complete':`${ready} match${ready===1?'':'es'} ready · ${done} played`} <span class="ok">● live</span></span>${spLegend(T)}</div>
+    <div class="lb-title"><b>${DIR?'🎯 Director · ':''}${esc(T.name)}</b><span class="muted">${T._series?esc(T._series.name)+' · ':''}${esc(T.date||'')} · ${D.n} players · <b>${esc(lenText(T))}</b> · ${T.status==='complete'?'🏁 Complete':`${ready} match${ready===1?'':'es'} ready · ${done} played`} <span class="ok">● live</span></span>${spLegend(T)}</div>
     <div class="lb-ctrl">
      <select id="pvPick" aria-label="Find your player"><option value="">👤 Find your player…</option>${names.map(n=>`<option ${n===selName?'selected':''}>${esc(n)}</option>`).join('')}</select>
      <button type="button" class="light lb-btn" id="pvClear" ${selName?'':'disabled'} aria-label="Clear player">✕</button>
@@ -1022,7 +1031,7 @@ async function livePlayerView(id,opt){
   if(pvMode==='bracket'&&globalThis.FRCView&&D.state){
    const nm=s2=>s2.state==='known'?(T.players[s2.id]?.name||('Seed '+(s2.id+1))):s2.state==='empty'?'BYE / vacant':'TBD';
    if(DIR)host.classList.add('dirmode');
-   view=FRCView.render(host,D.state,D.sum.v,nm,{readOnly:!(DIR&&T.status==='inprogress'),onWin:(mid,p)=>dirReport(D,mid,p),compact:true,fitHeight:true,prizes:bracketPrizes(D),dots:(i,st)=>spDots(T,i,st,D.sum)});
+   view=FRCView.render(host,D.state,D.sum.v,nm,{readOnly:!(DIR&&T.status==='inprogress'),onWin:(mid,p)=>dirReport(D,mid,p),compact:true,fitHeight:true,prizes:bracketPrizes(D),dots:(i,st)=>spDots(T,i,st,D.sum),lengths:lenOf(T)});
    if(selName)view.highlightPlayer(selName); // keep the highlight across live updates without jumping around
   }else{const bm=bracketMode;bracketMode='columns';tBracketView(host,D,true);bracketMode=bm;view=null;host.querySelectorAll('[data-bmode]').forEach(a=>a.parentElement.remove());hlCols()}
   $('pvPick').onchange=e=>{selName=e.target.value;$('pvClear').disabled=!selName;if(view)view.highlightPlayer(selName);else{hlCols();const f=[...host.querySelectorAll('span:not(.spdot):not(.badge):not(.tipq)')].find(sp=>sp.style.background);if(f)f.scrollIntoView({behavior:'smooth',block:'center'})}};
