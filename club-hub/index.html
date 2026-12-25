@@ -17,7 +17,7 @@
  --warn:#7a4f00;--warn-bg:#fff4d6;--warn-border:#efc566;
  --bad:#a3221a;--bad-bg:#fdecea;--bad-border:#f0b3ad;
  --focus:#f2b51d;
- --m-bg:#ffffff;--m-border:#ccd6e3;--m-ready-bg:#eef4fd;--m-ready:#1a56a8;--m-done-bg:#f7f9fc;--m-done:#c3cedb;
+ --m-bg:#ffffff;--m-border:#ccd6e3;--m-ready-bg:#eef4fd;--m-ready:#1a56a8;--m-done-bg:#f7f9fc;--m-done:#c3cedb;--st-O:#eceff4;--st-O-b:#a9b6c8;--st-M:#e2ecf9;--st-M-b:#8fb0dc;--st-C:#fbeadf;--st-C-b:#e0ad8c;
  --win-bg:#fff1c7;--win-text:#3d2b00;--hl:#ffe08a;--hl-text:#2a1d00;--line:#8aa0bd;
  --shadow:0 1px 2px #0f22400f,0 4px 14px #0f22400d;
  color-scheme:light;
@@ -33,7 +33,7 @@ body.dark{
  --warn:#f6d27a;--warn-bg:#33301e;--warn-border:#8f7424;
  --bad:#ffaaa3;--bad-bg:#3f1f27;--bad-border:#8c3a40;
  --focus:#f2c14e;
- --m-bg:#163257;--m-border:#2e5281;--m-ready-bg:#1b3c68;--m-ready:#f2c14e;--m-done-bg:#122a4a;--m-done:#25456f;
+ --m-bg:#163257;--m-border:#2e5281;--st-O:#22385a;--st-O-b:#4a6489;--st-M:#1d4277;--st-M-b:#4d7fc0;--st-C:#45302f;--st-C-b:#a06a52;--m-ready-bg:#1b3c68;--m-ready:#f2c14e;--m-done-bg:#122a4a;--m-done:#25456f;
  --win-bg:#3a3420;--win-text:#ffe7a6;--hl:#f2c14e;--hl-text:#11223b;--line:#5f80ab;
  --shadow:0 1px 2px #0005,0 6px 18px #0004;
  color-scheme:dark;
@@ -159,7 +159,7 @@ body.live main>p.muted{display:none}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v6.4 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v6.5 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -326,7 +326,7 @@ async function playersView(v){
  rows.forEach(r=>{r._clubs=(cbp[r.id]||[]).filter(m=>m.status!=='inactive')});
  const multi=new Set(rows.flatMap(r=>r._clubs.map(m=>m.id))).size>1;
  const ratingCell=r=>{const rated=r._clubs.filter(m=>m.rating!=null);if(!rated.length)return '<span class="muted">—</span>';
-  return rated.map(m=>`<b>${m.rating}</b>${m.ratingSource==='default'?' <span class="muted">(default)</span>':''}${multi?` <span class="muted">${esc(m.name)}</span>`:''}`).join('<br>')};
+  return rated.map(m=>`<b>${m.rating}</b>${m.ratingSource==='default'?' <span class="muted">(default)</span>':''}${rated.length>1?` <span class="muted">${esc(m.name)}</span>`:''}`).join('<br>')};
  const clubsCell=r=>r._clubs.length?r._clubs.map(m=>esc(m.name)).join(', '):'<span class="muted">—</span>';
  v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Players (${rows.length})</h2><span id="addP"></span></div><div id="ptab"></div></div>`;
  $('addP').innerHTML=act('+ Add player',()=>playerForm(null,rows,render),'')+' '+act('Bulk add',()=>bulkImport('',render),'light');bindActions($('addP'));
