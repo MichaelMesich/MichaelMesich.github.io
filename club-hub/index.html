@@ -158,7 +158,7 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
 .draftban>:first-child{font-size:1.6rem}body.dark .draftban{background:repeating-linear-gradient(135deg,#3a3010 0 18px,#463a14 18px 36px);color:#ffe7a6}
 .draftwm{position:relative}.draftwm::after{content:'DRAFT';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(80px,14vw,220px);font-weight:900;letter-spacing:.15em;color:rgba(201,139,21,.16);transform:rotate(-18deg);pointer-events:none;z-index:10}
 </style></head><body><script>try{if(localStorage.getItem('bgch-theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
-<header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub<span style="font-size:.7rem;font-weight:600;opacity:.75;border:1px solid #ffffff55;border-radius:999px;padding:1px 8px;margin-left:6px" title="Club Hub version">v9.3</span></h1><a href="help.html" style="color:#fff;font-weight:600;text-decoration:none" title="How Club Hub works">❓ Help</a><button type="button" class="themebtn" id="themeBtn" title="Switch light / dark mode" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.getElementById('themeBtn').textContent='☀️ Light'</script><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
+<header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub<span style="font-size:.7rem;font-weight:600;opacity:.75;border:1px solid #ffffff55;border-radius:999px;padding:1px 8px;margin-left:6px" title="Club Hub version">v9.4</span></h1><a href="help.html" style="color:#fff;font-weight:600;text-decoration:none" title="How Club Hub works">❓ Help</a><button type="button" class="themebtn" id="themeBtn" title="Switch light / dark mode" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.getElementById('themeBtn').textContent='☀️ Light'</script><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
 <nav id="nav" class="hidden"></nav>
 <main>
  <section id="signin">
@@ -202,7 +202,7 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v9.3</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v9.4</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -603,11 +603,14 @@ async function directorHome(v,target){
   <div class="kpis">${kpi(ids.length,'My clubs')}${kpi(t.ok?t.data.length:'—','My tournaments')}${kpi(t.ok?t.data.filter(x=>x.status==='draft').length:'—','Drafts')}</div>
   <div id="dAlerts"><div class="card muted">Checking for anything that needs attention…</div></div>
   <div class="card"><div class="row"><h2 class="grow" style="margin:0">My tournaments</h2><span id="newT"></span></div>${t.ok?await tournamentsTable(t.data):errBox(t)}</div>
+  <div id="clubTs"></div>
   <div class="card"><h2>My clubs</h2><div id="myc"></div></div><div id="clubDetail"></div>`;
  if(!target){$('newT').innerHTML=act('🖨 Blank bracket',blankBracketPicker,'light')+' '+act('+ New tournament',()=>newTournament(),'');}
  $('myc').innerHTML=table(list,[['Club',x=>x.r.ok?(x.r.data?esc(x.r.data.name||'Unnamed'):'<span class="err">Not found</span>'):`<span class="err">${esc(x.r.error)}</span>`],['',x=>x.r.ok&&x.r.data?act('Roster',()=>roster($('clubDetail'),x.r.data))+' '+act('Series',()=>seriesManager($('clubDetail'),x.r.data))+' '+act('Edit details',()=>clubForm(x.r.data,render)):'']],'No clubs assigned. You can still run independent tournaments.');
  bindActions($('myc'));
  directorAlerts($('dAlerts'),t.ok?t.data:[],ids);
+ (async()=>{const groups=await Promise.all(list.filter(x=>x.r.ok&&x.r.data).map(async x=>{const r=await safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('clubId','==',x.id),limit(300)))));return {name:(x.r.data.name||'Club')+' — other directors’ tournaments',list:(r.ok?r.data:[]).filter(t=>t.directorUid!==uid)}}));
+  const h=$('clubTs');if(h){h.innerHTML=groups.length?clubTournamentCards(groups):'';bindActions(h)}})();
 }
 // Things a director should act on: payouts not handed out, club fees not submitted, unpaid entries, unfinished events.
 async function directorAlerts(host,own,clubIds){
@@ -1343,6 +1346,12 @@ function shareModal(D,S){let fmt='square',amt=false;
  };draw();o.onclick=e=>{if(e.target===o)o.remove()};
 }
 // ---- Lists ----
+// Collapsible per-club tournament lists (director dashboard + admin)
+function clubTournamentCards(groups){ // groups: [{name, list}]
+ const st=x=>x.status;return groups.map(g=>{const live=g.list.filter(t=>st(t)==='inprogress').length,dr=g.list.filter(t=>st(t)==='draft').length;
+  const list=g.list.filter(t=>t.status!=='cancelled').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return `<details class="card" style="padding:14px 20px" ${live?'open':''}><summary style="cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap;list-style:revert"><b style="font-size:1.05rem">${esc(g.name)}</b><span class="muted">${list.length} tournament${list.length===1?'':'s'}</span>${live?`<span class="badge dir">${live} in progress</span>`:''}${dr?`<span class="badge">${dr} draft${dr>1?'s':''}</span>`:''}</summary>
+   <div style="margin-top:10px">${list.length?table(list,[['Date',t=>esc(t.date||'')],['Name',t=>`<b>${esc(t.name)}</b>`],['Format',t=>esc(FORMATS[t.format]?.label||t.format)],['Director',t=>esc(t.directorName||'')],['Players',t=>(t.players||[]).length],['Status',t=>statusBadgeT(t.status)],['',t=>act('Open',()=>openTournament(t.id))]]):'<p class="muted">No tournaments yet.</p>'}</div></details>`}).join('')}
 async function tournamentsTable(list){
  return table(list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')),[['Date',t=>esc(t.date||'')],['Name',t=>esc(t.name)],['Format',t=>esc(FORMATS[t.format]?.label||t.format)],['Players',t=>(t.players||[]).length],['Status',t=>statusBadgeT(t.status)],['',t=>act('Open',()=>openTournament(t.id))]],'No tournaments yet.');
 }
@@ -1654,7 +1663,9 @@ async function render(){
  if(tab==='live'){v.innerHTML='<div id="liveListDir"><div class="card muted">Loading tournaments…</div></div>';const h=$('liveListDir');await showLiveList(h);if(!h.innerHTML.trim()||h.textContent.includes('Loading tournaments'))h.innerHTML='<div class="card muted">No tournaments are in progress or recently finished.</div>'}
  else if(tab==='directory')await directoryView(v);else if(tab==='viewas')await viewAsView(v);else if(tab==='overview')await overview(v);else if(tab==='requests')await requestsView(v);else if(tab==='players')await playersView(v);else if(tab==='clubs')await clubsView(v);
  else if(tab==='directors')await directorsView(v);else if(tab==='audit')await auditView(v);
- else if(tab==='tournaments'){const t=await loadAllTournaments();v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">All tournaments</h2><span id="newT2"></span></div>${t.ok?await tournamentsTable(t.data):errBox(t)}</div>`;$('newT2').innerHTML=act('+ New tournament',()=>newTournament(),'')}
+ else if(tab==='tournaments'){const t=await loadAllTournaments();const cl=await loadClubs();const cname=Object.fromEntries((cl.ok?cl.data:[]).map(c=>[c.id,c.name||'Club']));const all=t.ok?t.data:[];
+  const ids=[...new Set(all.map(x=>x.clubId||''))].sort((a,b)=>(cname[a]||'~').localeCompare(cname[b]||'~'));
+  v.innerHTML=`<div class="card"><div class="row" style="margin:0"><h2 class="grow" style="margin:0">All tournaments</h2><span id="newT2"></span></div><p class="muted" style="margin:6px 0 0">Grouped by club — clubs with a tournament in progress open automatically.</p></div>${t.ok?clubTournamentCards(ids.map(id=>({name:id?(cname[id]||'Unknown club'):'Independent (no club)',list:all.filter(x=>(x.clubId||'')===id)}))):errBox(t)}`;bindActions(v);$('newT2').innerHTML=act('+ New tournament',()=>newTournament(),'');bindActions($('newT2'))}
  else await directorHome(v);
  bindActions(v);if(tab==='requests')refreshPending();
 }
