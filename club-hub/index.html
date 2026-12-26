@@ -194,7 +194,7 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v9.0 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v9.1 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -1620,12 +1620,13 @@ async function bulkImport(preClub,after){
 }
 
 
-const TABS={admin:[['overview','Overview'],['requests','Requests'],['players','Players'],['clubs','Clubs'],['directors','Directors'],['tournaments','Tournaments'],['audit','Audit log'],['viewas','View as director'],['directory','Directory']],
- director:[['director','My dashboard'],['players','Players'],['directory','Directory']]};
+const TABS={admin:[['overview','Overview'],['requests','Requests'],['players','Players'],['clubs','Clubs'],['directors','Directors'],['tournaments','Tournaments'],['audit','Audit log'],['viewas','View as director'],['live','Live & recent'],['directory','Directory']],
+ director:[['director','My dashboard'],['live','Live & recent'],['players','Players'],['directory','Directory']]};
 async function render(){
  actions={};const v=$('view');v.innerHTML='<div class="card muted">Loading…</div>';
  $('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- if(tab==='directory')await directoryView(v);else if(tab==='viewas')await viewAsView(v);else if(tab==='overview')await overview(v);else if(tab==='requests')await requestsView(v);else if(tab==='players')await playersView(v);else if(tab==='clubs')await clubsView(v);
+ if(tab==='live'){v.innerHTML='<div id="liveList"><div class="card muted">Loading tournaments…</div></div>';await showLiveList();if(!$('liveList').innerHTML.trim())$('liveList').innerHTML='<div class="card muted">No tournaments are in progress or recently finished.</div>'}
+ else if(tab==='directory')await directoryView(v);else if(tab==='viewas')await viewAsView(v);else if(tab==='overview')await overview(v);else if(tab==='requests')await requestsView(v);else if(tab==='players')await playersView(v);else if(tab==='clubs')await clubsView(v);
  else if(tab==='directors')await directorsView(v);else if(tab==='audit')await auditView(v);
  else if(tab==='tournaments'){const t=await loadAllTournaments();v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">All tournaments</h2><span id="newT2"></span></div>${t.ok?await tournamentsTable(t.data):errBox(t)}</div>`;$('newT2').innerHTML=act('+ New tournament',()=>newTournament(),'')}
  else await directorHome(v);
