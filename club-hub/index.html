@@ -194,7 +194,7 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v8.9 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v9.0 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -524,6 +524,7 @@ async function auditView(v){
    case 'membership.rating':return `Updated Hub Rating of <b>${esc(player(t[3]))}</b> in <b>${esc(club(t[1]))}</b>`;
    case 'tournament.payout.paid':return `Handed out prize money to <b>${esc(after.player||'')}</b> in <b>${esc(after.name||'')}</b>`;
    case 'tournament.payout.unpaid':return `Un-marked the payout to <b>${esc(after.player||'')}</b> in <b>${esc(after.name||'')}</b>`;
+   case 'tournament.delete':return `Deleted the empty draft <b>${esc(before.name||'')}</b>`;
    case 'tournament.money.private':return `Moved the money details of <b>${esc(after.name||'')}</b> to the directors-only record`;
    case 'tournament.create':return `Created tournament <b>${esc(after.name||'')}</b>`;
    case 'tournament.start':return `Started tournament <b>${esc(after.name||'')}</b> (${esc(after.players||'')} players)`;
@@ -899,7 +900,7 @@ async function renderTournament(){
   ${T.status!=='draft'?`<p class="muted" style="margin:10px 0 0">Player link (view only): <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a> ${act('Copy link',()=>navigator.clipboard.writeText(link).then(()=>toast('Link copied')))}</p>`:''}
   </div>
   <nav class="card" style="padding:0 12px;display:flex;gap:4px;flex-wrap:wrap" id="tTabs"></nav><div id="tBody"></div>`;
- $('tTop').innerHTML=act('← Back',()=>{T=null;buildNav()},'light')+' '+act('Settings',tSettings,'light');
+ $('tTop').innerHTML=act('← Back',()=>{T=null;buildNav()},'light')+' '+act('Settings',tSettings,'light')+(T.status==='draft'&&!T.players.length?' '+act('🗑 Delete',tDelete,'warn'):'');
  $('tTabs').innerHTML=[['players','Players & seeds'],['bracket','Bracket'],['money','Payouts & fees'+(()=>{try{const n=payoutState(D).owed.length;return n&&T.status!=='draft'?` <span class="pill">${n}</span>`:''}catch(e){return ''}})()],...(T.status!=='draft'?[['summary','Summary']]:[])].map(([k,l])=>`<button type="button" class="${tTab===k?'active':''}" style="background:none;color:#18304e;border-radius:0;border-bottom:3px solid ${tTab===k?'#2368b5':'transparent'};padding:12px 14px" data-ttab="${k}">${l}</button>`).join('');
  $('tTabs').querySelectorAll('[data-ttab]').forEach(b=>b.onclick=()=>{tTab=b.dataset.ttab;renderTournament()});
  const body=$('tBody');
@@ -1003,6 +1004,14 @@ async function tAddPlayers(){
   try{await saveT();$('dlg').close();toast(picked.length+' player(s) added');renderTournament()}catch(e){$('apAdd').disabled=false}
  };
  draw();
+}
+async function tDelete(){
+ if(T.status!=='draft'||T.players.length){alert('Only an empty draft (no players) can be deleted. Remove the players first, or cancel the tournament in Settings.');return}
+ if(!confirm(`Delete the draft “${T.name}”?\n\nIt has no players and will be removed permanently. This can't be undone.`))return;
+ const b=writeBatch(db);b.delete(tMoneyRef(Tid));b.delete(tRef(Tid));
+ b.set(doc(collection(db,'auditEvents')),{action:'tournament.delete',target:'tournaments/'+Tid,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:clean({name:T.name,date:T.date,format:T.format}),after:null});
+ try{await b.commit()}catch(e){alert('Could not delete: '+why(e)+'\n\nThe Firebase rules v1.8 need to be published for deleting to work.');return}
+ toast('Draft deleted');if(tUnsub){tUnsub();tUnsub=null}T=null;buildNav();
 }
 async function tStart(){
  const D=tDerive(T);if(!D.state){alert(D.err||'This format needs '+FORMATS[T.format].min+'–'+FORMATS[T.format].max+' players.');return}
