@@ -194,7 +194,7 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v9.1 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v9.1.1 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
@@ -1496,8 +1496,8 @@ async function livePlayerView(id,opt){
 function touchConfirm(html,okLabel){return new Promise(res=>{const o=document.createElement('div');o.className='tc-ov';
  o.innerHTML=`<div class="tc-box">${html}<div class="tc-btns"><button type="button" class="light" data-no>Cancel</button><button type="button" data-yes>${esc(okLabel)}</button></div></div>`;
  document.body.appendChild(o);const done=v=>{o.remove();res(v)};o.querySelector('[data-no]').onclick=()=>done(false);o.querySelector('[data-yes]').onclick=()=>done(true);o.onclick=e=>{if(e.target===o)done(false)}})}
-async function showLiveList(){
- const host=$('liveList');if(!host)return;
+async function showLiveList(target){
+ const host=target||$('liveList');if(!host)return;
  const [r,c]=await Promise.all([
   safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('status','==','inprogress'),limit(50))))),
   safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('status','==','complete'),limit(200)))))]);
@@ -1625,7 +1625,7 @@ const TABS={admin:[['overview','Overview'],['requests','Requests'],['players','P
 async function render(){
  actions={};const v=$('view');v.innerHTML='<div class="card muted">Loading…</div>';
  $('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- if(tab==='live'){v.innerHTML='<div id="liveList"><div class="card muted">Loading tournaments…</div></div>';await showLiveList();if(!$('liveList').innerHTML.trim())$('liveList').innerHTML='<div class="card muted">No tournaments are in progress or recently finished.</div>'}
+ if(tab==='live'){v.innerHTML='<div id="liveListDir"><div class="card muted">Loading tournaments…</div></div>';const h=$('liveListDir');await showLiveList(h);if(!h.innerHTML.trim()||h.textContent.includes('Loading tournaments'))h.innerHTML='<div class="card muted">No tournaments are in progress or recently finished.</div>'}
  else if(tab==='directory')await directoryView(v);else if(tab==='viewas')await viewAsView(v);else if(tab==='overview')await overview(v);else if(tab==='requests')await requestsView(v);else if(tab==='players')await playersView(v);else if(tab==='clubs')await clubsView(v);
  else if(tab==='directors')await directorsView(v);else if(tab==='audit')await auditView(v);
  else if(tab==='tournaments'){const t=await loadAllTournaments();v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">All tournaments</h2><span id="newT2"></span></div>${t.ok?await tournamentsTable(t.data):errBox(t)}</div>`;$('newT2').innerHTML=act('+ New tournament',()=>newTournament(),'')}
