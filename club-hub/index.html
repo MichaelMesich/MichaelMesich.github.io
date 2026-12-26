@@ -165,20 +165,28 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
   <div class="hero"><h2>Run your backgammon club and tournaments with ease</h2><p>Brackets, payouts, side pools, club fees, ratings and master points — the tools club directors and tournament runners need, all in one place.</p></div>
   <div class="grid2">
    <div><div id="liveList"></div>
+    <div class="card"><h3 style="margin:0 0 6px">🎲 Tournament formats</h3>
+     <p class="muted" style="margin:0 0 12px">Club Hub runs these formats end to end — brackets, live results, payouts, side pools, Hub Ratings and master points.</p>
+     <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2);border-left:5px solid #2f7fc0"><b>First Round Consolation</b> <span class="badge">4–64 players</span>
+       <p style="margin:6px 0 0">Everyone gets a second chance. Win your opening match and you stay in the <b>Main</b> bracket; lose it and you drop into the <b>Consolation</b> bracket. After that, one more loss and you're out. Pays Main 1st, Main 2nd and Consolation 1st (standard 50 / 25 / 25), with optional Side Pools A and B and a Round 2 Side Pool.</p></div>
+      <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2);border-left:5px solid #d9a521"><b>Single Elimination</b> <span class="badge">2–64 players</span>
+       <p style="margin:6px 0 0">The classic knockout: lose once and you're out. Byes go to the top seeds so the field evens out, and the winner of the Final takes the title. Pays 1st and 2nd (standard 70 / 30), with optional Side Pools A and B. Quick to run — ideal for smaller fields or a shorter night.</p></div>
+     </div><p class="muted" style="margin:10px 0 0">More formats are on the way. <a href="help.html">How Club Hub works</a></p></div>
     <div class="card" style="border-left:6px solid var(--gold)"><h3 style="margin:0 0 6px">🖨 Free printable brackets</h3>
-     <p style="margin:0 0 12px">No big screen at your venue? Run the night on paper with a <b>First Round Consolation</b> bracket designed for handwriting — big boxes for names, prize amounts in the corners, US Letter landscape. Pick whichever way suits your night:</p>
+     <p style="margin:0 0 12px">No big screen at your venue? Run the night on paper. Brackets come in <b>both formats</b> — <b>First Round Consolation</b> and <b>Single Elimination</b> — designed for handwriting, with big boxes for names and prize amounts in the corners, on US Letter landscape. Pick whichever way suits your night:</p>
      <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
-      <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2)"><b>1 · Blank Bracket Pack</b>
-       <p class="muted" style="margin:6px 0 10px">Print a stack ahead of time — one page for every field size from 4 to 32 players. On the night, enter your players in Club Hub and tap <b>Roll seeds</b> (or use any randomizer), then write the names into the wide Opening Round boxes in that order.</p>
-       <a href="brackets/FRC_Blank_Brackets_4-32.pdf" download><button type="button">⬇ Download the pack (PDF)</button></a></div>
+      <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2)"><b>1 · Blank Bracket Packs</b>
+       <p class="muted" style="margin:6px 0 10px">Print a stack ahead of time — one page for every field size from 4 to 32 players. On the night, enter your players in Club Hub and tap <b>Roll seeds</b> (or use any randomizer), then write the names into the wide first-round boxes in that order.</p>
+       <div style="display:flex;flex-direction:column;gap:6px"><a href="brackets/FRC_Blank_Brackets_4-32.pdf" download><button type="button" style="width:100%">⬇ First Round Consolation pack</button></a><a href="brackets/SE_Blank_Brackets_4-32.pdf" download><button type="button" style="width:100%">⬇ Single Elimination pack</button></a></div></div>
       <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2)"><b>2 · Pre-filled bracket</b>
-       <p class="muted" style="margin:6px 0 10px">Have a printer on site, or know your players ahead of time? Directors enter the players in Club Hub, tap <b>Roll seeds</b> to shuffle, then use <b>🖨 Print bracket</b> on the tournament's Bracket tab — names, match lengths and prize amounts come out already filled in.</p>
+       <p class="muted" style="margin:6px 0 10px">Have a printer on site, or know your players ahead of time? Directors enter the players in Club Hub, tap <b>Roll seeds</b> to shuffle, then use <b>🖨 Print bracket</b> on the tournament's Bracket tab — works for either format, with names, match lengths and prize amounts already filled in.</p>
        <span class="muted" style="font-size:.8rem">Director sign-in required</span></div>
       <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2)"><b>3 · Single bracket on demand</b>
-       <p class="muted" style="margin:6px 0 10px">Need just one sheet, or a field bigger than 32? Generate a blank bracket for any size from 4 to 64 players and print it straight away (11×17 paper above 32 players).</p>
+       <p class="muted" style="margin:6px 0 10px">Need just one sheet, or a field bigger than 32? Choose the format and any size from 4 to 64 players (2+ for Single Elimination) and print it straight away — 11×17 paper above 32 players.</p>
        <button type="button" class="light" id="blankBr">🖨 Make a blank bracket</button></div>
      </div>
-     <p class="muted" style="margin:12px 0 0">Tips: print at <b>Actual size / 100%</b>. Write winners forward as matches finish — first names are fine after the Opening Round. Directors can enter the results into Club Hub afterwards for Hub Ratings and master points.</p></div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Club directory</h3><input type="search" id="dirSearch" placeholder="Search by name or city…"></div><div id="directory" class="muted">Loading clubs…</div></div></div>
+     <p class="muted" style="margin:12px 0 0">Tips: print at <b>Actual size / 100%</b>. Write winners forward as matches finish — first names are fine after the first round. Directors can enter the results into Club Hub afterwards for Hub Ratings and master points.</p></div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Club directory</h3><input type="search" id="dirSearch" placeholder="Search by name or city…"></div><div id="directory" class="muted">Loading clubs…</div></div></div>
    <div>
     <div class="card"><h3 style="margin-top:0">Director sign in</h3><p class="muted">Already a director or administrator? Sign in to your dashboard.</p>
      <button id="login" class="sso" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Sign in with Google</span></button>
@@ -194,7 +202,7 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v9.1.1 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · v9.2 · Every change is recorded in the audit log. Records are deactivated, never deleted.</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
