@@ -1,0 +1,203 @@
+rules_version = '2';
+// v1.8 — v1.7 plus: an empty draft tournament (no players) can be deleted by whoever runs it.
+// v1.7 — v1.6 plus the Single Elimination format ('se').
+// v1.6 — v1.4 plus private tournament money: fees, prizes and payments move to tournaments/{id}/private/money,
+// readable only by the tournament's director, its club's directors and admins. (v1.5 was never used.)
+// Rollback: firestore.rules.v1.7.txt
+// Nothing is ever deleted from the app: players, memberships and director access are deactivated instead.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function grantPath() { return /databases/$(database)/documents/directorGrants/$(request.auth.uid); }
+    function isDirector() { return signedIn() && exists(grantPath()) && get(grantPath()).data.active == true; }
+    function isAdmin() { return isDirector() && get(grantPath()).data.platformAdmin == true; }
+    function directsClub(clubId) { return isDirector() && clubId in get(grantPath()).data.get('clubIds', []); }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function stamped() {   // every edit records who and when
+      return request.resource.data.updatedBy == request.auth.uid && request.resource.data.updatedAt == request.time;
+    }
+
+    // ---- Director access records: admins manage; nobody can change their own record ----
+    function validGrant() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['active','platformAdmin','clubIds','displayName','email','phone','updatedBy','updatedAt'])
+        && d.active is bool && d.platformAdmin is bool && d.clubIds is list
+        && str(d.get('displayName',''), 120) && str(d.get('email',''), 200) && str(d.get('phone',''), 40) && stamped();
+    }
+    match /directorGrants/{userId} {
+      allow get: if (signedIn() && request.auth.uid == userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && userId != request.auth.uid && validGrant();
+      allow delete: if false;
+    }
+
+    // ---- Players: global identity. Directors and admins read and edit; no public access ----
+    // hubRating and other derived fields are NOT client-writable (calculated later from results).
+    function validPlayer() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['displayName','normalizedName','city','email','phone','notes','status',
+                               'createdBy','createdAt','updatedBy','updatedAt'])
+        && d.displayName is string && d.displayName.size() > 0 && d.displayName.size() <= 120
+        && str(d.normalizedName, 120) && str(d.get('city',''), 120) && str(d.get('email',''), 200)
+        && str(d.get('phone',''), 40) && str(d.get('notes',''), 2000)
+        && d.status in ['active','inactive'] && stamped();
+    }
+    match /players/{playerId} {
+      allow read: if isDirector();
+      allow create: if isDirector() && validPlayer()
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time;
+      allow update: if isDirector() && validPlayer()
+        && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null)
+        && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null);
+      allow delete: if false;
+    }
+
+    // ---- Clubs: admins create/edit; assigned directors read and manage their roster ----
+    function validClub() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name','city','status','meetingInfo','website','contactName','contactPhone',
+                               'description','listed','updatedBy','updatedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+        && str(d.get('city',''), 120) && str(d.get('meetingInfo',''), 200)
+        && str(d.get('website',''), 300) && (d.get('website','') == '' || d.website.matches('https?://.+'))
+        && str(d.get('contactName',''), 120) && str(d.get('contactPhone',''), 40)
+        && str(d.get('description',''), 500) && d.get('listed', false) is bool
+        && d.status in ['active','inactive'] && stamped();
+    }
+    function validMembership(playerId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['playerId','status','joinedAt','rating','ratingSource','ratingAt','updatedBy','updatedAt'])
+        && (d.get('rating', null) == null || (d.rating is number && d.rating >= 0 && d.rating <= 4000))
+        && str(d.get('ratingSource',''), 60)
+        && d.playerId == playerId && d.status in ['active','inactive'] && stamped()
+        && existsAfter(/databases/$(database)/documents/players/$(playerId));  // v0.4: allows add-player-and-club in one save
+    }
+    match /clubs/{clubId} {
+      // Public directory: anyone (even signed out) can read active clubs that chose to be listed.
+      allow read: if isAdmin() || directsClub(clubId)
+        || (resource.data.status == 'active' && resource.data.listed == true);
+      allow create: if isAdmin() && validClub();
+      // Admins edit anything; a club's own directors edit its details but not its active/inactive status.
+      allow update: if validClub() && (isAdmin()
+        || (directsClub(clubId) && request.resource.data.status == resource.data.status));
+      allow delete: if false;
+      match /memberships/{playerId} {
+        allow read: if isAdmin() || directsClub(clubId);
+        // Imports may set a starting Hub Rating ('import'). Ratings earned through match play ('play')
+        // are locked: no client may change the rating or its source once it is 'play'.
+        allow create: if (isAdmin() || directsClub(clubId)) && validMembership(playerId)
+          && request.resource.data.get('ratingSource', '') in ['', 'import', 'default'];
+        allow update: if (isAdmin() || directsClub(clubId)) && validMembership(playerId)
+          && ((resource.data.get('ratingSource', '') == 'play'
+                 && request.resource.data.get('rating', null) == resource.data.get('rating', null)
+                 && request.resource.data.get('ratingSource', '') == 'play')
+              || (resource.data.get('ratingSource', '') != 'play'
+                 && request.resource.data.get('ratingSource', '') in ['', 'import', 'default']));
+        allow delete: if false;
+      }
+      // Public snapshot for the directory: player display names and Hub Ratings only (no contact details).
+      match /public/{docId} {
+        allow read: if true;
+        allow create, update: if (isAdmin() || directsClub(clubId)) && docId == 'rankings'
+          && request.resource.data.keys().hasOnly(['rows','updatedBy','updatedAt'])
+          && request.resource.data.rows is list && request.resource.data.rows.size() <= 2000 && stamped();
+        allow delete: if false;
+      }
+      // Series: recurring groups of tournaments with their own master-point race. Public (name/schedule only).
+      match /series/{seriesId} {
+        allow read: if true;
+        allow create, update: if (isAdmin() || directsClub(clubId))
+          && request.resource.data.keys().hasOnly(['name','schedule','masterPoints','rated','mainLength','consLength','status','updatedBy','updatedAt'])
+          && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+          && str(request.resource.data.get('schedule',''), 120)
+          && request.resource.data.masterPoints is bool && request.resource.data.rated is bool
+          && request.resource.data.status in ['active','inactive'] && stamped();
+        allow delete: if false;
+      }
+    }
+
+    // ---- Tournaments ----
+    // One document per tournament holds settings, seeded player list, results and money tracking.
+    // Drafts are private to the director (plus admins / the club's directors). Once started, anyone can
+    // read it — that powers the public view-only Player link and the landing-page list.
+    function validTournament() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name','date','format','clubId','seriesId','masterPoints','rated','directorUid','directorName','status','players',
+                               'seedsRolled','results','sidePools','matchLength','createdAt','updatedBy','updatedAt'])
+        && (d.get('matchLength', null) == null || d.matchLength is map)
+        && (d.get('seriesId', null) == null || d.seriesId is string)
+        && d.get('masterPoints', false) is bool && d.get('rated', false) is bool
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+        && d.format in ['frc','se'] && d.status in ['draft','inprogress','complete','cancelled']
+        && (d.clubId == null || d.clubId is string)
+        && d.players is list && d.players.size() <= 64
+        && d.results is map && (d.get('sidePools', null) == null || d.sidePools is map) && stamped();
+    }
+    function canRunTournament(d) {
+      return isAdmin() || (isDirector() && d.directorUid == request.auth.uid)
+        || (d.clubId is string && directsClub(d.clubId));
+    }
+    match /tournaments/{tournamentId} {
+      allow read: if resource.data.status in ['inprogress','complete'] || canRunTournament(resource.data);
+      allow create: if isDirector() && validTournament()
+        && request.resource.data.directorUid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && (request.resource.data.clubId == null || isAdmin() || directsClub(request.resource.data.clubId));
+      allow update: if validTournament() && canRunTournament(resource.data)
+        && request.resource.data.directorUid == resource.data.directorUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.format == resource.data.format;
+      // Only empty drafts (test or mistaken events) can be deleted; anything with players is cancelled instead.
+      allow delete: if canRunTournament(resource.data) && resource.data.status == 'draft'
+        && resource.data.players.size() == 0;
+      // Money: directors only. getAfter() lets the tournament and its money be created in one save.
+      match /private/{docId} {
+        allow read: if canRunTournament(get(/databases/$(database)/documents/tournaments/$(tournamentId)).data);
+        allow create, update: if docId == 'money'
+          && canRunTournament(getAfter(/databases/$(database)/documents/tournaments/$(tournamentId)).data)
+          && request.resource.data.keys().hasOnly(['money','updatedBy','updatedAt'])
+          && request.resource.data.money is map && stamped();
+        allow delete: if canRunTournament(get(/databases/$(database)/documents/tournaments/$(tournamentId)).data)
+          && get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.status == 'draft'
+          && get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.players.size() == 0;
+      }
+    }
+
+    // ---- Director sign-up requests: one per account (document ID = account ID) ----
+    function validRequest(uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid','displayName','email','phone','city','type','message','club','clubId','clubName',
+                               'status','decisionReason','decidedBy','decidedAt','submittedAt','updatedAt'])
+        && d.uid == uid && d.displayName is string && d.displayName.size() > 0 && d.displayName.size() <= 120
+        && str(d.get('email',''), 200) && str(d.get('phone',''), 40) && str(d.get('city',''), 120)
+        && str(d.get('message',''), 1000) && d.type in ['newClub','joinClub','independent']
+        && (d.get('club', null) == null || d.club is map) && d.updatedAt == request.time;
+    }
+    match /accessRequests/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow list: if isAdmin();
+      // Applicant creates or edits their own request; it always goes (back) to pending, never self-approved.
+      allow create: if signedIn() && request.auth.uid == uid && validRequest(uid)
+        && request.resource.data.status == 'pending' && request.resource.data.submittedAt == request.time;
+      allow update: if validRequest(uid) && (
+          (signedIn() && request.auth.uid == uid && request.resource.data.status == 'pending'
+             && resource.data.status in ['pending','declined'])
+        || (isAdmin() && request.auth.uid != uid && request.resource.data.status in ['approved','declined']
+             && request.resource.data.decidedBy == request.auth.uid));
+      allow delete: if false;
+    }
+
+    // ---- Audit log: append-only. Directors add entries for their own actions; applicants only for their request; admins read ----
+    match /auditEvents/{eventId} {
+      allow create: if (isDirector() || (signedIn() && request.resource.data.action in ['request.create','request.resubmit']))
+        && request.resource.data.keys().hasOnly(['action','target','actorUid','actorEmail','at','before','after'])
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.at == request.time
+        && str(request.resource.data.action, 60) && str(request.resource.data.target, 300);
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
