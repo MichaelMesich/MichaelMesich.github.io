@@ -10,7 +10,7 @@ header h1{margin:0;font-size:1.35rem;flex:1}header a{color:#fff}
 nav.toc{position:sticky;top:16px;align-self:start;background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 12px #12324a14}
 nav.toc a{display:block;color:#2368b5;text-decoration:none;padding:4px 0}nav.toc a:hover{text-decoration:underline}
 section{background:#fff;border-radius:12px;padding:20px 24px;margin-bottom:16px;box-shadow:0 2px 12px #12324a14;max-width:1100px}
-h2{margin-top:0;color:#183e6c}h3{color:#2368b5;margin-bottom:6px}
+h2{margin-top:0;color:#183e6c}h4{margin:14px 0 4px;color:#183e6c}body.dark h4{color:#ffd46b}.fmtblk{border-left:4px solid #d9a521;padding-left:14px;margin:18px 0}.shot{display:block;width:100%;max-width:420px;border-radius:12px;box-shadow:0 4px 18px #0003;margin:10px 0}h3{color:#2368b5;margin-bottom:6px}
 table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:.95rem}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #e3ebf4;vertical-align:top}th{color:#53677f;background:#f5f8fc}
 .note{background:#fffbe8;border-left:5px solid #d9a521;padding:10px 14px;border-radius:8px;margin:10px 0}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;border:1px solid #0003;margin-right:4px}
@@ -22,133 +22,149 @@ body.dark nav.toc a{color:#8cc0ff}body.dark a{color:#8cc0ff}body.dark h2{color:#
 body.dark th{background:#122f55;color:#a9bcd6}body.dark th,body.dark td{border-bottom-color:#24507f}
 body.dark .note{background:#3a3010;color:#f6e7b8}body.dark .badge,body.dark code{background:#24507f;color:#e8eef7}
 .themebtn{background:none;border:1px solid #ffffff55;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit}
+.lead{font-size:1.08rem}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:10px 0}.card{border:1px solid #d6e2ef;border-radius:10px;padding:12px 14px}.card b{color:#183e6c}body.dark .card{border-color:#24507f}body.dark .card b{color:#ffd46b}nav.toc .sub{padding-left:14px;font-size:.93rem}
 </style></head><body><script>try{if(localStorage.getItem('bgch-theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <header><img src="favicon.svg" alt="" width="32" height="32"><h1>How Backgammon Club Hub works</h1><button type="button" class="themebtn" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.currentScript.previousElementSibling.textContent='☀️ Light'</script><a href="./">← Back to Club Hub</a></header>
 <div class="wrap">
 <nav class="toc"><b>Contents</b>
-<a href="#overview">Overview</a><a href="#directors">Directors &amp; sign-in</a><a href="#clubs">Clubs &amp; series</a><a href="#players">Players &amp; duplicates</a>
-<a href="#rating">Hub Rating</a><a href="#frc">First Round Consolation</a><a href="#se">Single Elimination</a><a href="#seeding">Seeding &amp; byes</a><a href="#money">Fees &amp; prize pool</a>
-<a href="#payouts">Payouts</a><a href="#pools">Side pools</a><a href="#free">Free play</a><a href="#points">Master points</a>
-<a href="#summary">Summary &amp; sharing</a> <a href="#running">Running a tournament</a><a href="#views">Player link &amp; director view</a><a href="#privacy">Privacy &amp; records</a></nav>
-<main>
+<a href="#glance">Club Hub at a glance</a>
+<a href="#night">A tournament night, start to finish</a>
+<a href="#formats">Tournament formats</a><a class="sub" href="#frc">First Round Consolation</a><a class="sub" href="#se">Single Elimination</a><a class="sub" href="#seeding">Seeding &amp; byes (all formats)</a>
+<a href="#live">Live brackets on screens &amp; phones</a>
+<a href="#money">Fees, prize pool &amp; free play</a>
+<a href="#players">Players &amp; rosters</a>
+<a href="#rating">Hub Rating</a>
+<a href="#points">Master points</a>
+<a href="#results">Results, summaries &amp; sharing</a>
+<a href="#clubs">Clubs &amp; series</a>
+<a href="#start">Getting started as a director</a>
+<a href="#privacy">Privacy &amp; records</a>
+</nav><main>
 
-<section id="overview"><h2>Overview</h2>
-<p>Club Hub is built for <b>club directors and tournament runners</b>. It takes care of the night's admin — seeding, brackets, results, payouts, side pools, club fees, Hub Ratings and master points — so you can focus on running the event. Players can follow live brackets, results and standings without signing in.</p>
-<ul><li>Each club keeps its own roster, Hub Ratings and master-point races; a player who visits several clubs keeps one record.</li>
-<li>Clubs are optional — independent directors can run events too.</li>
-<li>Every change is recorded in an <b>audit log</b>.</li></ul></section>
+<section id="glance"><h2>Club Hub at a glance</h2>
+<p class="lead">Backgammon Club Hub is built for <b>club directors and tournament directors</b>. It handles the night's admin — seeding, brackets, results, payouts, side pools, club fees, ratings and master points — so you can focus on running the room.</p>
+<div class="cards">
+<div class="card"><b>🎲 Proven formats</b><br>First Round Consolation and Single Elimination, from 2 to 64 players, with more formats on the way.</div>
+<div class="card"><b>📺 Live brackets</b><br>A public link for larger screens, tablets and phones that updates as results come in. Players don't need an account.</div>
+<div class="card"><b>💵 Money done for you</b><br>The prize pool, payouts, side pools, club fees and free-play players are all worked out automatically.</div>
+<div class="card"><b>📈 Ratings &amp; points</b><br>A Hub Rating for each club and master-point races for each series, both kept up to date automatically.</div>
+<div class="card"><b>🖨️ Works offline too</b><br>Printable blank brackets for both formats. Enter an offline bracket afterwards in the same seed order.</div>
+<div class="card"><b>🔐 Simple sign-in</b><br>Directors sign in with Google or Microsoft. There are no passwords to manage.</div>
+</div>
+<p>Each club keeps its own roster, ratings and points races. A player who visits several clubs keeps one record. Clubs are optional, so independent directors can run events too.</p></section>
 
-<section id="directors"><h2>Directors &amp; sign-in</h2>
-<p>Directors and administrators sign in with <b>Google</b> or <b>Microsoft</b> (Outlook, Hotmail, Live, work or school accounts). Club Hub never sees or stores passwords.</p>
-<h3>Becoming a director</h3>
-<ol><li>On the home page choose <b>New to Club Hub? → Get started</b>.</li>
-<li>Fill in the short form: about you, then <i>start a new club</i>, <i>direct an existing club</i> or <i>run independent events</i>.</li>
-<li>A Club Hub administrator reviews the request. When approved, signing in takes you straight to your dashboard.</li></ul>
-<p>Directors manage the clubs they're assigned to. Platform administrators can see and manage everything.</p></section>
+<section id="night"><h2>A tournament night, start to finish</h2>
+<ol>
+<li><b>Create the tournament:</b> enter the name, date, club and series. Fees, side pools and match lengths are filled in from the last tournament in that series.</li>
+<li><b>Add players:</b> use the search box (club members ★ are listed first) and mark each player Paid, Free play and their side pools. Club Hub shows exactly what to tell players, e.g. <i>“$20 to play ($5 club fee + $15 entry). Optional: Side Pool A $20.”</i></li>
+<li><b>Seed:</b> keep the entry order or <b>Roll seeds</b> for a secure random draw.</li>
+<li><b>Start:</b> this locks the roster and makes the <b>Player link</b> public. Show it on a larger screen so players can follow along.</li>
+<li><b>Enter results:</b> tap <b>Won</b> on the bracket or from the full-screen Director view. Undo and <b>Correct a result</b> work even after the event is finished.</li>
+<li><b>Pay out:</b> the Payout list shows who gets what. Tick each payment as paid, then submit the club fees to the Treasurer.</li>
+<li><b>Share:</b> post the results image. Ratings and master points are already updated.</li>
+</ol>
+<div class="note">Forgot a player? <b>Back to setup</b> works until the first result is entered. After that, reset the results first, because adding a player redraws the bracket.</div></section>
 
-<section id="clubs"><h2>Clubs &amp; series</h2>
-<p>A <b>club</b> has its directory listing (name, city, meeting details, website, contact, description) and one roster of members. A club can choose <b>Hide from public directory</b>.</p>
-<h3>Series</h3>
-<p>A <b>series</b> is a regular group of tournaments inside a club with its own master-points race — for example <i>Thursday Competitive</i>, <i>Monday Competitive</i> and <i>Social</i>. Players, roster and Hub Rating stay shared across the whole club.</p>
-<table><tr><th>Series setting</th><th>What it does</th></tr>
-<tr><td>Name &amp; when it plays</td><td>Shown on the club's directory card.</td></tr>
-<tr><td>Master points (default)</td><td>Whether its tournaments count toward the series points race. Each tournament can still opt out (e.g. special events).</td></tr>
-<tr><td>Rated (default)</td><td>Whether its results update the club's Hub Rating.</td></tr>
-<tr><td>Match lengths</td><td>Points per match for the Opening round &amp; Main, and for Consolation (standard 7 and 5). Shown on every bracket; each tournament can adjust them before play starts. Longer matches move Hub Ratings more.</td></tr></table>
-<p>When creating a tournament, fees and side pools are pre-filled from the last tournament in the same series (then the club, then your own).</p></section>
+<section id="formats"><h2>Tournament formats</h2>
+<p>Each format runs on its own independent engine, so new formats can be added without affecting the existing ones. Every format works with the live Player link, the Director view, payouts, ratings, master points and printed brackets.</p>
+<table><tr><th>Format</th><th>Best for</th><th>Matches per player</th><th>Players</th></tr>
+<tr><td><a href="#frc">First Round Consolation</a></td><td>Weekly club nights where everyone gets real play</td><td>At least 2</td><td>4–64</td></tr>
+<tr><td><a href="#se">Single Elimination</a></td><td>Quick events, playoffs, finals nights</td><td>At least 1</td><td>2–64</td></tr></table>
 
-<section id="players"><h2>Players &amp; duplicates</h2>
-<p>Players are added one at a time, while adding players to a tournament, or in bulk by pasting a list.</p>
-<h3>Bulk add</h3>
-<p>Paste one name per line, optionally followed by a rating — or copy a whole standings table (for example a club's <b>Player Standings</b> page on Backgames.org) from the <b>Name</b> heading to the last player. Only names and the last number on each row (the rating) are used. Re-pasting a list later updates ratings for players already in the club.</p>
-<h3>Duplicate protection</h3>
-<p>Before a new player is created, Club Hub checks for the same or very similar name, common nicknames (Bob/Robert), same last name and initial, and the same email. Possible matches are shown so you can <b>use the existing player</b> instead. Players are never merged automatically.</p></section>
+<h3 id="frc">First Round Consolation</h3>
+<p>Every player gets <b>at least two played matches</b>.</p>
+<ul><li><b>Opening round:</b> players are paired in seed order (1 v 2, 3 v 4 …).</li>
+<li>Opening winners go into the <b>Main</b> bracket and opening losers go into the <b>Consolation</b> bracket. Both are single elimination and advance independently.</li>
+<li>Standard match lengths are 7 points for the Opening round and Main, and 5 points for Consolation. Lengths are shown on every round.</li>
+</ul>
+<p>On the bracket, <span style="color:#2163a5"><b>blue solid</b></span> lines are Main, <span style="color:#aa542d"><b>orange dashed</b></span> lines are Consolation, and <span style="color:#7840b2"><b>purple dotted</b></span> lines are the conditional entry for a bye player. Layouts have been validated for 4–32 players, and odd fields from 5 to 31 use placements that keep waiting to a minimum. Fields up to 64 are supported.</p>
+
+<h4>Payouts</h4>
+<p>Main pool = paying players × entry fee. Three places are paid at every field size:</p>
+<table><tr><th>Place</th><th>Share</th></tr><tr><td>Main 1st</td><td>The remainder (about 50%)</td></tr><tr><td>Main 2nd</td><td>25%, rounded down to $5</td></tr><tr><td>Consolation 1st</td><td>25%, rounded down to $5</td></tr></table>
+<p>Examples at $15: 8 players, $120 pool → $60 / $30 / $30 · 16 players, $240 pool → $120 / $60 / $60. You can round to $1 instead and set custom percentages for each tournament. The <b>Payout list</b> shows one line per winner with a <b>Paid out</b> checkbox. Any leftover from rounding is shown so it can go to a prize or to the club fund.</p>
+<h4>Side pools</h4>
+<table><tr><th>Pool</th><th>Default</th><th>Who wins</th></tr>
+<tr><td><span class="dot" style="background:#d9a521"></span><b>Side Pool A</b></td><td>$20</td><td>Winner takes all: the entrant who finishes highest in Main (or furthest in Consolation if no entrant reached Main). Ties split.</td></tr>
+<tr><td><span class="dot" style="background:#2f7fc0"></span><b>Side Pool B</b></td><td>Off</td><td>Same rule as Side Pool A, with its own fee and entrants.</td></tr>
+<tr><td><span class="dot" style="background:#7b3fb3"></span><b>Round 2 Side Pool</b></td><td>$20</td><td>After the first matches, the pool splits by headcount. The winners' share goes to the first-match winner who gets furthest in Main, and the losers' share to the first-match loser who gets furthest in Consolation. Example: 8 × $20 = $160; 5 win and 3 lose → $100 / $60.</td></tr></table>
+<p>Coloured dots next to names show who is in each pool.</p>
+<h3 id="se">Single Elimination</h3>
+<p>One bracket: lose once and you're out. The field is filled up to the next power of two (8, 16, 32…). Byes go to the top seeds using standard seeding (1 v 16, 8 v 9 …), so the strongest seeds don't meet early.</p>
+<h4>Payouts</h4><p>Two places: <b>70% winner / 30% runner-up</b> by default, rounded the same way as First Round Consolation (custom percentages available). Example at $15: 16 players, $240 pool → $170 / $70.</p>
+<h4>Side pools</h4><p><span class="dot" style="background:#d9a521"></span><b>Side Pool A</b> and <span class="dot" style="background:#2f7fc0"></span><b>Side Pool B</b> are winner-take-all to the entrant who gets furthest; ties split. There is no Round 2 Side Pool, because there is no Consolation bracket.</p>
+<ul><li><b>Master points:</b> 1 for playing, 3 per match win, +5 for the winner and +3 for the runner-up.</li></ul>
+
+<h3 id="seeding">Seeding &amp; byes (all formats)</h3>
+<ul><li><b>Seed order is the entry order</b>, which makes it easy to copy an offline bracket exactly. Directors can move players up or down.</li>
+<li><b>Roll seeds</b> shuffles the order at random. It asks before re-rolling and can be undone straight away. Seeds lock once the first result is entered.</li>
+<li>A bye advances a player but doesn't count as a played match. In First Round Consolation, the last seed gets the opening bye in an odd field. If that player loses their first <i>played</i> match, they drop into a reserved Consolation spot; otherwise that spot becomes a bye.</li></ul>
+<p class="badge">More formats coming</p></section>
+
+<section id="live"><h2>Live brackets on screens &amp; phones</h2>
+<p>The <b>Player link</b> is a public, view-only bracket that updates live. It is made for larger screens, touch screens and phones, and players don't need to sign in.</p>
+<ul><li><b>Find your player</b> highlights that player's matches. Players can switch between <b>Bracket</b> and <b>Columns</b> and zoom with large buttons.</li>
+<li>Empty spots explain what they're waiting for, e.g. <i>“Winner of Main R1 #2”</i> or <i>“Taylor Brandt if they lose Main R1 #1, else BYE.”</i></li>
+<li><b>Big fields:</b> when there are more than 8 opening matches, the screen first shows an opening-round grid plus every match that's ready to play. Once the opening round is finished it switches to the bracket and hides finished rounds so the bracket stays readable. <b>Show all rounds</b> brings them back.</li>
+<li>Prize boxes appear under each final.</li></ul>
+<p>The <b>Director view</b> is the same full-screen bracket for signed-in directors, with large <b>Won</b> buttons and a confirmation tap before each result is saved. It's ideal for a tablet at the director's table. The <b>Live &amp; recent</b> tab lists events in progress and recently finished events.</p>
+<p><b>Printable brackets:</b> blank brackets for both formats can be downloaded from the home page, and any tournament can be printed with its players filled in.</p></section>
+
+<section id="money"><h2>Fees, prize pool &amp; free play</h2><p>These rules are the same in every format. How the prize pool and side pools are paid out depends on the format — see <a href="#formats">Tournament formats</a>.</p>
+<table><tr><th>Item</th><th>Where it goes</th></tr>
+<tr><td><b>Club fee</b> (per player)</td><td>To the club, <i>not</i> the prize pool.</td></tr>
+<tr><td><b>Director stipend</b></td><td>Paid from the club fees, never from the prize pool. The rest goes to the Treasurer.</td></tr>
+<tr><td><b>Entry fee</b> (standard $15)</td><td>100% to the prize pool.</td></tr>
+<tr><td><b>Side pools</b></td><td>100% to that pool's winners.</td></tr></table>
+<p>The <b>Club fees → Treasurer</b> card shows whether fees have been submitted (green), are due (amber) or are overdue (red). Money details are visible only to directors.</p>
+<h3 id="free">Free play</h3>
+<p>A player can pay only the club fee and play for free (marked <b>Free play</b> on the entry list). They earn master points and rating changes but aren't in the prize pool or side pools. If a free player finishes in a paid place, that prize <b>passes down</b> to the next-best paying finisher.</p></section>
+
+<section id="players"><h2>Players &amp; rosters</h2>
+<ul><li>Add players one at a time, while setting up a tournament, or in bulk by pasting a list (one name per line, optionally followed by a rating). You can also copy a standings table, for example from Backgames.org. Re-pasting updates imported ratings.</li>
+<li>When creating a new player from the tournament entry screen you can add their email at the same time. Players without an email show <b>✉ add email</b> on the entry list — tap it to add one.</li>
+<li>Anyone added to a club tournament joins that club's roster automatically.</li>
+<li><b>Duplicate protection:</b> before creating a player, Club Hub checks for similar names, common nicknames (Bob/Robert), same last name and initial, and the same email, and offers the existing player instead. Players are never merged automatically.</li></ul></section>
 
 <section id="rating"><h2>Hub Rating</h2>
-<p>The Hub Rating estimates playing strength. It is kept <b>per club</b>: a player has one rating at each club they belong to, fed by all of that club's rated series.</p>
+<p>The Hub Rating estimates playing strength, using a FIBS-style formula: longer matches and wins over stronger players move it more, and new players move faster in their first events. It is kept <b>per club</b>.</p>
 <table><tr><th>Label</th><th>Meaning</th></tr>
-<tr><td><b>1500 (default)</b></td><td>Standard starting rating for someone who joined without a known rating. Replaced automatically by an imported rating.</td></tr>
-<tr><td><b>(imported)</b></td><td>Starting rating copied in by a director, e.g. from Backgames.org. Can be updated by re-pasting.</td></tr>
-<tr><td><b>🔒 from play</b></td><td>Earned through rated matches in Club Hub. Locked — imports and edits can never change it.</td></tr></table>
-<div class="note"><b>Coming soon:</b> ratings will update after each rated match using the FIBS-style formula (longer matches move ratings more; beating a stronger player earns more), with faster movement for newer players.</div></section>
-
-<section id="frc"><h2>First Round Consolation</h2>
-<p>Every player gets <b>at least two played matches</b>.</p>
-<ol><li><b>Opening round:</b> players are paired in seed order (1 v 2, 3 v 4 …).</li>
-<li>Opening winners go into the <b>Main</b> bracket; opening losers go into the <b>Consolation</b> bracket.</li>
-<li>Main and Consolation are single-elimination and advance independently as results come in.</li></ol>
-<p>Match lengths are shown on every round heading, e.g. <i>MAIN · ROUND 2 · 7 pts</i> and <i>CONSOLATION · ROUND 1 · 5 pts</i> (the Opening round uses the Main length).</p>
-<p>On the bracket, <span style="color:#2163a5"><b>blue solid</b></span> lines are Main, <span style="color:#aa542d"><b>orange dashed</b></span> lines are Consolation, and <span style="color:#7840b2"><b>purple dotted</b></span> lines are the conditional first-loss entry. Tap any match to highlight where its players came from and where they go next.</p>
-<p>Bracket layouts are validated for 4–32 players; odd fields from 5 to 31 use placements proven to minimise waiting. Fields up to 64 are supported.</p></section>
-
-<section id="se"><h2>Single Elimination</h2>
-<p>A single bracket: lose once and you're out. The field is filled up to the next power of two (8, 16, 32…), and any byes go to the top seeds in round 1 using standard seeding (1 v 16, 8 v 9 and so on), so the strongest seeds never meet early.</p>
-<ul><li><b>Prizes:</b> default 70% winner / 30% runner-up, rounded the same way as other formats. There is no Consolation and no Round 2 Side Pool.</li>
-<li><b>Side Pools A and B</b> go to the entrant who gets furthest; ties split.</li>
-<li><b>Master points:</b> 1 for playing, 3 per match win, +5 winner, +3 runner-up. <b>Hub Rating</b> works exactly as in other formats.</li>
-<li>Works from 2 to 64 players, on screen, in the Player link and director view, and in printed brackets.</li></ul></section>
-<section id="seeding"><h2>Seeding &amp; byes</h2>
-<ul><li><b>Seed order is the entry order</b> — useful for entering an offline bracket exactly. Directors can move players up or down.</li>
-<li><b>Roll seeds</b> shuffles the order randomly (secure random). It asks before re-rolling and can be undone right after. Seeds lock once the first result is entered.</li>
-<li>With an odd number of players the <b>last seed gets the opening bye</b>. A bye advances a player but is not a played match.</li>
-<li>If the bye player loses their first <i>played</i> match, they drop into a reserved Consolation spot; if they keep winning, that spot becomes a bye.</li></ul></section>
-
-<section id="money"><h2>Fees &amp; prize pool</h2>
-<table><tr><th>Item</th><th>Where it goes</th></tr>
-<tr><td><b>Club fee</b> (per player)</td><td>To the club — <b>not</b> the prize pool.</td></tr>
-<tr><td><b>Director stipend</b></td><td>Paid out of the club fees collected, never from the prize pool. The rest goes to the Treasurer.</td></tr>
-<tr><td><b>Entry fee</b> (standard $15)</td><td>100% to the main prize pool.</td></tr>
-<tr><td><b>Side pools</b></td><td>100% returned to their own winners.</td></tr></table>
-<p>When creating a tournament, Club Hub shows what to tell players, e.g. <i>“$20 to play ($5 club fee + $15 entry). Optional: Side Pool A $20 · Round 2 Side Pool $20.”</i> The <b>Club fees → Treasurer</b> card tracks whether the fees have been submitted (green), are due (amber) or are overdue after the event (red).</p></section>
-
-<section id="payouts"><h2>Payouts</h2>
-<p><b>Main pool = paying players × entry fee.</b> First Round Consolation pays three places at every field size:</p>
-<table><tr><th>Place</th><th>Share</th></tr><tr><td>Main 1st</td><td>The remainder (about 50%)</td></tr><tr><td>Main 2nd</td><td>25%, rounded down to $5</td></tr><tr><td>Consolation 1st</td><td>25%, rounded down to $5</td></tr></table>
-<p>Examples at $15: 8 players $120 → $60 / $30 / $30 · 10 players $150 → $80 / $35 / $35 · 16 players $240 → $120 / $60 / $60. Rounding to $1 and custom percentages are available per tournament.</p>
-<p>The <b>Payout list</b> shows one line per winner with their total and what it's for, plus a <i>Paid out</i> checkbox. Any amount left over from rounding or splitting is shown so it can go to a prize or the club fund.</p></section>
-
-<section id="pools"><h2>Side pools</h2>
-<table><tr><th>Pool</th><th>Default</th><th>Who wins</th></tr>
-<tr><td><span class="dot" style="background:#d9a521"></span><b>Side Pool A</b></td><td>$20</td><td>Winner-take-all to the entrant who finishes <b>highest in Main</b> (champion beats runner-up; otherwise whoever went out in a later round). Ties split. If no entrant reached Main, the entrant who gets furthest in Consolation.</td></tr>
-<tr><td><span class="dot" style="background:#2f7fc0"></span><b>Side Pool B</b></td><td>$0 (off)</td><td>Same rule as Side Pool A, separate fee and entrants.</td></tr>
-<tr><td><span class="dot" style="background:#7b3fb3"></span><b>Round 2 Side Pool</b></td><td>$20</td><td>After every entrant has played their first match, the pool splits <b>by headcount</b>: the winners' share goes to whichever first-match winner gets furthest in Main; the losers' share to whichever first-match loser gets furthest in Consolation. Ties split. Example: 8 entrants × $20 = $160; 5 win and 3 lose → winners' side $100, losers' side $60.</td></tr></table>
-<p>Coloured dots next to names show who is in each pool. On the Consolation side only the Round 2 dot is shown, because that's the only pool still in play there.</p></section>
-
-<section id="free"><h2>Free play</h2>
-<p>A player may pay only the club fee and play for free. They play normally and still earn master points and Hub Rating changes, but are <b>not in the prize pool</b> and can't enter side pools.</p>
-<p>If a free player finishes in a paid place, the prize <b>passes down</b> to the next-best paying finisher in that bracket. Players who went out in the same round split it. Example: a free player wins Main → the runner-up receives Main 1st money and the paying semi-finalists share Main 2nd.</p></section>
+<tr><td><span class="badge">1500 (default)</span></td><td>Starting rating for a player with no known rating.</td></tr>
+<tr><td><span class="badge">(imported)</span></td><td>Starting rating copied in by a director, e.g. from Backgames.org.</td></tr>
+<tr><td><span class="badge">🔒 from play</span></td><td>Earned through rated play in Club Hub. Imports can't change it.</td></tr></table>
+<p><b>Ratings are calculated, not stored.</b> Each rating is replayed through every completed, rated tournament of the club in date order. If you correct a result, that tournament and every later one are recalculated automatically. Non-members are shown as unrated and don't affect anyone's rating.</p></section>
 
 <section id="points"><h2>Master points</h2>
-<p>Each series keeps its own points race (monthly and yearly). Tournaments that opt out of master points don't count. Default points (adjustable per series):</p>
-<table><tr><th>For</th><th>Points</th></tr>
-<tr><td>Playing in the tournament</td><td>1</td></tr><tr><td>Each Main win (opening round counts as Main)</td><td>3</td></tr>
-<tr><td>Each Consolation win</td><td>2</td></tr><tr><td>Main winner bonus</td><td>+5</td></tr><tr><td>Main runner-up bonus</td><td>+3</td></tr><tr><td>Consolation winner bonus</td><td>+3</td></tr>
-<tr><td>Byes and forfeits</td><td>0</td></tr></table>
-<p>Wins drive the race, bigger fields are worth a little more because there are more rounds, and regular attendance adds up. Example, 12 players: champion 18, runner-up 13, Consolation winner 10, one Consolation win 3, two losses 1.</p>
-<div class="note"><b>Coming soon:</b> master-point standings, Player of the Month and Player of the Year per series.</div></section>
+<p>Each series keeps its own monthly and yearly points race. Tournaments can opt out, e.g. for special events. Defaults for First Round Consolation (adjustable for each series):</p>
+<table><tr><th>For</th><th>Points</th></tr><tr><td>Playing</td><td>1</td></tr><tr><td>Each Main win (the opening round counts as Main)</td><td>3</td></tr><tr><td>Each Consolation win</td><td>2</td></tr><tr><td>Main winner / runner-up bonus</td><td>+5 / +3</td></tr><tr><td>Consolation winner bonus</td><td>+3</td></tr><tr><td>Byes and forfeits</td><td>0</td></tr></table>
+<p>Example, 12 players: champion 18, runner-up 13, Consolation winner 10. The club page's <b>Master points</b> tab shows totals by series, year and month.</p></section>
 
-<section id="summary"><h2>Event summary &amp; sharing</h2>
-<p>Every started tournament has a <b>Summary</b> tab listing each player's finish, win–loss record, master points earned (with the breakdown) and Hub Rating before → after.</p>
-<p><b>Hub Ratings are calculated, not stored.</b> Each player's rating starts from their imported rating (or the default 1500) and is replayed through every completed, rated tournament of the club in date order. Nothing needs to be finalized. If a result turns out to be misreported, reopen it with <b>Correct a result</b>, enter the right winner, and that tournament and every later one are re-calculated automatically.</p>
-<p>Once a player has played a rated tournament in the club, a bulk import can no longer replace their rating — it shows as “kept · from play”. Their imported starting rating stays as the starting point.</p>
-<p>Players who are not members of the club are shown as unrated, and their matches don't change anyone's rating. Imported ratings count as established (experienced) ratings; new players at 1500 move faster in their first events, as in FIBS.</p>
-<p>The club page's <b>Master points</b> tab adds up master points from completed tournaments, by series, year and month.</p>
-<p><b>Share results image</b> makes a picture of the winners, side pool winners and biggest rating gains, in square, tall (Stories) or wide format. Download it, share it from a phone, or copy a text version. Prize amounts are hidden unless you tick “Show prize amounts”.</p>
-</section>
-<section id="running"><h2>Running a tournament</h2>
-<ol><li><b>New tournament:</b> name, date, club, series, master points / rated, fees and pools.</li>
-<li><b>Players &amp; seeds:</b> add players with the search box (club members ★ first), mark Paid / Free play / pools, roll seeds.</li>
-<li><b>Start tournament:</b> locks the roster and makes the Player link public. You're warned about anyone not marked paid.</li>
-<li><b>Enter results</b> with the <i>Won</i> buttons. Undo, Reset, and <b>Correct a result</b> are available — even after the tournament completes.</li>
-<li>Forgot a player? <b>Back to setup</b> works before any result is entered; after that, reset results first because adding a player redraws the bracket.</li>
-<li><b>Payouts &amp; fees:</b> pay winners from the Payout list and submit club fees to the Treasurer.</li></ol></section>
+<section id="results"><h2>Results, summaries &amp; sharing</h2>
+<ul><li>Every tournament has a <b>Summary</b> tab with each player's finish, win–loss record, master points and Hub Rating before → after.</li>
+<li><b>Share results image</b> makes a picture of the winners, side-pool winners and biggest rating gains in square, Stories or wide format. Prize amounts are hidden unless you choose to show them.</li>
+</ul><figure style="margin:8px 0"><img class="shot" src="help-share-example.png" alt="Example square results card for Test Club showing the champion, runner-up, consolation champion, side pool winners and biggest rating gains"><figcaption class="muted" style="font-size:.88rem;color:#7a8ca3">Example square card (sample names, prize amounts shown).</figcaption></figure><ul><li>Directors' dashboards list each club's tournaments, grouped and collapsible.</li></ul></section>
 
-<section id="views"><h2>Player link &amp; director view</h2>
-<p>The <b>Player link</b> is a public, view-only, live bracket made for TVs, touch screens and phones: pick your name from <b>Find your player</b> to highlight your matches, switch between <b>Bracket</b> and <b>Columns</b>, and zoom with the large buttons. Prize boxes appear under each final.</p>
-<p>The <b>Director view</b> is the same full-screen bracket for signed-in directors, with large <b>Won</b> buttons and a touch confirmation before each result is saved. Open both from the tournament's Bracket tab.</p></section>
+<section id="clubs"><h2>Clubs &amp; series</h2>
+<p>A <b>club</b> has a directory listing (name, city, meeting details, website, contact) and one member roster. A club can be hidden from the public directory.</p>
+<p>A <b>series</b> is a regular group of tournaments inside a club, e.g. <i>Thursday Competitive</i> or <i>Social</i>, with its own master-points race. Roster and ratings are shared across the whole club.</p>
+<table><tr><th>Series setting</th><th>What it does</th></tr>
+<tr><td>Name &amp; schedule</td><td>Shown on the club's directory card.</td></tr>
+<tr><td>Master points</td><td>Whether its tournaments count toward the points race.</td></tr>
+<tr><td>Rated</td><td>Whether its results update the Hub Rating.</td></tr>
+<tr><td>Match lengths</td><td>Opening/Main and Consolation lengths (standard 7 and 5). Each tournament can adjust them before play.</td></tr></table></section>
+
+<section id="start"><h2>Getting started as a director</h2>
+<ol><li>On the home page choose <b>New to Club Hub? → Get started</b> and sign in with Google or Microsoft (Outlook, Hotmail, Live, work or school).</li>
+<li>Fill in the short form: <b>start a new club</b>, <b>direct an existing club</b>, or <b>run independent events</b>.</li>
+<li>An administrator reviews the request. Once approved, signing in takes you straight to your dashboard.</li></ol>
+<p>Directors manage the clubs they're assigned to. Club Hub never sees or stores passwords.</p></section>
 
 <section id="privacy"><h2>Privacy &amp; records</h2>
-<ul><li>Player email and notes are visible only to directors and administrators — never public. Player phone numbers are not collected.</li>
+<ul><li>Player emails and notes are visible only to directors and administrators. Phone numbers are not collected.</li>
 <li>Public pages show only names, brackets, results, prizes and Hub Ratings.</li>
-<li>The audit log (administrators only) records who changed what and when. Nothing is deleted; records are deactivated instead.</li></ul></section>
-</main></div></body></html>
+<li>Money details are visible only to directors and administrators.</li>
+<li>An audit log, which only administrators can see, records who changed what and when.</li></ul>
+<p>See the <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Use</a>.</p></section>
+</main></div>
+<p style="text-align:center;color:#7a8ca3;font-size:.85rem">Backgammon Club Hub</p>
+</body></html>
