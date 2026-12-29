@@ -169,8 +169,9 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
 .ogm .sd{font-style:normal;color:var(--text2);font-size:.8rem;min-width:18px}.ogm .gr{flex:1}.ogm .slot span[title]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ogm button{padding:5px 12px;font-size:.85rem}.ogm .wk{font-weight:800}
 .noem{font-size:.8rem;color:#b26a00;text-decoration:none;border:1px dashed #d9a521;border-radius:8px;padding:0 6px;margin-left:4px;white-space:nowrap}.noem:hover{background:#fff6dc}body.dark .noem{color:#ffd46b}
+.rk-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}@media(max-width:900px){.rk-grid{grid-template-columns:1fr}}.rk-grid .potm{margin:0;background:linear-gradient(180deg,#fffbe8,#fff);border:1px solid #f0d98a}.potm-row{display:grid;grid-template-columns:86px 1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid #f0e6c4;font-size:.93rem}.potm-row:last-child{border-bottom:0}.hr-chip{display:inline-block;font-size:.75rem;font-weight:600;color:#2368b5;background:#e8f1fb;border-radius:9px;padding:0 7px;margin-left:4px;vertical-align:middle}.seg{display:inline-flex}.seg button{border-radius:0;padding:6px 10px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}body.dark .rk-grid .potm{background:#163a63;border-color:#5a4a1a}body.dark .potm-row{border-color:#24507f}body.dark .hr-chip{background:#24507f;color:#cfe3ff}
 </style></head><body><script>try{if(localStorage.getItem('bgch-theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
-<header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub<span style="font-size:.7rem;font-weight:600;opacity:.75;border:1px solid #ffffff55;border-radius:999px;padding:1px 8px;margin-left:6px" title="Club Hub version">v9.7.2</span></h1><a href="help.html" style="color:#fff;font-weight:600;text-decoration:none" title="How Club Hub works">❓ Help</a><button type="button" class="themebtn" id="themeBtn" title="Switch light / dark mode" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.getElementById('themeBtn').textContent='☀️ Light'</script><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
+<header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub<span style="font-size:.7rem;font-weight:600;opacity:.75;border:1px solid #ffffff55;border-radius:999px;padding:1px 8px;margin-left:6px" title="Club Hub version">v9.8.1</span></h1><a href="help.html" style="color:#fff;font-weight:600;text-decoration:none" title="How Club Hub works">❓ Help</a><button type="button" class="themebtn" id="themeBtn" title="Switch light / dark mode" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.getElementById('themeBtn').textContent='☀️ Light'</script><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
 <nav id="nav" class="hidden"></nav>
 <main>
  <section id="signin">
@@ -214,16 +215,16 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v9.7.2</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v9.8.1</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
-<script src="engines/first-round-consolation.js?v=9.7.2"></script>
-<script src="engines/single-elimination.js?v=9.7.2"></script>
-<script src="engines/tournament-money.js?v=9.7.2"></script>
-<script src="engines/first-round-consolation-view.js?v=9.7.2"></script>
-<script src="engines/club-stats.js?v=9.7.2"></script>
-<script src="engines/print-bracket.js?v=9.7.2"></script>
+<script src="engines/first-round-consolation.js?v=9.8.1"></script>
+<script src="engines/single-elimination.js?v=9.8.1"></script>
+<script src="engines/tournament-money.js?v=9.8.1"></script>
+<script src="engines/first-round-consolation-view.js?v=9.8.1"></script>
+<script src="engines/club-stats.js?v=9.8.1"></script>
+<script src="engines/print-bracket.js?v=9.8.1"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,OAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
@@ -373,7 +374,7 @@ async function playerForm(existing,allPlayers,after,preselectClub){
     return false}}
   const data={displayName:v.displayName,normalizedName:norm,city:v.city,email:v.email,notes:v.notes,status:v.status};if(PHONE)data.phone=v.phone;
   if(existing){if(existing.createdBy)data.createdBy=existing.createdBy;if(existing.createdAt)data.createdAt=existing.createdAt;
-   await auditedSet(['players',existing.id],data,'player.update',existing);toast('Player updated')}
+   await auditedSet(['players',existing.id],data,'player.update',existing);toast('Player updated');if(existing.displayName!==data.displayName)refreshRankingsFor(existing.id)}
   else{data.createdBy=me.uid;data.createdAt=serverTimestamp();const id=doc(collection(db,'players')).id;
    const b=writeBatch(db);stageSet(b,['players',id],data,'player.create',null);
    for(const cid of (v.clubIds||[]))stageSet(b,['clubs',cid,'memberships',id],{playerId:id,status:'active',joinedAt:serverTimestamp(),...defaultRating()},'membership.create',null);
@@ -439,12 +440,15 @@ async function clubRatingHistory(clubId,memList,beforeT){
   Object.entries(rt).forEach(([i,x])=>{const c=cur[t.players[i].pid];c.r=x.after;c.exp=x.exp;c.events++})}catch(e){console.warn('rating replay skipped',t.id,e)}}
  return {cur,perT,count:list.length};
 }
+// After a rename, re-publish the public rankings of every club this player belongs to (that this user can manage).
+async function refreshRankingsFor(pid){const ids=isAdmin()?((await loadClubs()).data||[]).map(c=>c.id):myClubIds();
+ for(const cid of ids){const m=await loadMembers(cid);if(m.ok&&m.data.some(x=>(x.playerId||x.id)===pid))publishRankings(cid)}}
 async function publishRankings(clubId){
  if(!clubId)return;
  const [m,p]=await Promise.all([loadMembers(clubId),loadPlayers()]);if(!m.ok||!p.ok)return;
  const byId=Object.fromEntries(p.data.map(x=>[x.id,x]));
  const H=await clubRatingHistory(clubId,m.data);
- const rows=m.data.filter(x=>x.status!=='inactive'&&byId[x.playerId||x.id]).map(x=>{const c=H.cur[x.playerId||x.id];return {n:pName(byId[x.playerId||x.id]),r:c&&c.events?fmtR(c.r):x.rating??null,s:c&&c.events?'play':x.ratingSource||''}})
+ const rows=m.data.filter(x=>x.status!=='inactive'&&byId[x.playerId||x.id]).map(x=>{const c=H.cur[x.playerId||x.id];return {id:x.playerId||x.id,n:pName(byId[x.playerId||x.id]),r:c&&c.events?fmtR(c.r):x.rating??null,s:c&&c.events?'play':x.ratingSource||''}})
   .sort((a,b)=>(b.r??-1)-(a.r??-1)||a.n.localeCompare(b.n));
  const b=writeBatch(db);b.set(doc(db,'clubs',clubId,'public','rankings'),{rows,updatedBy:me.uid,updatedAt:serverTimestamp()});
  try{await b.commit()}catch(e){console.warn('rankings not published',e)}
@@ -1384,7 +1388,7 @@ async function tournamentsTable(list){
 // ---- Master points standings + share pictures (month race, year race, Player of the Month) ----
 function mpStandings(list,sf,yr,mo){
  const all=list.filter(t=>t.status==='complete'&&t.masterPoints&&(t.date||'').startsWith(yr)&&(!mo||(t.date||'').slice(5,7)===mo)&&(!sf||t.seriesId===sf));
- const tot=new Map();all.forEach(t=>{try{const D=tDerive({...t,money:TournamentMoney.withDefaults(null),results:t.results||{}});if(!D.sum)return;ClubStats.masterPoints(D.state,D.sum).forEach((x,i)=>{const p=t.players[i];const k=p.pid||p.name;const c=tot.get(k)||{n:p.name,mp:0,ev:0,wins:0,titles:0};c.mp+=x.total;c.ev++;c.wins+=x.mainWins+x.consWins;c.titles+=D.sum.placing.main1===i?1:0;tot.set(k,c)})}catch(e){}});
+ const tot=new Map();all.forEach(t=>{try{const D=tDerive({...t,money:TournamentMoney.withDefaults(null),results:t.results||{}});if(!D.sum)return;ClubStats.masterPoints(D.state,D.sum).forEach((x,i)=>{const p=t.players[i];const k=p.pid||p.name;const c=tot.get(k)||{pid:p.pid||null,n:p.name,mp:0,ev:0,wins:0,titles:0};c.mp+=x.total;c.ev++;c.wins+=x.mainWins+x.consWins;c.titles+=D.sum.placing.main1===i?1:0;tot.set(k,c)})}catch(e){}});
  const rows=[...tot.values()].sort((a,b)=>b.mp-a.mp||b.wins-a.wins||a.n.localeCompare(b.n));let rank=0,prev=null;rows.forEach((x,i)=>{if(x.mp!==prev){rank=i+1;prev=x.mp}x.rank=rank});
  return {rows,events:all.length};
 }
@@ -1462,30 +1466,46 @@ async function clubPublicView(cid,tabName){
   safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('clubId','==',cid),where('status','in',['inprogress','complete']),limit(500)))))]);
  if(!c.ok||!c.data){v.innerHTML=`<div class="card">This club isn't listed in the directory. <a href="${esc(location.pathname)}">Back to Club Hub</a></div>`;return}
  const club=c.data,series=(ser.ok?ser.data:[]).filter(x=>x.status!=='inactive'),sName=Object.fromEntries(series.map(x=>[x.id,x.name]));
- let tab=['tournaments','mp'].includes(tabName)?tabName:'rankings',sf='';const yr0=String(new Date().getFullYear());let mpYear=yr0,mpMonth='';
+ let tab=tabName==='tournaments'?'tournaments':'rankings',sf='',sortBy='mp';const yr0=String(new Date().getFullYear());let mpYear=yr0,mpMonth='';
  const draw=()=>{
   let body='';
-  if(tab==='rankings'){const rows=(rk.ok&&rk.data?rk.data.rows:[])||[];let rank=0,prev=null;
-   body=rows.length?`<p class="muted">Hub Rating for ${esc(club.name)} — one rating per player for the whole club. <span title="Standard starting rating until a real rating is imported or earned">(default)</span> = starting rating of 1500.</p>`+table(rows.map((x,i)=>{if(x.r!==prev){rank=i+1;prev=x.r}return {...x,rank}}),[['#',x=>x.r==null?'':x.rank],['Player',x=>`<b>${esc(x.n)}</b>`],['Hub Rating',x=>x.r==null?'<span class="muted">—</span>':`${x.r}${x.s==='default'?' <span class="muted">(default)</span>':''}`]]):'<p class="muted">Rankings haven\'t been published for this club yet.</p>'}
-  else if(tab==='mp'){const all=(tl.ok?tl.data:[]).filter(t=>t.status==='complete'&&t.masterPoints&&(t.date||'').startsWith(mpYear)&&(!mpMonth||(t.date||'').slice(5,7)===mpMonth)&&(!sf||t.seriesId===sf));
-   const tot=new Map();all.forEach(t=>{try{const D=tDerive({...t,money:TournamentMoney.withDefaults(t.money),results:t.results||{}});if(!D.sum)return;ClubStats.masterPoints(D.state,D.sum).forEach((x,i)=>{const p=t.players[i];const k=p.pid||p.name;const c=tot.get(k)||{n:p.name,mp:0,ev:0,wins:0,titles:0};c.mp+=x.total;c.ev++;c.wins+=x.mainWins+x.consWins;c.titles+=D.sum.placing.main1===i?1:0;tot.set(k,c)})}catch(e){}});
-   const rows=[...tot.values()].sort((a,b)=>b.mp-a.mp||a.n.localeCompare(b.n));let rank=0,prev=null;rows.forEach((x,i)=>{if(x.mp!==prev){rank=i+1;prev=x.mp}x.rank=rank});
-   const years=[...new Set([yr0,...(tl.ok?tl.data:[]).map(t=>(t.date||'').slice(0,4)).filter(Boolean)])].sort().reverse();
+  if(tab==='rankings'){
+   const tlist=tl.ok?tl.data:[];
+   const R=mpStandings(tlist,sf,mpYear,mpMonth);
+   const rkRows=(rk.ok&&rk.data?rk.data.rows:[])||[];
+   const byPid=new Map(rkRows.filter(x=>x.id).map(x=>[x.id,x]));
+   const nameCount=new Map();rkRows.forEach(x=>{const k=normalize(x.n);nameCount.set(k,(nameCount.get(k)||0)+1)});
+   // match by player record; fall back to the name only when it is unique in the club (older snapshots have no ids)
+   const hrOf=x=>(x.pid&&byPid.get(x.pid))||(!byPid.size&&nameCount.get(normalize(x.n))===1?rkRows.find(y=>normalize(y.n)===normalize(x.n)):null);
+   const rows=R.rows.map(x=>{const h=hrOf(x);return {...x,n:h?h.n:x.n,r:h&&h.r!=null?+h.r:null,rs:h?h.s:''}});
+   if(sortBy==='rating')rows.sort((a,b)=>(b.r??-1)-(a.r??-1)||b.mp-a.mp||a.n.localeCompare(b.n));
+   const rCell=x=>x.r==null?'<span class="muted">—</span>':`${x.r}${x.rs==='default'?' <span class="muted">(default)</span>':''}`;
+   const years=[...new Set([yr0,...tlist.map(t=>(t.date||'').slice(0,4)).filter(Boolean)])].sort().reverse();
    const months=['01','02','03','04','05','06','07','08','09','10','11','12'];
-   body=`<div class="row" style="gap:8px;flex-wrap:wrap">${series.length?`<select id="cpSer" style="width:auto"><option value="">All series</option>${series.map(x=>`<option value="${esc(x.id)}" ${x.id===sf?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}<select id="mpY" style="width:auto">${years.map(y=>`<option ${y===mpYear?'selected':''}>${y}</option>`).join('')}</select><select id="mpM" style="width:auto"><option value="">Whole year</option>${months.map(m=>`<option value="${m}" ${m===mpMonth?'selected':''}>${new Date(2000,+m-1,1).toLocaleString('en-US',{month:'long'})}</option>`).join('')}</select><span class="muted">${all.length} tournament${all.length===1?'':'s'}</span><span class="grow"></span><button type="button" id="mpShare">📣 Share standings</button></div>`
-    +table(rows,[['#',x=>x.rank],['Player',x=>`<b>${esc(x.n)}</b>`],['Master points',x=>`<b>${x.mp}</b>`],['Events',x=>x.ev],['Match wins',x=>x.wins],['Main titles',x=>x.titles||'']],'No master-point tournaments in this period yet.')
-    +'<p class="muted">1 point for playing, 3 per Main win (Opening counts as Main), 2 per Consolation win, +5 Main winner, +3 Main runner-up, +3 Consolation winner. <a href="help.html#points">How master points work</a></p>'}
+   let potm='';
+   if(!mpMonth){const now=new Date(),curY=String(now.getFullYear()),curM=String(now.getMonth()+1).padStart(2,'0');
+    const items=months.map(m=>{const d=mpStandings(tlist,sf,mpYear,m);if(!d.events)return null;const w=d.rows.filter(r=>r.rank===1);if(!w.length)return null;
+     return {m,w,mp:w[0].mp,live:mpYear===curY&&m===curM}}).filter(Boolean).reverse();
+    potm=`<div class="card potm"><h3 style="margin:0 0 4px">🏆 Players of the Month · ${esc(mpYear)}</h3><p class="muted" style="margin:0 0 8px;font-size:.85rem">Most master points each month${sf?' in this series':''}.</p>`
+     +(items.length?items.map(it=>`<div class="potm-row"><span class="muted">${new Date(2000,+it.m-1,1).toLocaleString('en-US',{month:'long'})}</span><b>${it.w.map(r=>esc(r.n)).join(' &amp; ')}</b><span class="muted">${it.mp} pts${it.live?' · so far':''}</span></div>`).join(''):'<p class="muted">No master-point events this year yet.</p>')+`</div>`}
+   const main=`<div class="row" style="gap:8px;flex-wrap:wrap">${series.length?`<select id="cpSer" style="width:auto"><option value="">All series</option>${series.map(x=>`<option value="${esc(x.id)}" ${x.id===sf?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}<select id="mpY" style="width:auto">${years.map(y=>`<option ${y===mpYear?'selected':''}>${y}</option>`).join('')}</select><select id="mpM" style="width:auto"><option value="">Whole year</option>${months.map(m=>`<option value="${m}" ${m===mpMonth?'selected':''}>${new Date(2000,+m-1,1).toLocaleString('en-US',{month:'long'})}</option>`).join('')}</select>
+     <span class="seg"><button type="button" class="${sortBy==='mp'?'':'light'}" data-sort="mp">Master points</button><button type="button" class="${sortBy==='rating'?'':'light'}" data-sort="rating">Hub Rating</button></span>
+     <span class="muted">${R.events} tournament${R.events===1?'':'s'} · ${rows.length} player${rows.length===1?'':'s'}</span><span class="grow"></span><button type="button" id="mpShare">📣 Share standings</button></div>`
+    +table(rows,[['#',x=>x.rank],['Player',x=>`<b>${esc(x.n)}</b> <span class="hr-chip" title="Current Hub Rating">${x.r==null?'unrated':x.r}</span>`],['Master points',x=>`<b>${x.mp}</b>`],['Events',x=>x.ev],['Match wins',x=>x.wins],['Main titles',x=>x.titles||'']],'No master-point tournaments in this period yet.')
+    +`<p class="muted">Only players who played a master-point tournament in this period are listed. # is the master-points place${sortBy==='rating'?'; the list is sorted by current Hub Rating':''}. The blue chip is the player's current Hub Rating. <a href="help.html#points">How master points work</a> · <a href="help.html#rating">Hub Rating</a></p>`;
+   body=potm?`<div class="rk-grid"><div>${main}</div>${potm}</div>`:main}
   else{const list=(tl.ok?tl.data:[]).filter(t=>!sf||t.seriesId===sf).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
    const win=t=>{try{const D=tDerive({...t,money:TournamentMoney.withDefaults(t.money),results:t.results||{}});const p=D.sum?.placing||{};return p.main1!=null?'🏆 '+esc(t.players[p.main1]?.name||''):''}catch(e){return ''}};
    body=(series.length?`<div class="row"><label style="margin:0">Series</label><select id="cpSer" style="width:auto"><option value="">All</option>${series.map(x=>`<option value="${esc(x.id)}" ${x.id===sf?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`:'')
     +table(list,[['Date',t=>esc(t.date||'')],['Tournament',t=>`<b>${esc(t.name)}</b>`],['Series',t=>esc(sName[t.seriesId]||'')],['Players',t=>(t.players||[]).length],['Status',t=>statusBadgeT(t.status)],['Winner',win],['',t=>`<a href="?t=${esc(t.id)}"><button type="button" class="light">${t.status==='inprogress'?'View live':'View bracket'}</button></a>`]],'No tournaments yet.')}
   v.innerHTML=`<p><a href="${esc(location.pathname)}">← Club Hub</a></p>
    <div class="card"><h2 style="margin:0">${esc(club.name)}</h2><div class="muted">${esc(club.city||'')}${series.length?' · '+series.map(x=>esc(x.name)).join(' · '):''}</div>
-    <div style="display:flex;gap:6px;margin-top:12px">${[['rankings','🏅 Player rankings'],['mp','🏆 Master points'],['tournaments','📋 Tournaments']].map(([k,l])=>`<button type="button" class="${tab===k?'':'light'}" data-cpt="${k}">${l}</button>`).join('')}</div></div>
+    <div style="display:flex;gap:6px;margin-top:12px">${[['rankings','🏅 Player rankings'],['tournaments','📋 Tournaments']].map(([k,l])=>`<button type="button" class="${tab===k?'':'light'}" data-cpt="${k}">${l}</button>`).join('')}</div></div>
    <div class="card">${body}</div>`;
   v.querySelectorAll('[data-cpt]').forEach(b=>b.onclick=()=>{tab=b.dataset.cpt;history.replaceState(null,'',`?club=${cid}&tab=${tab}`);draw()});
   if($('cpSer'))$('cpSer').onchange=e=>{sf=e.target.value;draw()};
   if($('mpShare'))$('mpShare').onclick=()=>standingsShare(club.name||'Backgammon Club',series,tl.ok?tl.data:[],sf);
+  v.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.sort;draw()});
   if($('mpY'))$('mpY').onchange=e=>{mpYear=e.target.value;draw()};if($('mpM'))$('mpM').onchange=e=>{mpMonth=e.target.value;draw()};
  };
  draw();
