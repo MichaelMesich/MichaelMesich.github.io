@@ -1,4 +1,5 @@
 rules_version = '2';
+// v1.10 — v1.9 plus: optional club colors {main, accent} on the club record.
 // v1.9 — v1.8 plus: clubs/{id}/public/honors (Player of the Month / Year per series, names + points only).
 // v1.8 — v1.7 plus: an empty draft tournament (no players) can be deleted by whoever runs it.
 // v1.7 — v1.6 plus the Single Elimination format ('se').
@@ -57,13 +58,20 @@ service cloud.firestore {
     function validClub() {
       let d = request.resource.data;
       return d.keys().hasOnly(['name','city','status','meetingInfo','website','contactName','contactPhone',
-                               'description','listed','updatedBy','updatedAt'])
+                               'description','listed','colors','updatedBy','updatedAt'])
         && d.name is string && d.name.size() > 0 && d.name.size() <= 120
         && str(d.get('city',''), 120) && str(d.get('meetingInfo',''), 200)
         && str(d.get('website',''), 300) && (d.get('website','') == '' || d.website.matches('https?://.+'))
         && str(d.get('contactName',''), 120) && str(d.get('contactPhone',''), 40)
         && str(d.get('description',''), 500) && d.get('listed', false) is bool
-        && d.status in ['active','inactive'] && stamped();
+        && d.status in ['active','inactive'] && stamped()
+        && validColors(d.get('colors', null));
+    }
+    // Optional club colors for share pictures, the website widget and the public club page.
+    function validColors(c) {
+      return c == null || (c is map && c.keys().hasOnly(['main','accent'])
+        && c.main is string && c.main.matches('#[0-9a-f]{6}')
+        && c.accent is string && c.accent.matches('#[0-9a-f]{6}'));
     }
     function validMembership(playerId) {
       let d = request.resource.data;

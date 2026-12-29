@@ -171,8 +171,32 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
 .noem{font-size:.8rem;color:#b26a00;text-decoration:none;border:1px dashed #d9a521;border-radius:8px;padding:0 6px;margin-left:4px;white-space:nowrap}.noem:hover{background:#fff6dc}body.dark .noem{color:#ffd46b}
 .rk-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}@media(max-width:900px){.rk-grid{grid-template-columns:1fr}}.rk-grid .potm{margin:0;background:linear-gradient(180deg,#fffbe8,#fff);border:1px solid #f0d98a}.potm-row{display:grid;grid-template-columns:86px 1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid #f0e6c4;font-size:.93rem}.potm-row:last-child{border-bottom:0}.hr-chip{display:inline-block;font-size:.75rem;font-weight:600;color:#2368b5;background:#e8f1fb;border-radius:9px;padding:0 7px;margin-left:4px;vertical-align:middle}.seg{display:inline-flex}.seg button{border-radius:0;padding:6px 10px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}body.dark .rk-grid .potm{background:#163a63;border-color:#5a4a1a}body.dark .potm-row{border-color:#24507f}body.dark .hr-chip{background:#24507f;color:#cfe3ff}
 .honors{display:block;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#fffbe8;border:1px solid #f0d98a;font-size:.88rem}.honors:hover{background:#fff4cc}.honor+.honor{margin-top:4px}body.dark .honors{background:#3a3010;border-color:#5a4a1a;color:#f6e7b8}
+
+body.embed{background:transparent!important;margin:0}body.embed header,body.embed nav,body.embed #signin,body.embed #apply,body.embed main>*:not(#view){display:none!important}body.embed main{padding:0!important;max-width:none!important;margin:0!important}
+.wg{--g:#d9a521;--pri:#183e6c;--pri2:#0e2747;--lnk:#2368b5;--ink:#18304e;--mut:#5d7190;--card:#fff;--line:#e3ebf4;font-family:system-ui,'Segoe UI',Arial,sans-serif;color:var(--ink);padding:4px}
+body.dark .wg{--ink:#e8eef7;--mut:#a9bcd6;--card:#163a63;--line:#24507f}
+.wg-load{padding:20px;color:#5d7190}.wg-muted{color:var(--mut);font-size:.9rem}
+.wg-live{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,#b3261e,#d9442f);color:#fff;text-decoration:none;border-radius:12px;padding:10px 14px;margin-bottom:12px;box-shadow:0 3px 12px #b3261e40}
+.wg-dot{width:10px;height:10px;border-radius:50%;background:#fff;animation:wgp 1.4s infinite}@keyframes wgp{0%{box-shadow:0 0 0 0 #fff9}70%{box-shadow:0 0 0 10px #fff0}100%{box-shadow:0 0 0 0 #fff0}}
+.wg-lt{flex:1;min-width:160px}.wg-go{font-weight:700;white-space:nowrap}
+.wg-head{display:flex;align-items:end;justify-content:space-between;margin:2px 2px 10px}.wg-club{font-size:1.35rem;font-weight:800}
+.wg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:620px){.wg-grid{grid-template-columns:1fr}}.wg-wide{grid-column:1/-1}
+.wg-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px #12324a12}
+.wg-card h3{margin:0 0 10px;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.wg-gold{background:linear-gradient(160deg,var(--pri),var(--pri2));color:#fff;border-color:#d9a52188}.wg-gold h3{color:var(--g)}.wg-gold .wg-muted{color:#b9cbe4}
+.wg-hon+.wg-hon{margin-top:12px;padding-top:12px;border-top:1px solid #ffffff22}.wg-sn{font-size:.8rem;color:#b9cbe4;margin-bottom:6px}
+.wg-potm{display:flex;gap:12px;align-items:center}.wg-trophy{font-size:2.2rem}.wg-lbl{font-size:.75rem;color:var(--g);font-weight:700;letter-spacing:.06em;text-transform:uppercase}.wg-big{font-size:1.35rem;font-weight:800;color:#ffd46b}.wg-sub{font-size:.82rem;color:#b9cbe4}
+.wg-yr{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:8px;font-size:.92rem}.wg-yr span:first-child{color:var(--g)}
+.wg-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.wg-tabs button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:20px;padding:3px 10px;font:inherit;font-size:.82rem;cursor:pointer}.wg-tabs button.on{background:var(--g);border-color:var(--g);color:#10294a;font-weight:700}
+.wg-list{list-style:none;margin:0;padding:0}.wg-list li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;padding:5px 6px;border-bottom:1px solid var(--line);font-size:.95rem}.wg-list li:last-child{border-bottom:0}
+.wg-list li.first{background:#fff6dc;border-radius:8px;font-weight:700}body.dark .wg-list li.first{background:#3a3010}.wg-rk{text-align:center;color:var(--mut)}.wg-mp{font-weight:800;color:#b07d0c}body.dark .wg-mp{color:#ffd46b}
+.wg-more{display:inline-block;margin-top:8px;font-size:.88rem;color:var(--lnk);text-decoration:none;font-weight:600}body.dark .wg-more{color:#8cc0ff}body.dark .wg.custom .wg-more{color:var(--g)}
+.wg-res a{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.wg-res a:hover{background:#2368b50d}.wg-res a:last-child{border-bottom:0}
+.wg-date{color:var(--mut);font-size:.85rem}.wg-tn{font-weight:600}.wg-tn small{display:block;font-weight:400;color:var(--mut)}.wg-w{font-size:.9rem;white-space:nowrap}
+.wg-foot{text-align:right;font-size:.75rem;color:var(--mut);margin-top:8px}.wg-foot a{color:inherit}
+@media(max-width:480px){.wg-res a{grid-template-columns:52px 1fr}.wg-w{grid-column:2}}
 </style></head><body><script>try{if(localStorage.getItem('bgch-theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
-<header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub<span style="font-size:.7rem;font-weight:600;opacity:.75;border:1px solid #ffffff55;border-radius:999px;padding:1px 8px;margin-left:6px" title="Club Hub version">v9.9.1</span></h1><a href="help.html" style="color:#fff;font-weight:600;text-decoration:none" title="How Club Hub works">❓ Help</a><button type="button" class="themebtn" id="themeBtn" title="Switch light / dark mode" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.getElementById('themeBtn').textContent='☀️ Light'</script><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
+<header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub<span style="font-size:.7rem;font-weight:600;opacity:.75;border:1px solid #ffffff55;border-radius:999px;padding:1px 8px;margin-left:6px" title="Club Hub version">v10.6.4</span></h1><a href="help.html" style="color:#fff;font-weight:600;text-decoration:none" title="How Club Hub works">❓ Help</a><button type="button" class="themebtn" id="themeBtn" title="Switch light / dark mode" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.getElementById('themeBtn').textContent='☀️ Light'</script><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
 <nav id="nav" class="hidden"></nav>
 <main>
  <section id="signin">
@@ -216,16 +240,16 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v9.9.1</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v10.6.4</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
-<script src="engines/first-round-consolation.js?v=9.9.1"></script>
-<script src="engines/single-elimination.js?v=9.9.1"></script>
-<script src="engines/tournament-money.js?v=9.9.1"></script>
-<script src="engines/first-round-consolation-view.js?v=9.9.1"></script>
-<script src="engines/club-stats.js?v=9.9.1"></script>
-<script src="engines/print-bracket.js?v=9.9.1"></script>
+<script src="engines/first-round-consolation.js?v=10.6.4"></script>
+<script src="engines/single-elimination.js?v=10.6.4"></script>
+<script src="engines/tournament-money.js?v=10.6.4"></script>
+<script src="engines/first-round-consolation-view.js?v=10.6.4"></script>
+<script src="engines/club-stats.js?v=10.6.4"></script>
+<script src="engines/print-bracket.js?v=10.6.4"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,OAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
@@ -401,6 +425,7 @@ const loadSeries=cid=>safe(async()=>docsOf(await getDocs(collection(db,'clubs',c
 const seriesCache={};
 async function seriesFor(cid){if(!cid)return [];if(!seriesCache[cid]){const r=await loadSeries(cid);seriesCache[cid]=r.ok?r.data:[]}return seriesCache[cid]}
 async function attachSeries(clubs){await Promise.all(clubs.map(async c=>{const [sr,h]=await Promise.all([seriesFor(c.id),safe(async()=>{const d=await getDoc(doc(db,'clubs',c.id,'public','honors'));return d.exists()?d.data():null})]);c._series=sr.filter(x=>x.status!=='inactive');c._honors=h.ok?h.data:null}));return clubs}
+function closePanel(host){host.innerHTML='';const c=document.getElementById('myc');(c||document.body).scrollIntoView({behavior:'smooth',block:'start'})}
 async function seriesManager(host,club){
  host.innerHTML='<div class="card muted">Loading series…</div>';
  delete seriesCache[club.id];const list=await seriesFor(club.id);
@@ -417,8 +442,8 @@ async function seriesManager(host,club){
    await auditedSet(['clubs',club.id,'series',id],{name:v.name,schedule:v.schedule||'',masterPoints:!!v.masterPoints,rated:!!v.rated,mainLength:Math.max(1,Math.round(+v.mainLength||DEFAULT_LENGTHS.main)),consLength:Math.max(1,Math.round(+v.consLength||DEFAULT_LENGTHS.cons)),status:v.status},ex?'series.update':'series.create',ex||null);toast('Series saved')},
    '<p class="muted">Each tournament can still opt out of master points (for example special events).</p>');seriesManager(host,club)};
  host.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(club.name||'Club')} · series</h2><span id="addS"></span></div>
-  <p class="muted">Series keep separate master-point races inside one club — for example Thursday Competitive, Monday Competitive and Social. Players, roster and Hub Ratings stay shared across the club.</p><div id="stab"></div></div>`;
- $('addS').innerHTML=act('+ Add series',()=>form(null),'');bindActions($('addS'));
+  <p class="muted">Series keep separate master-point races inside one club — for example Thursday Competitive, Monday Competitive and Social. Players and Hub Ratings stay shared across the club.</p><div id="stab"></div></div>`;
+ $('addS').innerHTML=act('+ Add series',()=>form(null),'')+' '+act('✕ Close',()=>closePanel(host),'light');bindActions($('addS'));
  $('stab').innerHTML=table(list,[['Series',r=>esc(r.name)],['When',r=>esc(r.schedule||'')],['Master points',r=>yn(r.masterPoints)],['Rated',r=>yn(r.rated)],['Match lengths',r=>`${r.mainLength||DEFAULT_LENGTHS.main} / ${r.consLength||DEFAULT_LENGTHS.cons} pts`],['Status',r=>statusBadge(r.status)],['',r=>act('Edit',()=>form(r))]],'No series yet. A club with one regular night can skip this.');
  bindActions($('stab'));
 }
@@ -471,10 +496,25 @@ async function publishRankings(clubId){
  
  try{await b.commit()}catch(e){console.warn('rankings not published',e)}
  // separate write, so rankings still publish if the honors rule isn't live yet
- try{const series=await honorsFor(clubId,byId);const hb=writeBatch(db);hb.set(doc(db,'clubs',clubId,'public','honors'),{series,updatedBy:me.uid,updatedAt:serverTimestamp()});await hb.commit()}catch(e){console.warn('honors not published',e)}
+ try{const series=await honorsFor(clubId,byId);const hb=writeBatch(db);hb.set(doc(db,'clubs',clubId,'public','honors'),{series,updatedBy:me.uid,updatedAt:serverTimestamp()});await hb.commit();return true}catch(e){console.warn('honors not published',e);return false}
 }
 
 // ================= Clubs & rosters =================
+// ---- Club colors: one palette used by share pictures, the website widget and the public club page ----
+const DEF_COLORS={main:'#183e6c',accent:'#d9a521'};
+const okHex=h=>/^#[0-9a-f]{6}$/i.test(h||'');
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgbHex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const mixHex=(a,b,t)=>{const A=hexRgb(a),B=hexRgb(b);return rgbHex(A.map((v,i)=>v+(B[i]-v)*t))};
+const lumHex=h=>{const [r,g,b]=hexRgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+function clubPal(colors){const c=colors&&okHex(colors.main)&&okHex(colors.accent)?colors:null;if(!c)return null;
+ const m=c.main.toLowerCase(),a=c.accent.toLowerCase(),light=lumHex(m)>.45,t=light?'#14233a':'#ffffff';
+ return {main:m,acc:a,top:mixHex(m,'#ffffff',.12),bot:mixHex(m,'#000000',light?.1:.4),t,muted:mixHex(t,m,.35),accInk:lumHex(a)>.45?'#10294a':'#ffffff',bg:okHex(c.bg)?c.bg:''}}
+// Swap the Club Hub navy & gold in a share picture for the club's own colors.
+function recolorSvg(svg,colors,kind){const p=clubPal(colors);if(!p)return svg;
+ const map=kind==='hub'?{'#1f4d85':p.top,'#0e2747':p.bot,'#d9a521':p.acc,'#183e6c':p.accInk,'#10294a':p.accInk,'#b9cbe4':p.muted,'#dfe8f5':p.muted,'#8fa8cc':p.muted}
+  :{'#1c4a82':p.top,'#0b1d36':p.bot,'#f2c14e':p.acc,'#11223b':p.accInk,'#b4c3d8':p.muted,'#edf2f9':p.muted,'#8fa8cc':p.muted};
+ return svg.replace(/#[0-9a-f]{6}\b|#fff\b/gi,h=>{const k=h.toLowerCase();if(k==='#fff'||k==='#ffffff')return p.t;return map[k]||h})}
 const CLUB_FIELDS=c=>[
   {k:'name',label:'Club name',value:c.name||'',required:true},
   {k:'city',label:'City or area',value:c.city||''},
@@ -483,21 +523,32 @@ const CLUB_FIELDS=c=>[
   {k:'contactName',label:'Contact name',value:c.contactName||''},
   ...(CLUB_PHONE?[{k:'contactPhone',label:'Contact phone',value:c.contactPhone||''}]:[]),
   {k:'description',label:'Short description (shown in the public directory, up to 500 characters)',type:'textarea',value:c.description||''},
-  {k:'hidden',label:'Hide from public directory',type:'checkbox',value:c.listed===false}];
+  {k:'hidden',label:'Hide from public directory',type:'checkbox',value:c.listed===false},
+  {k:'useColors',label:'🎨 Use custom colors to match your own club website (applies to share pictures, the website widget and your public club page)',type:'checkbox',value:!!(c.colors&&okHex(c.colors.main))},
+  {k:'colorMain',label:'Main color (backgrounds)',type:'color',value:(c.colors&&c.colors.main)||DEF_COLORS.main},
+  {k:'colorAccent',label:'Highlight color (titles, trophies, the winner bar)',type:'color',value:(c.colors&&c.colors.accent)||DEF_COLORS.accent}];
 function clubData(v,status){
  let w=(v.website||'').trim();if(w&&!/^https?:\/\//i.test(w))w='https://'+w;
- return {name:v.name,city:v.city||'',meetingInfo:v.meetingInfo||'',website:w,contactName:v.contactName||'',...(CLUB_PHONE?{contactPhone:v.contactPhone||''}:{}),description:(v.description||'').slice(0,500),listed:!v.hidden,status};
+ return {name:v.name,city:v.city||'',meetingInfo:v.meetingInfo||'',website:w,contactName:v.contactName||'',...(CLUB_PHONE?{contactPhone:v.contactPhone||''}:{}),description:(v.description||'').slice(0,500),listed:!v.hidden,status,...(v.useColors&&okHex(v.colorMain)&&okHex(v.colorAccent)?{colors:{main:v.colorMain.toLowerCase(),accent:v.colorAccent.toLowerCase()}}:{})};
 }
+function colorSample(){const m=$('f_colorMain'),a=$('f_colorAccent'),u=$('f_useColors');if(!m||!a||!u)return;
+ const box=document.createElement('div');box.id='colSample';box.style.cssText='margin:6px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';a.parentNode.insertBefore(box,a.nextSibling);
+ const draw=()=>{const on=u.checked;[m,a].forEach(x=>{x.disabled=!on;x.style.width='70px';x.style.height='36px';x.style.padding='2px';const g=on?'':'grayscale(1)';x.style.filter=g;x.style.opacity=on?'1':'.35';x.style.cursor=on?'pointer':'not-allowed';const l=document.querySelector(`label[for="${x.id}"]`);if(l)l.style.opacity=on?'1':'.45'});
+  const p=clubPal({main:m.value,accent:a.value});
+  box.innerHTML=on&&p?`<div style="background:linear-gradient(180deg,${p.top},${p.bot});border:3px solid ${p.acc};border-radius:12px;padding:10px 16px;min-width:220px;font-family:system-ui"><div style="color:${p.acc};font-weight:700;letter-spacing:.12em;font-size:.7rem">SAMPLE CLUB</div><div style="color:${p.t};font-weight:800">Thursday Night</div><div style="background:${p.acc};color:${p.accInk};border-radius:8px;padding:3px 8px;margin-top:6px;font-weight:700;font-size:.85rem">🥇 Main Champion</div></div><button type="button" class="light" id="colReset">Reset to Club Hub colors</button>`
+   :'<span class="muted" style="font-size:.85rem">Off — the standard Club Hub navy and gold are used.</span>';
+  const r=$('colReset');if(r)r.onclick=()=>{m.value=DEF_COLORS.main;a.value=DEF_COLORS.accent;draw()}};
+ [m,a,u].forEach(x=>{x.oninput=draw;x.onchange=draw});draw()}
 async function clubForm(existing,after){
  const c=existing||{};const admin=isAdmin();
- const fields=CLUB_FIELDS(c);if(admin)fields.push({k:'status',label:'Status',type:'select',value:c.status||'active',options:[['active','Active'],['inactive','Inactive']]});
+ const fields=CLUB_FIELDS(c);setTimeout(colorSample,0);if(admin)fields.push({k:'status',label:'Status',type:'select',value:c.status||'active',options:[['active','Active'],['inactive','Inactive']]});
  await formDialog(existing?'Edit club':'Add club',fields,async v=>{const data=clubData(v,admin?v.status:(c.status||'active'));
   if(existing){await auditedSet(['clubs',existing.id],data,'club.update',existing);toast('Club updated')}
   else{const id=doc(collection(db,'clubs')).id;await auditedSet(['clubs',id],data,'club.create',null);toast('Club added')}});
  after&&after();
 }
 async function roster(host,club){
- host.innerHTML='<div class="card muted">Loading roster…</div>';
+ host.innerHTML='<div class="card muted">Loading players…</div>';setTimeout(()=>host.scrollIntoView({behavior:'smooth',block:'start'}),50);
  const [m,p]=await Promise.all([loadMembers(club.id),loadPlayers()]);
  const players=p.ok?p.data:[];const byId=Object.fromEntries(players.map(x=>[x.id,x]));
  if(!m.ok){host.innerHTML=`<div class="card"><h2>${esc(club.name||club.id)}</h2>${errBox(m)}</div>`;return}
@@ -505,15 +556,15 @@ async function roster(host,club){
  const members=m.data.map(x=>{const pid=x.playerId||x.id,c=H.cur[pid];return {...x,playerId:pid,start:x.rating??null,live:c&&c.events?fmtR(c.r):null,events:c?c.events:0}});const inClub=new Set(members.map(x=>x.playerId));
  const reload=()=>roster(host,club);
  // Create the club's public rankings copy the first time a director opens a roster that doesn't have one yet.
- safe(async()=>{const d=await getDoc(doc(db,'clubs',club.id,'public','rankings'));if(!d.exists())await publishRankings(club.id)});
- const setStatus=(mem,status)=>auditedSet(['clubs',club.id,'memberships',mem.playerId],{playerId:mem.playerId,status,joinedAt:mem.joinedAt||serverTimestamp(),...keepRating(mem)},'membership.'+(status==='active'?'reactivate':'deactivate'),mem).then(()=>{toast('Roster updated');publishRankings(club.id);reload()}).catch(e=>alert('Could not update: '+why(e)));
+ safe(async()=>{const [d,h]=await Promise.all([getDoc(doc(db,'clubs',club.id,'public','rankings')),getDoc(doc(db,'clubs',club.id,'public','honors'))]);if(!d.exists()||!h.exists())await publishRankings(club.id)});
+ const setStatus=(mem,status)=>auditedSet(['clubs',club.id,'memberships',mem.playerId],{playerId:mem.playerId,status,joinedAt:mem.joinedAt||serverTimestamp(),...keepRating(mem)},'membership.'+(status==='active'?'reactivate':'deactivate'),mem).then(()=>{toast('Players updated');publishRankings(club.id);reload()}).catch(e=>alert('Could not update: '+why(e)));
  const addMember=async()=>{const avail=players.filter(x=>!inClub.has(x.id)&&x.status!=='inactive').sort((a,b)=>pName(a).localeCompare(pName(b)));
   await formDialog('Add member to '+(club.name||'club'),[{k:'playerId',label:'Player',type:'select',value:avail[0]?.id||'',options:avail.map(x=>[x.id,pName(x)+(x.city?' · '+x.city:'')])}],
    async v=>{if(!v.playerId)return false;await auditedSet(['clubs',club.id,'memberships',v.playerId],{playerId:v.playerId,status:'active',joinedAt:serverTimestamp(),...defaultRating()},'membership.create',null);toast('Member added');publishRankings(club.id)},
-   '<p class="muted">Player not listed? Use <b>+ New player</b> on the roster to create them and add them here in one step.</p>');reload()};
+   '<p class="muted">Player not listed? Use <b>+ New player</b> under Players &amp; ratings to create them and add them here in one step.</p>');reload()};
  const newPlayer=()=>playerForm(null,players,reload,club.id);
- host.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(club.name||club.id)} · roster (${members.filter(x=>x.status!=='inactive').length} active)</h2><span id="addM"></span></div><div id="mtab"></div></div>`;
- $('addM').innerHTML=act('+ Add existing player',addMember,'light')+' '+act('+ New player',newPlayer,'')+' '+act('Bulk add',()=>bulkImport(club.id,reload),'light');bindActions($('addM'));
+ host.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(club.name||club.id)} · players &amp; ratings (${members.filter(x=>x.status!=='inactive').length} active)</h2><span id="addM"></span></div><div id="mtab"></div></div>`;
+ $('addM').innerHTML=act('+ Add existing player',addMember,'light')+' '+act('+ New player',newPlayer,'')+' '+act('Bulk add',()=>bulkImport(club.id,reload),'light')+' '+act('✕ Close',()=>closePanel(host),'light');bindActions($('addM'));
  searchTable($('mtab'),members.sort((a,b)=>((b.live??b.rating)??-1)-((a.live??a.rating)??-1)),[['Player',r=>esc(byId[r.playerId]?pName(byId[r.playerId]):r.playerId)],['Hub Rating',r=>r.live!=null?`<b>${r.live}</b> <span class="muted" title="Calculated from the starting rating ${r.start??DEFAULT_RATING} through ${r.events} rated tournament(s)">(${r.events} event${r.events===1?'':'s'})</span>`:r.rating!=null?`<b>${r.rating}</b>${r.ratingSource==='import'?' <span class="muted" title="Starting rating from an import">(imported)</span>':r.ratingSource==='default'?' <span class="muted" title="Standard starting rating — no rating was imported for this player yet">(default)</span>':''}`:'<span class="muted">—</span>'],['City',r=>esc(byId[r.playerId]?.city||'')],['Joined',r=>esc(r.joinedAt?.toDate?r.joinedAt.toDate().toLocaleDateString():'—')],['Status',r=>statusBadge(r.status)],
   ['',r=>r.status==='inactive'?act('Reactivate',()=>setStatus(r,'active')):act('Deactivate',()=>setStatus(r,'inactive'))]],'No members yet.');
 }
@@ -521,7 +572,7 @@ async function clubsView(v){
  const c=await loadClubs();if(!c.ok){v.innerHTML=`<div class="card">${errBox(c)}</div>`;return}
  v.innerHTML=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Clubs (${c.data.length})</h2><span id="addC"></span></div><div id="ctab"></div></div><div id="clubDetail"></div>`;
  $('addC').innerHTML=act('+ Add club',()=>clubForm(null,render),'');bindActions($('addC'));
- searchTable($('ctab'),c.data,[['Club',r=>esc(r.name||'Unnamed')],['Directory',r=>r.listed===true?'listed':'<span class="muted">hidden</span>'],['City',r=>esc(r.city||'')],['Status',r=>statusBadge(r.status)],['',r=>act('Roster',()=>roster($('clubDetail'),r))+' '+act('Series',()=>seriesManager($('clubDetail'),r))+' '+act('Edit',()=>clubForm(r,render))]],'No clubs yet.');
+ searchTable($('ctab'),c.data,[['Club',r=>esc(r.name||'Unnamed')],['Directory',r=>r.listed===true?'listed':'<span class="muted">hidden</span>'],['City',r=>esc(r.city||'')],['Status',r=>statusBadge(r.status)],['',r=>(R0=>act('👥 Players & ratings',()=>roster($('clubDetail'),R0))+' '+act('🏅 Series',()=>seriesManager($('clubDetail'),R0),'light')+' '+act('🧩 Website widget',()=>widgetDialog(R0),'light')+' '+act('🌐 Public page',()=>window.open(location.origin+location.pathname+'?club='+encodeURIComponent(R0.id),'_blank'),'light')+' '+act('🔄 Refresh rankings',async()=>{toast('Refreshing rankings and honors…');const ok=await publishRankings(R0.id);toast(ok===false?'Rankings updated, but honors could not be saved':'Public rankings and honors refreshed')},'light')+' '+act('✏️ Edit details',()=>clubForm(R0,render),'light'))(r)]],'No clubs yet.');
 }
 
 // ================= Directors (admin) =================
@@ -637,13 +688,12 @@ async function directorHome(v,target){
  const [clubs,t]=await Promise.all([Promise.all(ids.map(loadClub)),loadT()]);
  const list=clubs.map((r,i)=>({id:ids[i],r}));
  v.innerHTML=`${target?`<div class="card" style="border-left:4px solid #2368b5"><b>Viewing as ${esc(target.label)}</b><span class="muted"> — this is exactly what they see. Any changes you make here are saved under your own name in the audit log.</span></div>`:''}
-  <div class="kpis">${kpi(ids.length,'My clubs')}${kpi(t.ok?t.data.length:'—','My tournaments')}${kpi(t.ok?t.data.filter(x=>x.status==='draft').length:'—','Drafts')}</div>
+  <div class="card" style="border-left:6px solid #c9a227"><h2 style="margin-top:0">🏛 My clubs &amp; club tools</h2><p class="muted" style="margin-top:-4px">Manage each club’s players and Hub Ratings, series, public page and the widget for your club website.</p><div id="myc"></div></div><div id="clubDetail"></div>
   <div id="dAlerts"><div class="card muted">Checking for anything that needs attention…</div></div>
   <div class="card"><div class="row"><h2 class="grow" style="margin:0">My tournaments</h2><span id="newT"></span></div>${t.ok?await tournamentsTable(t.data):errBox(t)}</div>
-  <div id="clubTs"></div>
-  <div class="card"><h2>My clubs</h2><div id="myc"></div></div><div id="clubDetail"></div>`;
+  <div id="clubTs"></div>`;
  if(!target){$('newT').innerHTML=act('🖨 Blank bracket',blankBracketPicker,'light')+' '+act('+ New tournament',()=>newTournament(),'');}
- $('myc').innerHTML=table(list,[['Club',x=>x.r.ok?(x.r.data?esc(x.r.data.name||'Unnamed'):'<span class="err">Not found</span>'):`<span class="err">${esc(x.r.error)}</span>`],['',x=>x.r.ok&&x.r.data?act('Roster',()=>roster($('clubDetail'),x.r.data))+' '+act('Series',()=>seriesManager($('clubDetail'),x.r.data))+' '+act('Edit details',()=>clubForm(x.r.data,render)):'']],'No clubs assigned. You can still run independent tournaments.');
+ $('myc').innerHTML=table(list,[['Club',x=>x.r.ok?(x.r.data?esc(x.r.data.name||'Unnamed'):'<span class="err">Not found</span>'):`<span class="err">${esc(x.r.error)}</span>`],['Club tools',x=>{const R0=x.r.ok&&x.r.data;return R0?act('👥 Players & ratings',()=>roster($('clubDetail'),R0))+' '+act('🏅 Series',()=>seriesManager($('clubDetail'),R0),'light')+' '+act('🧩 Website widget',()=>widgetDialog(R0),'light')+' '+act('🌐 Public page',()=>window.open(location.origin+location.pathname+'?club='+encodeURIComponent(R0.id),'_blank'),'light')+' '+act('🔄 Refresh rankings',async()=>{toast('Refreshing rankings and honors…');const ok=await publishRankings(R0.id);toast(ok===false?'Rankings updated, but honors could not be saved':'Public rankings and honors refreshed')},'light')+' '+act('✏️ Edit details',()=>clubForm(R0,render),'light'):''}]],'No clubs assigned. You can still run independent tournaments.');
  bindActions($('myc'));
  directorAlerts($('dAlerts'),t.ok?t.data:[],ids);
  (async()=>{const groups=await Promise.all(list.filter(x=>x.r.ok&&x.r.data).map(async x=>{const r=await safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('clubId','==',x.id),limit(300)))));return {name:(x.r.data.name||'Club')+' — other directors’ tournaments',list:(r.ok?r.data:[]).filter(t=>t.directorUid!==uid)}}));
@@ -948,7 +998,7 @@ async function openTournament(id){
  T={id,...s.data()};const legacy=!!T.money;T.money=TournamentMoney.withDefaults(await loadTMoney(T));T.results=T.results||{};
  if(legacy)saveT({action:'tournament.money.private',after:{name:T.name}}).catch(()=>{}); // move old money details out of the public record
  T._series=T.clubId&&T.seriesId?(await seriesFor(T.clubId)).find(x=>x.id===T.seriesId)||null:null;
- T._club=T.clubId?((await loadClub(T.clubId)).data?.name||''):'';
+ {const cl=T.clubId?(await loadClub(T.clubId)).data:null;T._club=cl?.name||'';T._colors=cl?.colors||null}
  if(T.status!=='draft')tTab='bracket';
  tab='tournament';$('nav').querySelectorAll('button').forEach(b=>b.classList.remove('active'));renderTournament();
  ensureMembers();
@@ -1396,7 +1446,7 @@ function shareModal(D,S){let fmt='square',amt=false;
    <label style="margin:0 0 0 8px"><input type="checkbox" id="shAmt" ${amt?'checked':''}> Show prize amounts</label></div>
   <div style="text-align:center;background:#eef2f7;border-radius:10px;padding:8px"><img id="shImg" style="max-width:100%;max-height:55vh" alt="Results image preview"></div>
   <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button type="button" data-dl>⬇ Download picture</button>${navigator.share?'<button type="button" data-sh>Share…</button>':''}<button type="button" class="light" data-tx>Copy text</button></div></div>`;
-  const svg=shareSvgHub(D,S,fmt,amt);o.querySelector('#shImg').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  const svg=recolorSvg(shareSvgHub(D,S,fmt,amt),T._colors,'hub');o.querySelector('#shImg').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   o.querySelector('[data-x]').onclick=()=>o.remove();o.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fmt=b.dataset.f;draw()});
   o.querySelector('#shAmt').onchange=e=>{amt=e.target.checked;draw()};
   const png=()=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),m=svg.match(/width="(\d+)" height="(\d+)"/);c.width=+m[1];c.height=+m[2];c.getContext('2d').drawImage(im,0,0);c.toBlob(res,'image/png')};im.onerror=rej;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
@@ -1464,7 +1514,7 @@ function standingsSvg(kind,club,seriesName,data,fmt){
  <rect width="${W}" height="${H}" fill="url(#bg)"/><rect x="16" y="16" width="${W-32}" height="${H-32}" rx="26" fill="none" stroke="#f2c14e" stroke-width="5"/>${body}
  <text x="${cx}" y="${H-(wide?24:50)}" text-anchor="middle" font-size="${wide?18:24}" fill="#8fa8cc">bgclubhub.com</text></svg>`;
 }
-function standingsShare(club,series,list,sf){
+function standingsShare(club,series,list,sf,colors){
  const now=new Date(),yr=String(now.getFullYear()),mo=String(now.getMonth()+1).padStart(2,'0');
  const pd=new Date(now.getFullYear(),now.getMonth()-1,1),pyr=String(pd.getFullYear()),pmo=String(pd.getMonth()+1).padStart(2,'0');
  let kind='month',fmt='square';
@@ -1473,7 +1523,7 @@ function standingsShare(club,series,list,sf){
  const text=d=>kind==='potm'?(d.rows[0]?`🏆 ${club} Player of the Month — ${d.period}${sName?' ('+sName+')':''}: ${d.rows.filter(r=>r.rank===1).map(r=>r.n).join(' & ')} with ${d.rows[0].mp} master points! Congratulations!`:'')
   :[`🎲 ${club} — ${kind==='month'?'Player of the Month':'Player of the Year'} race, ${d.period}${sName?' ('+sName+')':''}`,...d.rows.slice(0,10).map(r=>`${r.rank}. ${r.n} — ${r.mp}`)].join('\n');
  const o=document.createElement('div');o.className='tc-ov';document.body.appendChild(o);
- const draw=()=>{const d=get(),svg=standingsSvg(kind,club,sName,d,fmt);
+ const draw=()=>{const d=get(),svg=recolorSvg(standingsSvg(kind,club,sName,d,fmt),colors,'st');
   o.innerHTML=`<div class="tc-box" style="max-width:780px;width:94vw;text-align:left"><div class="row"><h3 class="grow" style="margin:0">📣 Share standings</h3><button type="button" class="light" data-x>✕</button></div>
   <div class="row" style="gap:6px;flex-wrap:wrap">${[['month','📅 Month race'],['year','📆 Year race'],['potm','🏆 Last month’s winner']].map(([k,l])=>`<button type="button" class="${kind===k?'':'light'}" data-k="${k}">${l}</button>`).join('')}</div>
   <div class="row" style="gap:6px;flex-wrap:wrap">${[['square','Square'],['tall','Tall (Stories)'],['wide','Wide']].map(([k,l])=>`<button type="button" class="${fmt===k?'':'light'}" data-f="${k}">${l}</button>`).join('')}${sName?`<span class="muted">Series: ${esc(sName)}</span>`:'<span class="muted">All series</span>'}</div>
@@ -1498,6 +1548,7 @@ async function clubPublicView(cid,tabName){
   safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('clubId','==',cid),where('status','in',['inprogress','complete']),limit(500)))))]);
  if(!c.ok||!c.data){v.innerHTML=`<div class="card">This club isn't listed in the directory. <a href="${esc(location.pathname)}">Back to Club Hub</a></div>`;return}
  const club=c.data,series=(ser.ok?ser.data:[]).filter(x=>x.status!=='inactive'),sName=Object.fromEntries(series.map(x=>[x.id,x.name]));
+ const CP=clubPal(club.colors);
  let tab=tabName==='tournaments'?'tournaments':'rankings',sf='',sortBy='mp';const yr0=String(new Date().getFullYear());let mpYear=yr0,mpMonth='';
  const draw=()=>{
   let body='';
@@ -1518,7 +1569,7 @@ async function clubPublicView(cid,tabName){
    if(!mpMonth){const now=new Date(),curY=String(now.getFullYear()),curM=String(now.getMonth()+1).padStart(2,'0');
     const items=months.map(m=>{const d=mpStandings(tlist,sf,mpYear,m);if(!d.events)return null;const w=d.rows.filter(r=>r.rank===1);if(!w.length)return null;
      return {m,w,mp:w[0].mp,live:mpYear===curY&&m===curM}}).filter(Boolean).reverse();
-    potm=`<div class="card potm"><h3 style="margin:0 0 4px">🏆 Players of the Month · ${esc(mpYear)}</h3><p class="muted" style="margin:0 0 8px;font-size:.85rem">Most master points each month${sf?' in this series':''}.</p>`
+    potm=`<div class="card potm" ${CP?`style="border-top:5px solid ${CP.acc}"`:''}><h3 style="margin:0 0 4px;${CP?'color:'+CP.main:''}">🏆 Players of the Month · ${esc(mpYear)}</h3><p class="muted" style="margin:0 0 8px;font-size:.85rem">Most master points each month${sf?' in this series':''}.</p>`
      +(items.length?items.map(it=>`<div class="potm-row"><span class="muted">${new Date(2000,+it.m-1,1).toLocaleString('en-US',{month:'long'})}</span><b>${it.w.map(r=>esc(r.n)).join(' &amp; ')}</b><span class="muted">${it.mp} pts${it.live?' · so far':''}</span></div>`).join(''):'<p class="muted">No master-point events this year yet.</p>')+`</div>`}
    const main=`<div class="row" style="gap:8px;flex-wrap:wrap">${series.length?`<select id="cpSer" style="width:auto"><option value="">All series</option>${series.map(x=>`<option value="${esc(x.id)}" ${x.id===sf?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}<select id="mpY" style="width:auto">${years.map(y=>`<option ${y===mpYear?'selected':''}>${y}</option>`).join('')}</select><select id="mpM" style="width:auto"><option value="">Whole year</option>${months.map(m=>`<option value="${m}" ${m===mpMonth?'selected':''}>${new Date(2000,+m-1,1).toLocaleString('en-US',{month:'long'})}</option>`).join('')}</select>
      <span class="seg"><button type="button" class="${sortBy==='mp'?'':'light'}" data-sort="mp">Master points</button><button type="button" class="${sortBy==='rating'?'':'light'}" data-sort="rating">Hub Rating</button></span>
@@ -1531,16 +1582,140 @@ async function clubPublicView(cid,tabName){
    body=(series.length?`<div class="row"><label style="margin:0">Series</label><select id="cpSer" style="width:auto"><option value="">All</option>${series.map(x=>`<option value="${esc(x.id)}" ${x.id===sf?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`:'')
     +table(list,[['Date',t=>esc(t.date||'')],['Tournament',t=>`<b>${esc(t.name)}</b>`],['Series',t=>esc(sName[t.seriesId]||'')],['Players',t=>(t.players||[]).length],['Status',t=>statusBadgeT(t.status)],['Winner',win],['',t=>`<a href="?t=${esc(t.id)}"><button type="button" class="light">${t.status==='inprogress'?'View live':'View bracket'}</button></a>`]],'No tournaments yet.')}
   v.innerHTML=`<p><a href="${esc(location.pathname)}">← Club Hub</a></p>
-   <div class="card"><h2 style="margin:0">${esc(club.name)}</h2><div class="muted">${esc(club.city||'')}${series.length?' · '+series.map(x=>esc(x.name)).join(' · '):''}</div>
+   <div class="card" ${CP?`style="background:linear-gradient(160deg,${CP.top},${CP.bot});color:${CP.t};border-bottom:5px solid ${CP.acc}"`:''}><h2 style="margin:0;${CP?'color:'+CP.acc:''}">${esc(club.name)}</h2><div class="muted" ${CP?`style="color:${CP.muted}"`:''}>${esc(club.city||'')}${series.length?' · '+series.map(x=>esc(x.name)).join(' · '):''}</div>
     <div style="display:flex;gap:6px;margin-top:12px">${[['rankings','🏅 Player rankings'],['tournaments','📋 Tournaments']].map(([k,l])=>`<button type="button" class="${tab===k?'':'light'}" data-cpt="${k}">${l}</button>`).join('')}</div></div>
    <div class="card">${body}</div>`;
   v.querySelectorAll('[data-cpt]').forEach(b=>b.onclick=()=>{tab=b.dataset.cpt;history.replaceState(null,'',`?club=${cid}&tab=${tab}`);draw()});
   if($('cpSer'))$('cpSer').onchange=e=>{sf=e.target.value;draw()};
-  if($('mpShare'))$('mpShare').onclick=()=>standingsShare(club.name||'Backgammon Club',series,tl.ok?tl.data:[],sf);
+  if($('mpShare'))$('mpShare').onclick=()=>standingsShare(club.name||'Backgammon Club',series,tl.ok?tl.data:[],sf,club.colors);
   v.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.sort;draw()});
   if($('mpY'))$('mpY').onchange=e=>{mpYear=e.target.value;draw()};if($('mpM'))$('mpM').onchange=e=>{mpMonth=e.target.value;draw()};
  };
  draw();
+}
+
+
+// ---- Embeddable club widget (?club=ID&embed=hub[&series=ID][&theme=dark]) ----
+async function clubWidget(cid){
+ const P=new URLSearchParams(location.search),onlySer=P.get('series')||'',top=Math.min(20,Math.max(3,+P.get('top')||10)),HIDE=new Set((P.get('hide')||'').split(',')),nRec=Math.min(10,Math.max(1,+P.get('recent')||5));
+ document.body.classList.add('embed');if(P.get('theme')==='dark')document.body.classList.add('dark');else document.body.classList.remove('dark');
+ const v=$('view');v.innerHTML='<div class="wg-load">Loading…</div>';
+ const HEX=x=>/^[0-9a-f]{6}$/i.test(x||'')?'#'+x:'',cPri=HEX(P.get('c1')),cAcc=HEX(P.get('c2')),cBg=HEX(P.get('bg'));
+ const shade=(h,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
+ if(cBg)document.documentElement.style.background=document.body.style.background=cBg;
+ else if(window.top===window.self&&P.get('theme')==='dark')document.documentElement.style.background=document.body.style.background='#0f1d2e';
+ const base=location.origin+location.pathname,go=q=>`${base}?${q}`;
+ const send=()=>{try{parent.postMessage({bgchHeight:Math.ceil(document.documentElement.scrollHeight)},'*')}catch(e){}};
+ new ResizeObserver(send).observe(document.body);
+ const draw=async()=>{
+  const [c,ser,hon,tl]=await Promise.all([loadClub(cid),loadSeries(cid),
+   safe(async()=>{const d=await getDoc(doc(db,'clubs',cid,'public','honors'));return d.exists()?d.data():null}),
+   safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('clubId','==',cid),where('status','in',['inprogress','complete']),limit(500)))))]);
+  if(!c.ok||!c.data){v.innerHTML='<div class="wg-card">This club isn’t listed in the Club Hub directory.</div>';send();return}
+  const club=c.data,CPw=clubPal(club.colors),series=(ser.ok?ser.data:[]).filter(x=>x.status!=='inactive'),sName=Object.fromEntries(series.map(x=>[x.id,x.name]));
+  const all=(tl.ok?tl.data:[]).filter(t=>!onlySer||t.seriesId===onlySer);
+  const live=all.filter(t=>t.status==='inprogress'&&(t.players||[]).length);
+  const done=all.filter(t=>t.status==='complete').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const yr=String(new Date().getFullYear());
+  const mpSeries=series.filter(x=>x.masterPoints!==false&&(!onlySer||x.id===onlySer));
+  const races=(mpSeries.length?mpSeries:[{id:'',name:''}]).map(se=>({se,d:mpStandings(all,se.id,yr,'')})).filter(r=>r.d.rows.length);
+  const winner=t=>{try{const D=tDerive({...t,money:TournamentMoney.withDefaults(t.money),results:t.results||{}});const p=D.sum?.placing||{};return p.main1!=null?t.players[p.main1]?.name||'':''}catch(e){return ''}};
+  const fmtD=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+  // honors
+  const now=new Date(),pm=new Date(now.getFullYear(),now.getMonth()-1,1),pk=pm.getFullYear()+'-'+String(pm.getMonth()+1).padStart(2,'0'),mon=pm.toLocaleString('en-US',{month:'long'});
+  const py=String(now.getFullYear()-1),jan=now.getMonth()===0;
+  const H=((hon.ok&&hon.data&&hon.data.series)||[]).filter(h=>!onlySer||h.id===onlySer);
+  const honors=H.map(h=>{const m=h.months&&h.months[pk];const y=jan||!(h.years&&h.years[yr])?(h.years&&h.years[py]?{t:'Player of the Year '+py,v:h.years[py]}:null):{t:yr+' leader',v:h.years[yr]};
+   if(!m&&!y)return '';
+   return `<div class="wg-hon">${h.name?`<div class="wg-sn">${esc(h.name)}</div>`:''}
+    ${m?`<div class="wg-potm"><span class="wg-trophy">🏆</span><div><div class="wg-lbl">Player of the Month · ${esc(mon)}</div><div class="wg-big">${m.n.map(esc).join(' &amp; ')}</div><div class="wg-sub">${m.mp} master points</div></div></div>`:''}
+    ${y?`<div class="wg-yr"><span>⭐ ${esc(y.t)}</span><b>${y.v.n.map(esc).join(' &amp; ')}</b><span class="wg-sub">${y.v.mp} pts</span></div>`:''}</div>`}).filter(Boolean).join('');
+  // standings (tabs when several series)
+  let cur=0;
+  const standHtml=()=>{if(!races.length)return '<p class="wg-muted">No master-point results yet this year.</p>';const r=races[cur];
+   return (races.length>1?`<div class="wg-tabs">${races.map((x,i)=>`<button type="button" data-race="${i}" class="${i===cur?'on':''}">${esc(x.se.name||'Club')}</button>`).join('')}</div>`:'')
+    +`<ol class="wg-list">${r.d.rows.slice(0,top).map(x=>`<li class="${x.rank===1?'first':''}"><span class="wg-rk">${['🥇','🥈','🥉'][x.rank-1]||x.rank}</span><span class="wg-nm">${esc(x.n)}</span><span class="wg-mp">${x.mp}</span></li>`).join('')}</ol>`
+    +`<a class="wg-more" target="_blank" rel="noopener" href="${go(`club=${encodeURIComponent(cid)}&tab=rankings`)}">Full rankings →</a>`};
+  const P1=cPri||(CPw&&CPw.main)||'',P2=cAcc||(CPw&&CPw.acc)||'',wgStyle=[P1?`--pri:${P1};--pri2:${shade(P1,.6)};--lnk:${P1}`:'',P2?`--g:${P2}`:''].filter(Boolean).join(';');
+  v.innerHTML=`<div class="wg${P1||P2?' custom':''}" style="${wgStyle}">
+   ${HIDE.has('live')?'':live.map(t=>`<a class="wg-live" target="_blank" rel="noopener" href="${go('t='+encodeURIComponent(t.id))}"><span class="wg-dot"></span><b>LIVE NOW</b><span class="wg-lt">${esc(t.name)}${t.seriesId&&sName[t.seriesId]?' · '+esc(sName[t.seriesId]):''} · ${t.players.length} players</span><span class="wg-go">Follow the bracket →</span></a>`).join('')}
+   <div class="wg-head"><div><div class="wg-club">${esc(club.name)}</div><div class="wg-muted">${esc(yr)} season${onlySer&&sName[onlySer]?' · '+esc(sName[onlySer]):''}</div></div></div>
+   <div class="wg-grid">
+    ${HIDE.has('honors')?'':`<div class="wg-card wg-gold"><h3>Honors</h3>${honors||'<p class="wg-muted">Honors appear after the first month of master-point play.</p>'}</div>`}
+    ${HIDE.has('standings')?'':`<div class="wg-card"><h3>${esc(yr)} standings</h3><div id="wgStand">${standHtml()}</div></div>`}
+    ${HIDE.has('results')?'':`<div class="wg-card wg-wide"><h3>Recent results</h3>${done.length?`<div class="wg-res">${done.slice(0,nRec).map(t=>{const w=winner(t);return `<a target="_blank" rel="noopener" href="${go('t='+encodeURIComponent(t.id))}"><span class="wg-date">${esc(fmtD(t.date))}</span><span class="wg-tn">${esc(t.name)}${t.seriesId&&sName[t.seriesId]?`<small>${esc(sName[t.seriesId])}</small>`:''}</span><span class="wg-w">${w?'🏆 '+esc(w):''}</span></a>`}).join('')}</div><a class="wg-more" target="_blank" rel="noopener" href="${go(`club=${encodeURIComponent(cid)}&tab=tournaments`)}">All tournaments →</a>`:'<p class="wg-muted">No completed tournaments yet.</p>'}</div>`}
+   </div>
+   <div class="wg-foot">Powered by <a target="_blank" rel="noopener" href="${base}">Backgammon Club Hub</a></div></div>`;
+  const bindTabs=()=>v.querySelectorAll('[data-race]').forEach(b=>b.onclick=()=>{cur=+b.dataset.race;$('wgStand').innerHTML=standHtml();bindTabs();send()});bindTabs();
+  send();
+ };
+ await draw();setInterval(draw,120000); // refresh every 2 minutes so the live banner and results stay current
+}
+async function widgetDialog(club0){
+ const fresh=await loadClub(club0.id),club=(fresh.ok&&fresh.data)||club0;
+ const base=location.origin+location.pathname,f=$('dlgForm');
+ const ck=(id,lbl,on=true)=>`<label style="display:flex;gap:6px;align-items:center;margin:3px 0"><input type="checkbox" id="${id}" ${on?'checked':''}> ${lbl}</label>`;
+ f.innerHTML=`<h3>🧩 Website widget — ${esc(club.name)}</h3>
+  <p class="muted" style="margin-top:0">Pick your options — the code below updates as you go. Paste it into an “Embed code” or “Custom HTML” block on your club website.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+   <fieldset style="border:1px solid #ddd;border-radius:8px;padding:8px 12px"><legend><b>Show</b></legend>
+    ${ck('wgLive','🔴 Live-now banner')}${ck('wgHon','🏆 Honors (Player of the Month)')}${ck('wgStd','📊 Standings')}${ck('wgRes','📋 Recent results')}</fieldset>
+   <fieldset style="border:1px solid #ddd;border-radius:8px;padding:8px 12px"><legend><b>Settings</b></legend>
+    <label style="display:block;margin:3px 0">Series <select id="wgSer"><option value="">All series</option></select></label>
+    <label style="display:block;margin:3px 0">Standings to show <select id="wgTop">${[3,5,10,15,20].map(n=>`<option ${n===10?'selected':''}>${n}</option>`).join('')}</select></label>
+    <label style="display:block;margin:3px 0">Recent results <select id="wgRec">${[3,5,10].map(n=>`<option ${n===5?'selected':''}>${n}</option>`).join('')}</select></label>
+    ${ck('wgDark','🌙 Dark style (for dark websites)',false)}</fieldset>
+   <fieldset style="border:1px solid #ddd;border-radius:8px;padding:8px 12px"><legend><b>Colors</b></legend>
+    <div id="wgColNote" style="font-size:.88rem;margin:3px 0"></div>
+    <label style="display:flex;gap:6px;align-items:center;margin:6px 0 3px"><input type="checkbox" id="wgBgOn"> Solid background <input type="color" id="wgBg" value="#ffffff" title="Pick a background color" style="width:44px;min-width:44px;height:32px;padding:2px;flex:none;cursor:pointer"></label>
+    <p class="muted" style="font-size:.8rem;margin:2px 0">Leave the background off to let your website show through.</p>
+    ${ck('wgFix','📏 Fixed height (if your site blocks auto-sizing)',false)}
+    <label id="wgHrow" style="display:none;margin:3px 0 3px 24px">Height <input id="wgH" type="number" min="300" max="3000" step="50" value="1100" style="width:90px"> px</label></fieldset>
+  </div>
+  <textarea id="wgCode" readonly rows="5" style="width:100%;font-family:monospace;font-size:.78rem;margin-top:10px"></textarea>
+  <p id="wgWarn" class="err" style="display:none;margin:4px 0">Choose at least one section to show.</p>
+  <details style="margin-top:6px"><summary><b>Live preview</b></summary><div id="wgPbox" style="max-height:420px;overflow:auto;border:1px solid #ddd;border-radius:8px;margin-top:6px;padding:8px"><iframe id="wgPrev" style="width:100%;height:900px;border:0" loading="lazy"></iframe></div></details>
+  <div class="actions"><a id="wgOpen" target="_blank" rel="noopener"><button type="button" class="light">Open full preview ↗</button></a><button type="button" class="light" id="wgClose">Close</button><button type="button" id="wgCopy">Copy code</button></div>`;
+ $('dlg').showModal();
+ let code='',src='',pt;
+ const upd=()=>{
+  const hide=[['wgLive','live'],['wgHon','honors'],['wgStd','standings'],['wgRes','results']].filter(([id])=>!$(id).checked).map(x=>x[1]);
+  $('wgWarn').style.display=hide.length===4?'':'none';
+  const q=[`club=${encodeURIComponent(club.id)}`,'embed=hub'];
+  if($('wgSer').value)q.push('series='+encodeURIComponent($('wgSer').value));
+  if(!hide.includes('standings')&&$('wgTop').value!=='10')q.push('top='+$('wgTop').value);
+  if(!hide.includes('results')&&$('wgRec').value!=='5')q.push('recent='+$('wgRec').value);
+  if($('wgDark').checked)q.push('theme=dark');
+  if($('wgBgOn').checked)q.push('bg='+$('wgBg').value.replace('#','').toLowerCase());
+  $('wgPbox').style.background=$('wgBgOn').checked?$('wgBg').value:$('wgDark').checked?'#0f1d2e':'#ffffff';
+  if(hide.length)q.push('hide='+hide.join(','));
+  src=`${base}?${q.join('&')}`;const fix=$('wgFix').checked,h=Math.max(300,+$('wgH').value||1100);
+  $('wgHrow').style.display=fix?'block':'none';
+  const id='bgch-'+club.id,ttl=(club.name||'Club').replace(/["<>]/g,'');
+  code=fix?`<iframe id="${id}" src="${src}" title="${ttl} — Club Hub" style="width:100%;border:0;height:${h}px" loading="lazy"></iframe>`
+   :`<iframe id="${id}" src="${src}" title="${ttl} — Club Hub" style="width:100%;border:0;min-height:300px" loading="lazy"></iframe>
+<script>
+window.addEventListener('message', function (e) {
+  var f = document.getElementById('${id}');
+  if (!f) { return; }
+  if (e.origin !== '${location.origin}') { return; }
+  if (e.source !== f.contentWindow) { return; }
+  var h = Number(e.data ? e.data.bgchHeight : 0);
+  if (h) { f.style.height = Math.min(10000, Math.max(200, h)) + 'px'; }
+});
+<\/script>`;
+  $('wgCode').value=code;$('wgOpen').href=src;
+  clearTimeout(pt);pt=setTimeout(()=>{const p=clubPal(club.colors);if($('wgPrev'))$('wgPrev').src=src+(p?`&c1=${p.main.slice(1)}&c2=${p.acc.slice(1)}`:'')+'&_='+Date.now()},500)};
+ f.querySelectorAll('input,select').forEach(x=>{x.onchange=upd;x.oninput=upd});
+ try{const sv=JSON.parse(localStorage.getItem('bgch-wg-'+club.id)||'null');if(sv){['wgBg'].forEach(k=>{if(sv[k])$(k).value=sv[k]});['wgBgOn','wgDark'].forEach(k=>{if(k in sv)$(k).checked=!!sv[k]})}}catch(e){}
+ const save=()=>{try{localStorage.setItem('bgch-wg-'+club.id,JSON.stringify({wgBg:$('wgBg').value,wgBgOn:$('wgBgOn').checked,wgDark:$('wgDark').checked}))}catch(e){}};
+ f.addEventListener('change',save);
+ seriesFor(club.id).then(list=>{const sel=$('wgSer');if(!sel)return;(list||[]).filter(x=>x.status!=='inactive').forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;sel.appendChild(o)})}).catch(()=>{});
+ {const p=clubPal(club.colors);$('wgColNote').innerHTML=p?`<span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:${p.main};vertical-align:middle"></span> <span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:${p.acc};vertical-align:middle"></span> Uses your club colors. Change them in <b>✏️ Edit details</b>.`:'Uses the Club Hub navy and gold. To use your club colors, set them in <b>✏️ Edit details</b>.'}
+ const bgGray=()=>{const on=$('wgBgOn').checked,b=$('wgBg');b.disabled=!on;b.style.opacity=on?'1':'.35';b.style.filter=on?'':'grayscale(1)';b.style.cursor=on?'pointer':'not-allowed'};$('wgBgOn').addEventListener('change',bgGray);
+ upd();bgGray();
+ $('wgCopy').onclick=async()=>{if($('wgWarn').style.display==='')return toast('Choose at least one section first');try{await navigator.clipboard.writeText(code);toast('Widget code copied')}catch(e){$('wgCode').select();document.execCommand('copy');toast('Widget code copied')}};
+ $('wgClose').onclick=()=>$('dlg').close();
 }
 
 // ---- Public live Player link (?t=ID): full-screen, touch-friendly bracket only ----
@@ -1550,12 +1725,12 @@ async function livePlayerView(id,opt){
  for(const sel of ['header','nav','#signin'])document.querySelector(sel)?.classList.add('hidden');
  const v=$('view');v.innerHTML='<div class="card muted" style="margin:16px">Connecting to the live results…</div>';
  let remSet=false,remOnly=(()=>{try{return localStorage.getItem('bgch-remaining')==='1'}catch(e){return false}})(),selName='',view=null,firstRender=true,pvMode=window.innerWidth<760?'columns':'auto';
- let renderPV=()=>{};
+ let renderPV=()=>{},colors0=null;
  onSnapshot(tRef(id),async s=>{
   if(!s.exists()){v.innerHTML='<div class="card" style="margin:16px">This tournament could not be found.</div>';return}
   const ser0=T&&T._series,club0=T&&T._club,m0=T&&T.id===id?T.money:null;T={id,...s.data()};T.money=DIR?(m0||TournamentMoney.withDefaults(await loadTMoney(T))):publicMoney(T);T.results=T.results||{};Tid=id;
   T._series=firstRender?(T.clubId&&T.seriesId?(await seriesFor(T.clubId)).find(x=>x.id===T.seriesId)||null:null):ser0;
-  T._club=firstRender?(T.clubId?((await loadClub(T.clubId)).data?.name||''):''):club0;
+  if(firstRender){const cl=T.clubId?(await loadClub(T.clubId)).data:null;T._club=cl?.name||'';T._colors=cl?.colors||null;colors0=T._colors}else{T._club=club0;T._colors=colors0}
   renderPV=()=>{
   const D=tDerive(T),F=FORMATS[T.format];
   const names=T.players.map(p=>p.name).sort((a,b)=>a.localeCompare(b));
@@ -1771,7 +1946,8 @@ function buildNav(){$('nav').innerHTML=TABS[role].map(([k,l])=>`<button data-tab
 const LIVE_ID=new URLSearchParams(location.search).get('t'),LIVE_MODE=new URLSearchParams(location.search).get('mode');
 let dirStarted=false;
 const CLUB_PAGE=new URLSearchParams(location.search).get('club');
-if(CLUB_PAGE&&!LIVE_ID)clubPublicView(CLUB_PAGE,new URLSearchParams(location.search).get('tab'));
+const EMBED=new URLSearchParams(location.search).get('embed');
+if(CLUB_PAGE&&!LIVE_ID)(EMBED?clubWidget(CLUB_PAGE):clubPublicView(CLUB_PAGE,new URLSearchParams(location.search).get('tab')));
 if(LIVE_ID&&LIVE_MODE!=='director'){livePlayerView(LIVE_ID)}
 onAuthStateChanged(auth,async user=>{
  if(CLUB_PAGE&&!LIVE_ID){me=user;$('signin').classList.add('hidden');return}
