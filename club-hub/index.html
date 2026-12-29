@@ -170,8 +170,9 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
 .ogm button{padding:5px 12px;font-size:.85rem}.ogm .wk{font-weight:800}
 .noem{font-size:.8rem;color:#b26a00;text-decoration:none;border:1px dashed #d9a521;border-radius:8px;padding:0 6px;margin-left:4px;white-space:nowrap}.noem:hover{background:#fff6dc}body.dark .noem{color:#ffd46b}
 .rk-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}@media(max-width:900px){.rk-grid{grid-template-columns:1fr}}.rk-grid .potm{margin:0;background:linear-gradient(180deg,#fffbe8,#fff);border:1px solid #f0d98a}.potm-row{display:grid;grid-template-columns:86px 1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid #f0e6c4;font-size:.93rem}.potm-row:last-child{border-bottom:0}.hr-chip{display:inline-block;font-size:.75rem;font-weight:600;color:#2368b5;background:#e8f1fb;border-radius:9px;padding:0 7px;margin-left:4px;vertical-align:middle}.seg{display:inline-flex}.seg button{border-radius:0;padding:6px 10px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}body.dark .rk-grid .potm{background:#163a63;border-color:#5a4a1a}body.dark .potm-row{border-color:#24507f}body.dark .hr-chip{background:#24507f;color:#cfe3ff}
+.honors{display:block;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#fffbe8;border:1px solid #f0d98a;font-size:.88rem}.honors:hover{background:#fff4cc}.honor+.honor{margin-top:4px}body.dark .honors{background:#3a3010;border-color:#5a4a1a;color:#f6e7b8}
 </style></head><body><script>try{if(localStorage.getItem('bgch-theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
-<header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub<span style="font-size:.7rem;font-weight:600;opacity:.75;border:1px solid #ffffff55;border-radius:999px;padding:1px 8px;margin-left:6px" title="Club Hub version">v9.8.1</span></h1><a href="help.html" style="color:#fff;font-weight:600;text-decoration:none" title="How Club Hub works">❓ Help</a><button type="button" class="themebtn" id="themeBtn" title="Switch light / dark mode" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.getElementById('themeBtn').textContent='☀️ Light'</script><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
+<header><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23183e6c%22/%3E%20%3Cpolygon%20points%3D%228%2C8%2020%2C8%2014%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Cpolygon%20points%3D%2226%2C8%2038%2C8%2032%2C38%22%20fill%3D%22%23c0392b%22/%3E%20%3Cpolygon%20points%3D%2244%2C8%2056%2C8%2050%2C38%22%20fill%3D%22%23e8d3a9%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23ffffff%22/%3E%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23183e6c%22%20stroke-width%3D%221.6%22%20opacity%3D%22.35%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%229%22%20fill%3D%22%23c0392b%22/%3E%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2249%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.45%22/%3E%20%3C/svg%3E" alt="" width="32" height="32">Backgammon Club Hub<span style="font-size:.7rem;font-weight:600;opacity:.75;border:1px solid #ffffff55;border-radius:999px;padding:1px 8px;margin-left:6px" title="Club Hub version">v9.9.1</span></h1><a href="help.html" style="color:#fff;font-weight:600;text-decoration:none" title="How Club Hub works">❓ Help</a><button type="button" class="themebtn" id="themeBtn" title="Switch light / dark mode" onclick="const d=document.body.classList.toggle('dark');try{localStorage.setItem('bgch-theme',d?'dark':'light')}catch(e){};this.textContent=d?'☀️ Light':'🌙 Dark'">🌙 Dark</button><script>if(document.body.classList.contains('dark'))document.getElementById('themeBtn').textContent='☀️ Light'</script><span class="who" id="who"></span><button id="logout" class="light hidden">Sign out</button></header>
 <nav id="nav" class="hidden"></nav>
 <main>
  <section id="signin">
@@ -215,16 +216,16 @@ button.mini{padding:4px 10px;font-size:.85rem;min-width:34px}
  </section>
  <section id="apply" class="hidden"></section>
  <section id="view"></section>
- <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v9.8.1</p>
+ <p class="muted" style="text-align:center"><a href="help.html">How Club Hub works</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v9.9.1</p>
 </main>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast"></div>
-<script src="engines/first-round-consolation.js?v=9.8.1"></script>
-<script src="engines/single-elimination.js?v=9.8.1"></script>
-<script src="engines/tournament-money.js?v=9.8.1"></script>
-<script src="engines/first-round-consolation-view.js?v=9.8.1"></script>
-<script src="engines/club-stats.js?v=9.8.1"></script>
-<script src="engines/print-bracket.js?v=9.8.1"></script>
+<script src="engines/first-round-consolation.js?v=9.9.1"></script>
+<script src="engines/single-elimination.js?v=9.9.1"></script>
+<script src="engines/tournament-money.js?v=9.9.1"></script>
+<script src="engines/first-round-consolation-view.js?v=9.9.1"></script>
+<script src="engines/club-stats.js?v=9.9.1"></script>
+<script src="engines/print-bracket.js?v=9.9.1"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,OAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
@@ -399,7 +400,7 @@ async function playersView(v){
 const loadSeries=cid=>safe(async()=>docsOf(await getDocs(collection(db,'clubs',cid,'series'))).sort((a,b)=>(a.name||'').localeCompare(b.name||'')));
 const seriesCache={};
 async function seriesFor(cid){if(!cid)return [];if(!seriesCache[cid]){const r=await loadSeries(cid);seriesCache[cid]=r.ok?r.data:[]}return seriesCache[cid]}
-async function attachSeries(clubs){await Promise.all(clubs.map(async c=>{c._series=(await seriesFor(c.id)).filter(x=>x.status!=='inactive')}));return clubs}
+async function attachSeries(clubs){await Promise.all(clubs.map(async c=>{const [sr,h]=await Promise.all([seriesFor(c.id),safe(async()=>{const d=await getDoc(doc(db,'clubs',c.id,'public','honors'));return d.exists()?d.data():null})]);c._series=sr.filter(x=>x.status!=='inactive');c._honors=h.ok?h.data:null}));return clubs}
 async function seriesManager(host,club){
  host.innerHTML='<div class="card muted">Loading series…</div>';
  delete seriesCache[club.id];const list=await seriesFor(club.id);
@@ -443,6 +444,22 @@ async function clubRatingHistory(clubId,memList,beforeT){
 // After a rename, re-publish the public rankings of every club this player belongs to (that this user can manage).
 async function refreshRankingsFor(pid){const ids=isAdmin()?((await loadClubs()).data||[]).map(c=>c.id):myClubIds();
  for(const cid of ids){const m=await loadMembers(cid);if(m.ok&&m.data.some(x=>(x.playerId||x.id)===pid))publishRankings(cid)}}
+// Player of the Month / Year per master-points series: last 13 months and the last 2 years (names + points only).
+async function honorsFor(clubId,byId){
+ const [sr,tr]=await Promise.all([seriesFor(clubId),safe(async()=>docsOf(await getDocs(query(collection(db,'tournaments'),where('clubId','==',clubId),limit(1000)))))]);
+ const tl=tr.ok?tr.data:[],now=new Date(),out=[];
+ const nm=r=>(r.pid&&byId[r.pid]?pName(byId[r.pid]):r.n);
+ const top=d=>{const w=d.rows.filter(r=>r.rank===1);return w.length?{n:w.map(nm),mp:w[0].mp}:null};
+ const act=sr.filter(x=>x.status!=='inactive'&&x.masterPoints!==false);
+ // clubs without series: one club-wide race
+ for(const se of (act.length?act:[{id:'',name:''}])){
+  const months={},years={};
+  for(let k=0;k<13;k++){const d=new Date(now.getFullYear(),now.getMonth()-k,1),y=String(d.getFullYear()),m=String(d.getMonth()+1).padStart(2,'0');const t=top(mpStandings(tl,se.id,y,m));if(t)months[y+'-'+m]=t}
+  for(const y of [String(now.getFullYear()),String(now.getFullYear()-1)]){const t=top(mpStandings(tl,se.id,y,''));if(t)years[y]=t}
+  if(Object.keys(months).length||Object.keys(years).length)out.push({id:se.id,name:se.name,months,years});
+ }
+ return out;
+}
 async function publishRankings(clubId){
  if(!clubId)return;
  const [m,p]=await Promise.all([loadMembers(clubId),loadPlayers()]);if(!m.ok||!p.ok)return;
@@ -451,7 +468,10 @@ async function publishRankings(clubId){
  const rows=m.data.filter(x=>x.status!=='inactive'&&byId[x.playerId||x.id]).map(x=>{const c=H.cur[x.playerId||x.id];return {id:x.playerId||x.id,n:pName(byId[x.playerId||x.id]),r:c&&c.events?fmtR(c.r):x.rating??null,s:c&&c.events?'play':x.ratingSource||''}})
   .sort((a,b)=>(b.r??-1)-(a.r??-1)||a.n.localeCompare(b.n));
  const b=writeBatch(db);b.set(doc(db,'clubs',clubId,'public','rankings'),{rows,updatedBy:me.uid,updatedAt:serverTimestamp()});
+ 
  try{await b.commit()}catch(e){console.warn('rankings not published',e)}
+ // separate write, so rankings still publish if the honors rule isn't live yet
+ try{const series=await honorsFor(clubId,byId);const hb=writeBatch(db);hb.set(doc(db,'clubs',clubId,'public','honors'),{series,updatedBy:me.uid,updatedAt:serverTimestamp()});await hb.commit()}catch(e){console.warn('honors not published',e)}
 }
 
 // ================= Clubs & rosters =================
@@ -665,11 +685,23 @@ async function loadDirectory(){
  const r=await safe(async()=>docsOf(await getDocs(query(collection(db,'clubs'),where('status','==','active'),where('listed','==',true),limit(LIMIT)))));
  return r.ok?r.data.sort((a,b)=>(a.name||'').localeCompare(b.name||'')):[];
 }
+function honorsHtml(c){
+ const H=c._honors&&c._honors.series;if(!H||!H.length)return '';
+ const now=new Date(),pm=new Date(now.getFullYear(),now.getMonth()-1,1),pk=pm.getFullYear()+'-'+String(pm.getMonth()+1).padStart(2,'0');
+ const cy=String(now.getFullYear()),py=String(now.getFullYear()-1),jan=now.getMonth()===0;
+ const mon=pm.toLocaleString('en-US',{month:'short'}),link=`?club=${esc(c.id)}&tab=rankings`;
+ const lines=H.map(se=>{const parts=[];const m=se.months&&se.months[pk];if(m)parts.push(`Player of the Month (${mon}): <b>${m.n.map(esc).join(' &amp; ')}</b>`);
+  const y=jan||!(se.years&&se.years[cy])?(se.years&&se.years[py]?{t:'Player of the Year '+py,v:se.years[py]}:null):{t:cy+' leader',v:se.years[cy]};
+  if(y)parts.push(`${y.t}: <b>${y.v.n.map(esc).join(' &amp; ')}</b>`);
+  return parts.length?`<div class="honor">${se.name?`<span class="muted">${esc(se.name)}</span> `:''}🏆 ${parts.join(' · ')}</div>`:''}).filter(Boolean);
+ return lines.length?`<a class="honors" href="${link}" style="text-decoration:none;color:inherit">${lines.join('')}</a>`:'';
+}
 function clubCard(c){
  const site=c.website&&/^https?:\/\//i.test(c.website)?`<a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.website.replace(/^https?:\/\//i,'').replace(/\/$/,''))}</a>`:'';
  return `<div class="clubcard"><h4>${esc(c.name)}</h4><div class="muted">${esc(c.city||'')}</div>
   ${c.description?`<p>${esc(c.description)}</p>`:''}${c.meetingInfo?`<p><b>Meets:</b> ${esc(c.meetingInfo)}</p>`:''}${(c._series||[]).length?`<p>${c._series.map(x=>`<span class="badge" style="margin:2px 4px 2px 0">${esc(x.name)}${x.schedule?' · '+esc(x.schedule):''}</span>`).join('')}</p>`:''}
   <p class="muted">${[c.contactName&&esc(c.contactName),CLUB_PHONE&&c.contactPhone&&esc(c.contactPhone),site].filter(Boolean).join(' · ')}</p>
+  ${honorsHtml(c)}
   <p style="margin:8px 0 0"><a href="?club=${esc(c.id)}&tab=rankings">🏅 Player rankings</a> &nbsp; <a href="?club=${esc(c.id)}&tab=tournaments">📋 Tournaments</a></p></div>`;
 }
 async function directoryView(v){
@@ -846,7 +878,7 @@ async function saveT(extraAudit){
  const b=writeBatch(db);b.set(tRef(Tid),data);b.set(tMoneyRef(Tid),{money:JSON.parse(JSON.stringify(T.money)),updatedBy:me.uid,updatedAt:serverTimestamp()});
  if(extraAudit)b.set(doc(collection(db,'auditEvents')),{action:extraAudit.action,target:'tournaments/'+Tid,actorUid:me.uid,actorEmail:me.email||'',at:serverTimestamp(),before:clean(extraAudit.before||null),after:clean(extraAudit.after||{name:T.name})});
  try{await b.commit()}catch(e){toast('Could not save: '+why(e));throw e}
- if(T.rated&&T.clubId&&(T.status==='complete'||wasStatus==='complete'))publishRankings(T.clubId);
+ if((T.rated||T.masterPoints)&&T.clubId&&(T.status==='complete'||wasStatus==='complete'))publishRankings(T.clubId);
  saveT._last={id:Tid,status:T.status};
 }
 // Last-used money settings: the most recent tournament of this format for the chosen club

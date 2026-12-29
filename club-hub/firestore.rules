@@ -1,4 +1,5 @@
 rules_version = '2';
+// v1.9 — v1.8 plus: clubs/{id}/public/honors (Player of the Month / Year per series, names + points only).
 // v1.8 — v1.7 plus: an empty draft tournament (no players) can be deleted by whoever runs it.
 // v1.7 — v1.6 plus the Single Elimination format ('se').
 // v1.6 — v1.4 plus private tournament money: fees, prizes and payments move to tournaments/{id}/private/money,
@@ -101,6 +102,10 @@ service cloud.firestore {
         allow create, update: if (isAdmin() || directsClub(clubId)) && docId == 'rankings'
           && request.resource.data.keys().hasOnly(['rows','updatedBy','updatedAt'])
           && request.resource.data.rows is list && request.resource.data.rows.size() <= 2000 && stamped();
+        // v1.9: Player of the Month / Year per series (names + points only)
+        allow create, update: if (isAdmin() || directsClub(clubId)) && docId == 'honors'
+          && request.resource.data.keys().hasOnly(['series','updatedBy','updatedAt'])
+          && request.resource.data.series is list && request.resource.data.series.size() <= 50 && stamped();
         allow delete: if false;
       }
       // Series: recurring groups of tournaments with their own master-point race. Public (name/schedule only).
