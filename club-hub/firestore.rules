@@ -1,8 +1,15 @@
 rules_version = '2';
+// v1.13 — v1.12 plus: feedback workflow (In progress / Backlog / Done / Closed), a reply the director can see,
+//         directors can read their own reports, and admin-only private notes in feedback/{id}/private/note.
+// v1.12 — v1.11 plus: optional statusReason on director access (why it was turned off),
+//         and a feedback collection (directors submit bug reports; only admins read and update them).
 // v1.10 — v1.9 plus: optional club colors {main, accent} on the club record.
 // v1.9 — v1.8 plus: clubs/{id}/public/honors (Player of the Month / Year per series, names + points only).
 // v1.8 — v1.7 plus: an empty draft tournament (no players) can be deleted by whoever runs it.
 // v1.7 — v1.6 plus the Single Elimination format ('se').
+// v1.11 — v1.10 plus the continuous entry & rebuys format ('ce') with up to 128 players,
+//         an optional mpPaid map on tournaments (paid places, for master point bonuses),
+//         and an optional startedAt time (for sorting My tournaments).
 // v1.6 — v1.4 plus private tournament money: fees, prizes and payments move to tournaments/{id}/private/money,
 // readable only by the tournament's director, its club's directors and admins. (v1.5 was never used.)
 // Rollback: firestore.rules.v1.7.txt
@@ -22,9 +29,9 @@ service cloud.firestore {
     // ---- Director access records: admins manage; nobody can change their own record ----
     function validGrant() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['active','platformAdmin','clubIds','displayName','email','phone','updatedBy','updatedAt'])
+      return d.keys().hasOnly(['active','platformAdmin','clubIds','displayName','email','phone','statusReason','updatedBy','updatedAt'])
         && d.active is bool && d.platformAdmin is bool && d.clubIds is list
-        && str(d.get('displayName',''), 120) && str(d.get('email',''), 200) && str(d.get('phone',''), 40) && stamped();
+        && str(d.get('displayName',''), 120) && str(d.get('email',''), 200) && str(d.get('phone',''), 40) && str(d.get('statusReason',''), 500) && stamped();
     }
     match /directorGrants/{userId} {
       allow get: if (signedIn() && request.auth.uid == userId) || isAdmin();
@@ -136,14 +143,16 @@ service cloud.firestore {
     function validTournament() {
       let d = request.resource.data;
       return d.keys().hasOnly(['name','date','format','clubId','seriesId','masterPoints','rated','directorUid','directorName','status','players',
-                               'seedsRolled','results','sidePools','matchLength','createdAt','updatedBy','updatedAt'])
+                               'seedsRolled','results','sidePools','matchLength','mpPaid','startedAt','createdAt','updatedBy','updatedAt'])
+        && (d.get('mpPaid', null) == null || d.mpPaid is map)
+        && (d.get('startedAt', null) == null || d.startedAt is string)
         && (d.get('matchLength', null) == null || d.matchLength is map)
         && (d.get('seriesId', null) == null || d.seriesId is string)
         && d.get('masterPoints', false) is bool && d.get('rated', false) is bool
         && d.name is string && d.name.size() > 0 && d.name.size() <= 120
-        && d.format in ['frc','se'] && d.status in ['draft','inprogress','complete','cancelled']
+        && d.format in ['frc','se','ce'] && d.status in ['draft','inprogress','complete','cancelled']
         && (d.clubId == null || d.clubId is string)
-        && d.players is list && d.players.size() <= 64
+        && d.players is list && d.players.size() <= (d.format == 'ce' ? 128 : 64)
         && d.results is map && (d.get('sidePools', null) == null || d.sidePools is map) && stamped();
     }
     function canRunTournament(d) {
@@ -209,6 +218,33 @@ service cloud.firestore {
         && str(request.resource.data.action, 60) && str(request.resource.data.target, 300);
       allow read: if isAdmin();
       allow update, delete: if false;
+    }
+
+    // ---- Feedback / bug reports: directors submit and read their own; only admins triage ----
+    match /feedback/{id} {
+      allow create: if isDirector()
+        && request.resource.data.keys().hasOnly(['uid','name','email','type','message','page','version','browser','status','createdAt'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.createdAt == request.time
+        && request.resource.data.status == 'new' && request.resource.data.type in ['bug','idea','question']
+        && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 4000
+        && str(request.resource.data.name, 120) && str(request.resource.data.email, 200) && str(request.resource.data.page, 300)
+        && str(request.resource.data.version, 20) && str(request.resource.data.browser, 300);
+      // Directors may read (and list, filtered by uid) only their own reports.
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status','reply','replyAt','doneVersion','notify','adminNote','reviewedBy','reviewedAt'])
+        && request.resource.data.status in ['new','progress','backlog','done','closed']
+        && str(request.resource.data.get('reply',''), 2000) && str(request.resource.data.get('doneVersion',''), 20)
+        && request.resource.data.get('notify', false) is bool
+        && request.resource.data.reviewedBy == request.auth.uid && request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
+      // Private admin notes — never visible to directors.
+      match /private/{docId} {
+        allow read: if isAdmin();
+        allow write: if isAdmin() && request.resource.data.keys().hasOnly(['note','updatedBy','updatedAt'])
+          && str(request.resource.data.note, 2000) && stamped();
+      }
     }
 
     match /{document=**} { allow read, write: if false; }

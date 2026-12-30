@@ -1,7 +1,8 @@
 {
+  "functions": { "source": "functions" },
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", ".firebaserc", "firestore.rules", "firestore.indexes.json", "**/.*", "**/node_modules/**", "**/*.md", "**/*.txt"],
+    "ignore": ["firebase.json", ".firebaserc", "firestore.rules", "firestore.indexes.json", "functions/**", "**/.*", "**/node_modules/**", "**/*.md", "**/*.txt"],
     "cleanUrls": true,
     "headers": [
       { "source": "**/*.@(html|js)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },

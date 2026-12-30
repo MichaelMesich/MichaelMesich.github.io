@@ -1,11 +1,11 @@
 /*!
  * Club Hub — shared tournament money (all formats)
- * Prize pools are 100% return. Club fee is separate (per player) and the director stipend comes out of it.
+ * Prize pools are 100% return, plus any added money (club or sponsor) in the main prize pool. Club fee is separate (per player) and the director stipend comes out of it.
  * Format engines only report placings / sides; this file turns them into dollars.
  */
 (function(root){'use strict';
 const floorTo=(x,rt)=>Math.floor(x/rt+1e-9)*rt;
-const DEFAULTS={entry:15,roundTo:5,pct:{main1:50,main2:25,cons1:25},spAFee:20,spBFee:0,r2spFee:20,clubFee:0,stipend:0,
+const DEFAULTS={entry:15,added:0,roundTo:5,pct:{main1:50,main2:25,cons1:25},spAFee:20,spBFee:0,r2spFee:20,clubFee:0,stipend:0,
   feesSubmitted:false,feesSubmittedAt:null,feesSubmittedAmt:0,paid:{},spA:[],spB:[],r2sp:[],free:[]};
 function withDefaults(m){m=Object.assign({},DEFAULTS,m||{});m.pct=Object.assign({},DEFAULTS.pct,m.pct||{});
   m.paid=m.paid||{};for(const k of ['spA','spB','r2sp','free'])m[k]=Array.isArray(m[k])?m[k]:[];
@@ -14,10 +14,10 @@ function withDefaults(m){m=Object.assign({},DEFAULTS,m||{});m.pct=Object.assign(
 /* Main prizes: every place except the first is rounded DOWN; first place gets the remainder (rounded down);
    anything still left (only when the pool isn't a multiple of the rounding) is reported as leftover. */
 function mainPrizes(n,m,places){ // places: [{key,label,pct}] first entry = top prize
-  const pool=n*m.entry,rt=m.roundTo,out=[];let used=0;
+  const added=Math.max(0,+m.added||0),entries=n*m.entry,pool=entries+added,rt=m.roundTo,out=[];let used=0;
   places.slice(1).forEach(p=>{const amt=floorTo(pool*p.pct/100,rt);out.push({...p,amount:amt});used+=amt});
   const top=floorTo(pool-used,rt);out.unshift({...places[0],amount:top});used+=top;
-  return {pool,prizes:out,leftover:Math.round((pool-used)*100)/100};
+  return {pool,entries,added,prizes:out,leftover:Math.round((pool-used)*100)/100};
 }
 
 /* Finishing groups in one bracket, best first; players eliminated in the same round share a group.

@@ -11,15 +11,21 @@ function playedMatches(state,v){
   push('O',0);for(let k=0;k<R;k++){push('M',k);push('C',k)}
   return out;
 }
-/* Master points per player index. sum = FRCEngine.summary(...) */
-function masterPoints(state,sum,settings){
+/* Master points per player index. sum = format summary.
+   Bonus points go to every PAID place on a sliding scale (Main: +5, +3, +2, +2, +1, +1, +1, +1; Consolation: +3, +2, +1, +1).
+   paid = {main:k, cons:k} paid places in each bracket (default Main 2 + Consolation 1 = the classic three prizes).
+   A format may instead supply sum.mpBonus = [{p, pts, label}] (continuous entry does, for Main and Overflow). */
+const MAIN_LADDER=[5,3,2,2,1,1,1,1],CONS_LADDER=[3,2,1,1];
+function masterPoints(state,sum,settings,paid){
   const S=Object.assign({},MP_DEFAULTS,settings||{}),n=sum.w.length,ms=playedMatches(state,sum.v);
   const rows=Array.from({length:n},()=>({play:S.play,mainWins:0,consWins:0,bonus:0,bonusFor:[],total:0}));
   ms.forEach(m=>{if(m.stage==='C')rows[m.winner].consWins++;else rows[m.winner].mainWins++});
-  const P=sum.placing;
-  if(P.main1!=null){rows[P.main1].bonus+=S.main1;rows[P.main1].bonusFor.push('Main winner')}
-  if(P.main2!=null){rows[P.main2].bonus+=S.main2;rows[P.main2].bonusFor.push('Main runner-up')}
-  if(P.cons1!=null){rows[P.cons1].bonus+=S.cons1;rows[P.cons1].bonusFor.push('Consolation winner')}
+  const add=(i,pts,label)=>{if(i==null||!rows[i]||!pts)return;rows[i].bonus+=pts;rows[i].bonusFor.push(label+' +'+pts)};
+  if(Array.isArray(sum.mpBonus))sum.mpBonus.forEach(b=>add(b.p,b.pts,b.label));
+  else{const P=sum.placing,pd=Object.assign({main:2,cons:1},paid||{});
+    const mainL=[S.main1,S.main2,...MAIN_LADDER.slice(2)],consL=[S.cons1,...CONS_LADDER.slice(1)];
+    if(pd.main>=1)add(P.main1,mainL[0],'Main winner');if(pd.main>=2)add(P.main2,mainL[1],'Main runner-up');
+    if(pd.cons>=1)add(P.cons1,consL[0],'Consolation winner');if(pd.cons>=2)add(P.cons2,consL[1],'Consolation runner-up')}
   rows.forEach(r=>{r.total=r.play+r.mainWins*S.mainWin+r.consWins*S.consWin+r.bonus});
   return rows;
 }
@@ -41,6 +47,6 @@ function rateTournament(state,v,start,lengths){
 }
 /* Starting experience: imported/established ratings count as experienced (400); default/new players start at 0. */
 const startExp=m=>m&&m.ratingExp!=null?m.ratingExp:(m&&(m.ratingSource==='import'||m.ratingSource==='play')?400:0);
-const api={MP_DEFAULTS,playedMatches,masterPoints,fibs,rateTournament,startExp};
+const api={MP_DEFAULTS,MAIN_LADDER,CONS_LADDER,playedMatches,masterPoints,fibs,rateTournament,startExp};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ClubStats=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

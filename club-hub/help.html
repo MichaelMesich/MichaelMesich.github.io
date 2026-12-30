@@ -29,7 +29,7 @@ body.dark .note{background:#3a3010;color:#f6e7b8}body.dark .badge,body.dark code
 <nav class="toc"><b>Contents</b>
 <a href="#glance">Club Hub at a glance</a>
 <a href="#night">A tournament night, start to finish</a>
-<a href="#formats">Tournament formats</a><a class="sub" href="#frc">First Round Consolation</a><a class="sub" href="#se">Single Elimination</a><a class="sub" href="#seeding">Seeding &amp; byes (all formats)</a>
+<a href="#formats">Tournament formats</a><a class="sub" href="#frc">First Round Consolation</a><a class="sub" href="#se">Single Elimination</a><a class="sub" href="#ce">Continuous entry &amp; rebuys</a><a class="sub" href="#seeding">Seeding &amp; byes (all formats)</a>
 <a href="#live">Live brackets on screens &amp; phones</a>
 <a href="#money">Fees, prize pool &amp; free play</a>
 <a href="#players">Players &amp; ratings</a>
@@ -58,6 +58,8 @@ body.dark .note{background:#3a3010;color:#f6e7b8}body.dark .badge,body.dark code
 <ol>
 <li><b>Create the tournament:</b> enter the name, date, club and series. Fees, side pools and match lengths are filled in from the last tournament in that series.</li>
 <li><b>Add players:</b> use the search box (club members ★ are listed first) and mark each player Paid, Free play and their side pools. Club Hub shows exactly what to tell players, e.g. <i>“$20 to play ($5 club fee + $15 entry). Optional: Side Pool A $20.”</i></li>
+<li><b>Players who paid ahead (Venmo, PayPal, Zelle…):</b> in <b>+ Add players</b>, first set <b>Each player you add starts as</b> (for example Paid + Pool A). Then open <b>📋 Paste a list of names</b>, paste the names from your payment app (one per line; amounts are ignored) and click <b>Find these players</b>. Clear matches are added straight away; anything unclear is listed with choices. Each added player has tap buttons for Paid, Free play and each side pool, and a running “To collect” total, so you can fix anyone who paid differently before clicking <b>Add to tournament</b>.</li>
+<li><b>💵 Walk-up check-in:</b> for someone who walks up and pays. Type their name, pick them, tap big buttons for <b>Paid</b>, <b>Free play</b> and each side pool, and Club Hub shows the total to <b>Collect</b>. Click <b>Add &amp; check in → next player</b> and the search box is ready for the next person. Players already entered show ✔ so you can update what they have paid; after the tournament starts you can still mark payments, but side pools are locked.</li>
 <li><b>Seed:</b> keep the entry order or <b>Roll seeds</b> for a secure random draw.</li>
 <li><b>Start:</b> this locks the roster and makes the <b>Player link</b> public. Show it on a larger screen so players can follow along.</li>
 <li><b>Enter results:</b> tap <b>Won</b> on the bracket or from the full-screen Director view. Undo and <b>Correct a result</b> work even after the event is finished.</li>
@@ -94,8 +96,22 @@ body.dark .note{background:#3a3010;color:#f6e7b8}body.dark .badge,body.dark code
 <p>One bracket: lose once and you're out. The field is filled up to the next power of two (8, 16, 32…). Byes go to the top seeds using standard seeding (1 v 16, 8 v 9 …), so the strongest seeds don't meet early.</p>
 <h4>Payouts</h4><p>Two places: <b>70% winner / 30% runner-up</b> by default, rounded the same way as First Round Consolation (custom percentages available). Example at $15: 16 players, $240 pool → $170 / $70.</p>
 <h4>Side pools</h4><p><span class="dot" style="background:#d9a521"></span><b>Side Pool A</b> and <span class="dot" style="background:#2f7fc0"></span><b>Side Pool B</b> are winner-take-all to the entrant who gets furthest; ties split. There is no Round 2 Side Pool, because there is no Consolation bracket.</p>
-<ul><li><b>Master points:</b> 1 for playing, 3 per match win, +5 for the winner and +3 for the runner-up.</li></ul>
+<ul><li><b>Master points:</b> 1 for playing, 3 per match win, plus a bonus for each paid place (see <a href="#points">Master points</a>).</li></ul>
 
+<h3 id="ce">Single Elimination — continuous entry &amp; rebuys</h3>
+<p>A single-elimination event where players don’t all have to start together, and anyone knocked out can buy back in.</p>
+<ul><li><b>Starting:</b> everyone on the player list gets an entry when you click Start, paired in seed order (roll seeds for a random draw).</li>
+<li><b>Live board:</b> the Bracket tab becomes a live board with a column per round. Entries are paired as they arrive; each winner meets the next winner who reaches the same round. Tap the winner’s name to record a result.</li>
+<li><b>Late entries and rebuys:</b> click <b>➕ Enter a player</b> for a late arrival, or the 🔁 button next to anyone knocked out to rebuy. A rebuy costs the entry fee again (the club fee is charged once). Rebuys are unlimited, but a player can only re-enter after they’re out. Rebuy entries are marked R1, R2…</li>
+<li><b>Aim for a full bracket:</b> the board shows a counter — “🎯 13 entries — 3 more fills the 16”. It turns green at a full 8, 16, 32 or 64 (“safe to close”) and red one past it. Entering a player who starts a new branch asks first, and the counter always shows what closing right now would do.</li>
+<li><b>Closing entries:</b> click <b>🔒 Close entries</b> when you’re ready. On a full bracket nobody gets a bye. Otherwise the field is split so no one rides a chain of byes:
+<ul><li>The biggest full bracket that fits becomes the <b>Main event</b> (for example 16 of 20 entries), made from the groups that are furthest along.</li>
+<li>The entries left over (the newest groups) become a separate <b>🔄 Overflow event</b> with its own prize pool — only those entries’ fees, paid on the same scale. Byes can happen inside the Overflow.</li>
+<li>A single leftover entry (17, 33…) can’t make an event and is <b>refunded</b>; the close confirmation names who, and asks first.</li>
+<li>Every entry plays for the event it’s in — a player knocked out of the Main can still win the Overflow with a rebuy. Added money stays with the Main.</li></ul>
+Play continues until each event has a winner. <b>↶ Undo last</b> takes back the last entry, result or close.</li>
+<li><b>Prizes grow with the number of entries</b> (rebuys count): 1–8 entries winner takes all · 9–16 two places (70/30) · 17–32 four places (50/25/12.5/12.5) · 33–64 eight places (40/20/10/10/5/5/5/5). Places are ranked by the furthest round reached; each person can take only one place. Added money joins the prize pool.</li>
+<li><b>Side pools</b> aren’t used in this format. Hub Ratings count every match, Main and Overflow, and Overflow finishes are marked as Overflow. Master points: one participation point per player however many entries, points per win, and paid-place bonuses for the Main; an Overflow earns place bonuses only when it has 8 or more entries.</li></ul>
 <h3 id="seeding">Seeding &amp; byes (all formats)</h3>
 <ul><li><b>Seed order is the entry order</b>, which makes it easy to copy an offline bracket exactly. Directors can move players up or down.</li>
 <li><b>Roll seeds</b> shuffles the order at random. It asks before re-rolling and can be undone straight away. Seeds lock once the first result is entered.</li>
@@ -115,11 +131,13 @@ body.dark .note{background:#3a3010;color:#f6e7b8}body.dark .badge,body.dark code
 <table><tr><th>Item</th><th>Where it goes</th></tr>
 <tr><td><b>Club fee</b> (per player)</td><td>To the club, <i>not</i> the prize pool.</td></tr>
 <tr><td><b>Director stipend</b></td><td>Paid from the club fees, never from the prize pool. The rest goes to the Treasurer.</td></tr>
-<tr><td><b>Entry fee</b> (standard $15)</td><td>100% to the prize pool.</td></tr>
+<tr><td><b>Entry fee</b> (standard $15, can be $0)</td><td>100% to the prize pool.</td></tr>
+<tr><td><b>Added money</b> (optional)</td><td>Extra prize money from the club or a sponsor. It joins the entries in the prize pool and is paid out by the same percentages. With a $0 entry it can be the whole prize pool. It isn't counted as money collected from players.</td></tr>
 <tr><td><b>Side pools</b></td><td>100% to that pool's winners.</td></tr></table>
+<p><b>🎟 Free Roll:</b> in the new tournament form (or Tournament settings before it starts), click <b>Make it a Free Roll</b>. It sets the entry fee, club fee, director stipend and side pools to $0. Then type the prize money into <b>Added money</b>, and add back any side pools or a club fee if you want. A Free Roll is a one-off: it is never used as the starting fees for your next tournament, which keeps the fees from your last regular one. The "Tell players" line shows <i>Free Roll</i> and warns you if there is no prize money yet.</p>
 <p>The <b>Club fees → Treasurer</b> card shows whether fees have been submitted (green), are due (amber) or are overdue (red). Money details are visible only to directors.</p>
 <h3 id="free">Free play</h3>
-<p>A player can pay only the club fee and play for free (marked <b>Free play</b> on the entry list). They earn master points and rating changes but aren't in the prize pool or side pools. If a free player finishes in a paid place, that prize <b>passes down</b> to the next-best paying finisher.</p></section>
+<p>A player can skip the entry fee and play for no prizes (marked <b>Free play</b> on the entry list). They still pay the club fee, if there is one. They earn master points and rating changes but aren't in the prize pool or side pools. If a free player finishes in a paid place, that prize <b>passes down</b> to the next-best paying finisher.</p></section>
 
 <section id="players"><h2>Players &amp; ratings</h2>
 <p>Each club's player list lives under <b>👥 Players &amp; ratings</b> in <b>My clubs &amp; club tools</b> at the top of your dashboard. It shows every member's Hub Rating, and you can add, deactivate or reactivate players there. Click <b>✕ Close</b> to get back to your alerts and tournaments.</p>
@@ -139,7 +157,8 @@ body.dark .note{background:#3a3010;color:#f6e7b8}body.dark .badge,body.dark code
 
 <section id="points"><h2>Master points</h2>
 <p>Each series keeps its own monthly and yearly points race. Tournaments can opt out, e.g. for special events. Defaults for First Round Consolation (adjustable for each series):</p>
-<table><tr><th>For</th><th>Points</th></tr><tr><td>Playing</td><td>1</td></tr><tr><td>Each Main win (the opening round counts as Main)</td><td>3</td></tr><tr><td>Each Consolation win</td><td>2</td></tr><tr><td>Main winner / runner-up bonus</td><td>+5 / +3</td></tr><tr><td>Consolation winner bonus</td><td>+3</td></tr><tr><td>Byes and forfeits</td><td>0</td></tr></table>
+<table><tr><th>For</th><th>Points</th></tr><tr><td>Playing</td><td>1</td></tr><tr><td>Each Main win (the opening round counts as Main)</td><td>3</td></tr><tr><td>Each Consolation win</td><td>2</td></tr><tr><td>Bonus for each paid Main place (1st, 2nd, 3rd–4th, 5th–8th)</td><td>+5 / +3 / +2 / +1</td></tr><tr><td>Bonus for each paid Consolation place (1st, 2nd, 3rd–4th)</td><td>+3 / +2 / +1</td></tr><tr><td>Byes and forfeits</td><td>0</td></tr></table>
+<p>Bonuses go only to places that are actually paid — set a place’s prize to 0% and it earns no bonus. With the usual three prizes (Main 1st and 2nd, Consolation 1st) that is +5, +3 and +3. Continuous-entry events pay more places as entries grow, so more players earn a bonus. Standings are recalculated with this rule for every event, past ones included.</p>
 <p>Example, 12 players: champion 18, runner-up 13, Consolation winner 10. The club's <b>Player rankings</b> page is the master-points table: it lists only players who played in the chosen series, year or month, shows each player's current Hub Rating beside their name, and can be sorted by <b>Master points</b> or <b>Hub Rating</b>. In the whole-year view, a side card lists that year's <b>Players of the Month</b>.</p>
 <p><b>📣 Share standings</b> on that page makes a ready-to-post picture of the <b>Player of the Month race</b>, the <b>Player of the Year race</b>, or last month's <b>Player of the Month</b>. Like results images, they come in square, Stories and wide formats.</p>
 <div style="display:flex;flex-wrap:wrap;gap:16px">
@@ -166,6 +185,7 @@ body.dark .note{background:#3a3010;color:#f6e7b8}body.dark .badge,body.dark code
 <section id="website"><h2>Club tools &amp; your website</h2>
 <p><b>🏛 My clubs &amp; club tools</b> sits at the top of the Director Dashboard. Each club has these buttons:</p>
 <table><tr><th>Button</th><th>What it does</th></tr>
+<tr><td>➕ New tournament</td><td>Start setting up a tournament with this club already chosen.</td></tr>
 <tr><td>👥 Players &amp; ratings</td><td>The club's player list with Hub Ratings. Add, deactivate or bulk-add players.</td></tr>
 <tr><td>🏅 Series</td><td>Add or edit series and their master-points, rating and match-length settings.</td></tr>
 <tr><td>🧩 Website widget</td><td>Make the code to show your club's live results on your own website (see below).</td></tr>
