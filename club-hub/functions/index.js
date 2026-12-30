@@ -1,6 +1,6 @@
-// Backgammon Club Hub — director request emails (v1.2)
+// Backgammon Club Hub — director request emails (v1.2.1)
 // Sends through Brevo. Reads only; never changes requests, grants or clubs.
-const {onDocumentWritten, onDocumentCreated, onDocumentUpdated} = require('firebase-functions/v2/firestore');
+const {onDocumentWritten, onDocumentCreated} = require('firebase-functions/v2/firestore');
 const {defineSecret, defineString} = require('firebase-functions/params');
 const {initializeApp} = require('firebase-admin/app');
 const {getFirestore, FieldValue} = require('firebase-admin/firestore');
@@ -150,23 +150,3 @@ exports.feedbackAlert = onDocumentCreated(
       f.email || null);
   });
 
-// Admin updated a report and ticked "Email this update to them" -> tell the director
-const FB_LABEL = {new: 'New', progress: 'In progress', backlog: 'Backlog (saved for later)', done: 'Done', closed: 'Closed'};
-exports.feedbackUpdateEmail = onDocumentUpdated(
-  {document: 'feedback/{id}', secrets: [BREVO_KEY], region: 'us-central1'},
-  async event => {
-    const before = event.data.before.data(), f = event.data.after.data();
-    if (!f || f.notify !== true || !f.email) return;
-    const sameSave = before.reviewedAt && f.reviewedAt && before.reviewedAt.isEqual(f.reviewedAt);
-    if (sameSave) return;                                   // only once per admin save
-    const st = FB_LABEL[f.status] || f.status;
-    const short = String(f.message || '').replace(/\s+/g, ' ').slice(0, 50);
-    await send(event.id, 'feedback.update', f.email, f.name || '', `Update on your Club Hub report: ${st}`,
-      wrap('Update on your report',
-        `<p>Hi ${esc((f.name || 'there').split(' ')[0])}, the status of your report is now <b>${esc(st)}</b>.</p>
-         <div style="color:#666;border-left:3px solid #ccc;padding-left:10px;white-space:pre-wrap">${esc(f.message)}</div>
-         ${f.reply ? `<p style="margin-top:16px"><b>From the administrator:</b></p><div style="white-space:pre-wrap;background:#f4f6f4;border-radius:6px;padding:12px">${esc(f.reply)}</div>` : ''}
-         ${f.doneVersion ? `<p style="color:#666">${f.status === 'done' ? 'Fixed in' : 'Version'} ${esc(f.doneVersion)}${f.status === 'done' ? ' — refresh Club Hub to make sure you have it.' : ''}</p>` : ''}
-         ${btn(SITE + '/#myreports', 'See all my reports')}`),
-      ADMIN_EMAIL.value());
-  });

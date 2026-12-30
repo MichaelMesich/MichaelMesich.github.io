@@ -1,4 +1,5 @@
 rules_version = '2';
+// v1.14 — v1.13 plus: the Determined Swiss format ('ds'), up to 128 players (results hold {R, w, wd}).
 // v1.13 — v1.12 plus: feedback workflow (In progress / Backlog / Done / Closed), a reply the director can see,
 //         directors can read their own reports, and admin-only private notes in feedback/{id}/private/note.
 // v1.12 — v1.11 plus: optional statusReason on director access (why it was turned off),
@@ -150,9 +151,9 @@ service cloud.firestore {
         && (d.get('seriesId', null) == null || d.seriesId is string)
         && d.get('masterPoints', false) is bool && d.get('rated', false) is bool
         && d.name is string && d.name.size() > 0 && d.name.size() <= 120
-        && d.format in ['frc','se','ce'] && d.status in ['draft','inprogress','complete','cancelled']
+        && d.format in ['frc','se','ce','ds'] && d.status in ['draft','inprogress','complete','cancelled']
         && (d.clubId == null || d.clubId is string)
-        && d.players is list && d.players.size() <= (d.format == 'ce' ? 128 : 64)
+        && d.players is list && d.players.size() <= (d.format in ['ce','ds'] ? 128 : 64)
         && d.results is map && (d.get('sidePools', null) == null || d.sidePools is map) && stamped();
     }
     function canRunTournament(d) {
