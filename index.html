@@ -80,6 +80,8 @@ footer{margin-block-start:64px;border-block-start:1px solid var(--outline);paddi
    path to the project's subfolder (e.g. "./my-app/"). Set soon:true to
    show a disabled "Coming soon" card. banner: "backgammon" or "plain". */
 const projects = [
+  { title: "Backgammon Club Hub", tag: "Backgammon", path: "https://bgclubhub.com", banner: "clubhub",
+    description: "Run your backgammon club and tournaments in one place. Manage players, brackets, live results, payouts, club ratings and master-point standings." },
   { title: "Determined Swiss", tag: "Backgammon", path: "./determined-swiss/", banner: "backgammon",
     description: "A Swiss-system tournament manager for backgammon clubs — pair players round by round, record match results, and track standings from the opening roll to the final round." },
   { title: "Easy Chouette Scoresheet", tag: "Backgammon", path: "./easy-chouette/", banner: "chouette",
@@ -125,13 +127,38 @@ function chouetteBanner(){
   <text x="57" y="74" font-family="system-ui,sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#e6ece8">Check</text>
   ${cols}<line x1="14" y1="80" x2="410" y2="80" stroke="#4fbf82" stroke-width="2"/>${vl}${rows}</svg>`;
 }
+function clubHubBanner(){
+  return `<svg class="banner" viewBox="0 0 420 175" role="img" aria-label="Backgammon Club Hub dashboard preview">
+  <defs><linearGradient id="hubbg" x2="1" y2="1"><stop stop-color="#0b1d36"/><stop offset="1" stop-color="#19395f"/></linearGradient></defs>
+  <rect width="420" height="175" fill="url(#hubbg)"/>
+  <rect x="15" y="13" width="30" height="30" rx="7" fill="#102c4c" stroke="#d9ad49"/>
+  <path d="M20 20h7l-3.5 15z" fill="#f3ead2"/><path d="M29 20h7l-3.5 15z" fill="#a63438"/><circle cx="23" cy="32" r="4" fill="#f3ead2"/><circle cx="33" cy="32" r="4" fill="#c64043"/>
+  <text x="55" y="25" font-family="system-ui,sans-serif" font-size="16" font-weight="750" fill="#f7f4e9">Backgammon Club Hub</text>
+  <text x="55" y="39" font-family="system-ui,sans-serif" font-size="8" fill="#d9ad49">CLUBS  •  TOURNAMENTS  •  STANDINGS</text>
+  <rect x="15" y="53" width="243" height="108" rx="9" fill="#122a4a" stroke="#365372"/>
+  <text x="28" y="71" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#f2c14e">Live tournament</text>
+  <g font-family="system-ui,sans-serif" font-size="8.5" fill="#e8edf5">
+  <rect x="27" y="80" width="85" height="23" rx="5" fill="#244566"/><text x="34" y="95">Player A</text>
+  <rect x="27" y="111" width="85" height="23" rx="5" fill="#244566"/><text x="34" y="126">Player B</text>
+  <path d="M112 91h18v17h14M112 122h18v-14" fill="none" stroke="#d9ad49" stroke-width="1.6"/>
+  <rect x="144" y="96" width="99" height="25" rx="5" fill="#334c64" stroke="#d9ad49"/><text x="154" y="112">Main final</text></g>
+  <rect x="270" y="53" width="135" height="108" rx="9" fill="#122a4a" stroke="#365372"/>
+  <text x="282" y="71" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#f2c14e">Club standings</text>
+  <g font-family="system-ui,sans-serif" font-size="8.5" fill="#e8edf5">
+  <text x="282" y="91">1  Player A</text><text x="385" y="91" text-anchor="end" fill="#f2c14e">1680</text>
+  <text x="282" y="111">2  Player B</text><text x="385" y="111" text-anchor="end">1595</text>
+  <text x="282" y="131">3  Player C</text><text x="385" y="131" text-anchor="end">1510</text></g>
+  <path d="M282 97h111M282 117h111" stroke="#365372"/>
+  </svg>`;
+}
 function plainBanner(){return `<svg class="banner" viewBox="0 0 420 175" aria-hidden="true"><rect width="420" height="175" fill="var(--surf-high)"/><path d="M190 70h40v40h-40z" fill="none" stroke="var(--outline)" stroke-width="3" stroke-dasharray="6 6"/></svg>`;}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 
 document.getElementById("grid").innerHTML = projects.map(p=>`
   <article class="card${p.soon?" soon":""}">
-    ${p.banner==="backgammon"?backgammonBanner():p.banner==="chouette"?chouetteBanner():plainBanner()}
+    ${p.banner==="clubhub"?clubHubBanner():p.banner==="backgammon"?backgammonBanner():p.banner==="chouette"?chouetteBanner():plainBanner()}
     <div class="body"><span class="chip">${esc(p.tag)}</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p>
+    ${p.title==="Determined Swiss"?`<p style="margin-top:0;color:var(--on-surface-variant);font-size:.9rem"><strong>Now integrated into <a href="https://bgclubhub.com" style="color:inherit;text-decoration:underline">Backgammon Club Hub</a>!</strong> The standalone version remains available below.</p>`:""}
     ${p.soon?`<span class="btn" aria-disabled="true">Coming soon</span>`:`<a class="btn" href="${esc(p.path)}">Open app</a>`}</div>
   </article>`).join("");
 document.getElementById("yr").textContent = new Date().getFullYear();
