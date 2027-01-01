@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <script>try{var t=localStorage.getItem("chouette_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
@@ -56,6 +56,12 @@ th.check,td.check{inset-inline-start:31px!important}
 th.outcol,td.outcol{background:repeating-linear-gradient(135deg,rgba(128,128,128,.18) 0 6px,rgba(128,128,128,.08) 6px 12px)!important;color:var(--muted)!important;opacity:.75}
 td.outcol input.cell{color:var(--muted)}
 .outtag{font-size:.65rem;font-weight:800;letter-spacing:.08em}
+.fsbar{display:none}
+body.fs header,body.fs .bar,body.fs .sessbar,body.fs .session,body.fs .foot{display:none}
+body.fs .fsbar{display:flex;gap:6px;align-items:center;padding:6px 8px;position:sticky;top:0;z-index:5;background:var(--bg)}
+#fsName{flex:1;min-width:0;font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.home.fs header{display:flex}body.home .fsbar{display:none!important}
+body.fs .wrap{max-height:calc(100dvh - 3.4rem);margin:0 4px 4px}
 .foot{padding:0 14px 20px;font-size:.75rem;color:var(--muted)}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:420px}
 dialog li{margin:6px 0}
@@ -91,7 +97,7 @@ body:not(.home) #start{display:none}
 <body>
 <header>
   <h1><img src="data:image/png;base64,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" alt="" class="logo">Easy Chouette</h1>
-  <div class="hdr-r"><div class="status"><span id="dot" class="dot"></span><span id="statusText">Saved on this device</span></div><button id="themeBtn" title="Switch between light and dark mode"></button><button id="helpBtn">❓ How it works</button></div>
+  <div class="hdr-r"><div class="status"><span id="dot" class="dot"></span><span id="statusText">Saved on this device</span></div><button id="themeBtn" title="Switch between light and dark mode"></button><button id="fsBtn" title="Hide the menu to give the scoresheet the whole screen">⤢ Full sheet</button><button id="helpBtn">❓ How it works</button></div>
 </header>
 <main id="start">
 <div class="card"><h2>Welcome to Easy Chouette</h2>
@@ -112,6 +118,7 @@ body:not(.home) #start{display:none}
 </div>
 <div class="sessbar"><input id="sname" aria-label="Session name" maxlength="80"><button class="primary share" id="share">📤 Share</button></div>
 <div class="session">Session ID: <span id="sid"></span></div>
+<div class="fsbar"><span id="fsName"></span><button class="primary" id="fsRow">➕ Row</button><button id="fsExit" title="Show the menu and session details">⤡ Menu</button></div>
 <div class="wrap"><table id="grid"></table></div>
 <div class="foot"><button class="linkbtn" id="verBtn"></button><br>Every change saves automatically on this device<span id="cloudNote"></span>. Anyone with this session's link can view and edit it.<br><a href="https://michaelmesich.github.io/" style="color:var(--accent)">← More from Michael's Little Web Projects</a></div>
 <dialog id="helpDlg"><h3>How Easy Chouette works</h3>
@@ -1401,8 +1408,10 @@ const firebaseConfig = {
 
 /* ---------- Version & changelog ----------
    For every release: update APP_VERSION and add an entry at the TOP of CHANGELOG. */
-const APP_VERSION = '1.7.2';
+const APP_VERSION = '1.8.0';
 const CHANGELOG = [
+ {v:"1.8", date:"2027-01-01", notes:[
+  "⤢ Full sheet button hides the menu so the scoresheet fills the screen, with a slim bar for ➕ Row and ⤡ Menu. Remembered on this device."]},
  {v:"1.7", date:"2027-01-01", notes:[
   "QR code in the Share dialog: scan it with a phone camera to join the session.",
   "Text and score boxes scale with the screen: bigger on large monitors, still compact on phones.",
@@ -1684,6 +1693,10 @@ $("closeVer").onclick=()=>$("verDlg").close();
 function showHelp(){ localStorage.setItem("chouette_seenHelp","1"); $("helpDlg").showModal(); }
 const isDark=()=>{ const t=document.documentElement.dataset.theme; return t? t==="dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
 function paintThemeBtn(){ $("themeBtn").textContent = isDark()? "☀️ Light mode" : "🌙 Dark mode"; }
+function setFs(on){ document.body.classList.toggle("fs",on); $("fsName").textContent=$("sname").value||"Easy Chouette"; try{localStorage.setItem("chouette_fs",on?"1":"");}catch(e){} }
+setInterval(()=>{ if(document.body.classList.contains("fs")){ const n=$("sname").value||"Easy Chouette"; if($("fsName").textContent!==n) $("fsName").textContent=n; } },1000);
+$("fsBtn").onclick=()=>setFs(true); $("fsExit").onclick=()=>setFs(false); $("fsRow").onclick=()=>$("addRow").click();
+try{ if(localStorage.getItem("chouette_fs")&&!document.body.classList.contains("home")) setFs(true); }catch(e){}
 $("themeBtn").onclick=()=>{ const t=isDark()?"light":"dark"; document.documentElement.dataset.theme=t; try{localStorage.setItem("chouette_theme",t);}catch(e){} paintThemeBtn(); };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintThemeBtn); paintThemeBtn();
 $("helpBtn").onclick=showHelp; $("startHelp").onclick=showHelp; $("closeHelp").onclick=()=>$("helpDlg").close();
