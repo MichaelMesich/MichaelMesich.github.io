@@ -12,6 +12,10 @@ add the same entry here, and save a copy of the release in the releases folder.
 ## 1.8 — 2027-01-01
 - ⤢ Full sheet button hides the menu so the scoresheet fills the screen, with a slim bar for ➕ Row and ⤡ Menu. Remembered on this device.
 - Narrower check column: ✅ when a row balances, ⚠ and the amount when it's off; the Totals label is gone.
+- Player totals stand out: bold, larger numbers on a deep navy band, with negatives in orange.
+- How it works links to a YouTube chouette tutorial.
+- Fix: buttons and pop-ups work even where browser storage is blocked (file previews, some private modes); pop-ups close when you click outside them.
+- The rotation note links to free 3D-printable Chouette tiles on MakerWorld.
 
 ## 1.7 — 2027-01-01
 - QR code in the Share dialog: scan it with a phone camera to join the session.
