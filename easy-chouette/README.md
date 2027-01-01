@@ -1,4 +1,4 @@
-# Easy Chouette (version 1.6.0)
+# Easy Chouette (version 1.7.0)
 
 A single-page scorecard (from the NoInterlockTest sheet) for GitHub Pages.
 
