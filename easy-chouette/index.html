@@ -15,6 +15,7 @@
 :root[data-theme=dark]{--bg:#111613;--card:#1a211d;--ink:#e6ece8;--muted:#9aa79f;--line:#2e3832;--accent:#4fbf82;--ok:#7cc4f2;--okbg:#142b3b;--bad:#ffad70;--badbg:#3d2312;--neg:#ffad70;--acct:#2f2a17;--ro:#252c28;--tot:#2b313a;--totline:#aab4bf;--head:#183d2a;--headink:#e6ece8;color-scheme:dark}
 #themeBtn{font-size:.8rem;padding:5px 10px}
 *{box-sizing:border-box}
+html{font-size:clamp(15px,calc(10px + .6vw),22px)}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 header{padding:12px 14px 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 h1 .logo{width:30px;height:30px;vertical-align:-6px;margin-inline-end:8px}
@@ -27,21 +28,22 @@ button{font:inherit;font-size:.85rem;padding:7px 11px;border-radius:8px;border:1
 button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 button.danger{color:var(--bad)}
 .session{padding:0 14px 10px;font-size:.78rem;color:var(--muted);word-break:break-all}
-.wrap{overflow:auto;max-height:calc(100vh - 190px);margin:0 8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.wrap{overflow:auto;max-height:calc(100vh - 12rem);margin:0 8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
 th,td{border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);padding:0;text-align:center}
-thead th{position:sticky;top:0;background:var(--head);color:var(--headink);z-index:2;padding:6px 4px;font-weight:600}
-thead tr.totals th{top:38px;background:var(--tot);font-weight:800;color:var(--ink);font-size:1.05rem;border-bottom:4px double var(--totline)}
-th.check,td.check{position:sticky;inset-inline-start:0;z-index:1;background:var(--card);min-width:92px;font-size:.8rem;padding:4px}
+thead th{position:sticky;top:0;background:var(--head);color:var(--headink);z-index:2;padding:.35rem .25rem;font-weight:600}
+thead tr:first-child th{height:2.8rem}
+thead tr.totals th{top:2.8rem;background:var(--tot);font-weight:800;color:var(--ink);font-size:1.05rem;border-bottom:4px double var(--totline)}
+th.check,td.check{position:sticky;inset-inline-start:0;z-index:1;background:var(--card);min-width:6rem;font-size:.85rem;padding:.25rem}
 thead th.check{z-index:3;background:var(--head)}
 thead tr.totals th.check{background:var(--tot)}
 td.num{font-size:.75rem;color:var(--muted);min-width:30px}
 td.check.ok,tr.acct td.check.ok{background:var(--okbg);color:var(--ok);font-weight:600}
 td.check.bad,tr.acct td.check.bad{background:var(--badbg);color:var(--bad);font-weight:700}
-.pname{background:transparent;border:0;color:inherit;font:inherit;font-weight:600;text-align:center;width:78px}
+.pname{background:transparent;border:0;color:inherit;font:inherit;font-weight:600;text-align:center;width:5.5rem}
 .pname:focus{outline:2px solid #fff;border-radius:4px}
 .x{border:0;background:transparent;color:inherit;opacity:.6;padding:0 2px;font-size:.8rem}
-input.cell{width:64px;height:38px;border:0;background:transparent;color:var(--ink);font-size:1rem;text-align:center}
+input.cell{width:100%;min-width:4.2rem;height:2.6rem;border:0;background:transparent;color:var(--ink);font-size:1.15rem;text-align:center}
 input.cell:focus{outline:2px solid var(--accent);background:var(--bg)}
 .neg{color:var(--neg);font-weight:700}
 td.check{background:var(--ro);cursor:default;user-select:none;font-style:italic}tr.acct td.check{background:var(--ro)}
@@ -1398,10 +1400,11 @@ const firebaseConfig = {
 
 /* ---------- Version & changelog ----------
    For every release: update APP_VERSION and add an entry at the TOP of CHANGELOG. */
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.7.1';
 const CHANGELOG = [
  {v:"1.7", date:"2027-01-01", notes:[
-  "QR code in the Share dialog: scan it with a phone camera to join the session."]},
+  "QR code in the Share dialog: scan it with a phone camera to join the session.",
+  "Text and score boxes scale with the screen: bigger on large monitors, still compact on phones."]},
  {v:"1.6", date:"2026-12-09", notes:[
   "Light / dark mode button in the header (🌙 / ☀️). Your choice is remembered on this device; until you pick, the site follows your device's setting.",
   "Softer light mode: warm off-white and sage-gray backgrounds instead of stark white, for more comfortable viewing."]},

@@ -11,6 +11,7 @@ add the same entry here, and save a copy of the release in the releases folder.
 
 ## 1.7 — 2027-01-01
 - QR code in the Share dialog: scan it with a phone camera to join the session.
+- Text and score boxes scale with the screen: bigger on large monitors, still compact on phones.
 
 ## 1.6 – 2026-12-09
 - Light / dark mode button in the header; choice remembered on this device, otherwise follows the device setting.
