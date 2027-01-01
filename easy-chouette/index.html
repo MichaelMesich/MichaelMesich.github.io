@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <script>try{var t=localStorage.getItem("chouette_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
@@ -35,7 +35,7 @@ thead th{position:sticky;top:0;background:var(--head);color:var(--headink);z-ind
 thead tr:first-child th{height:2.8rem}
 @media (max-width:600px){input.cell{font-size:1rem}.pname{font-size:.9rem}}
 thead tr.totals th{top:2.8rem;background:var(--tot);font-weight:800;color:var(--ink);font-size:1.05rem;border-bottom:4px double var(--totline)}
-th.check,td.check{position:sticky;inset-inline-start:0;z-index:1;background:var(--card);min-width:4.5rem;font-size:.85rem;padding:.25rem}
+th.check,td.check{position:sticky;inset-inline-start:0;z-index:1;background:var(--card);min-width:2.6rem;width:1%;white-space:nowrap;font-size:.85rem;padding:.2rem .3rem}
 thead th.check{z-index:3;background:var(--head)}
 thead tr.totals th.check{background:var(--tot)}
 td.num{font-size:.75rem;color:var(--muted);min-width:30px}
@@ -125,8 +125,8 @@ body:not(.home) #start{display:none}
 <p class="hint" style="font-size:.9rem;border-inline-start:4px solid var(--accent);padding:6px 10px;background:var(--bg);border-radius:6px"><b>Note:</b> this scoresheet only records scores. It does not track player rotation (who is in the box, captain, or next up). Keep track of the rotation at the table with tiles, Jenga blocks or scraps of paper next to the board.</p>
 <ol>
 <li><b>One scorecard per session.</b> Each column is a player; each row is one game. Type a score in each player's box (+ for winnings, − for losses).</li>
-<li><b>Every row should add up to 0.</b> The ✅ column shows <b>✅ 0</b> when a row balances and <b>⚠ Off by</b> and the amount when it doesn't.</li>
-<li><b>Totals</b> at the top show each player's running balance.</li>
+<li><b>Every row should add up to 0.</b> The narrow gray column shows <b>✅</b> when a row balances and <b>⚠</b> with the amount it's off by when it doesn't (for example <b>⚠+3</b>).</li>
+<li>The shaded <b>totals row</b> at the top shows each player's running balance.</li>
 <li><b>$ column:</b> tick it for an accounting (money settling) row rather than a game; the row is lightly shaded.</li>
 <li><b>Players:</b> rename by typing over the name, add with <b>👤 Add Player</b>. A player with scores can leave only when their total is 0; they are then grayed out and moved to the right (↩ brings them back).</li>
 <li><b>Sharing:</b> tap <b>📤 Share</b> to send the session link. Anyone with the link can view and enter scores live, with no sign-in.</li>
@@ -1408,10 +1408,11 @@ const firebaseConfig = {
 
 /* ---------- Version & changelog ----------
    For every release: update APP_VERSION and add an entry at the TOP of CHANGELOG. */
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.8.1';
 const CHANGELOG = [
  {v:"1.8", date:"2027-01-01", notes:[
-  "⤢ Full sheet button hides the menu so the scoresheet fills the screen, with a slim bar for ➕ Row and ⤡ Menu. Remembered on this device."]},
+  "⤢ Full sheet button hides the menu so the scoresheet fills the screen, with a slim bar for ➕ Row and ⤡ Menu. Remembered on this device.",
+  "Narrower check column: ✅ when a row balances, ⚠ and the amount when it's off; the Totals label is gone."]},
  {v:"1.7", date:"2027-01-01", notes:[
   "QR code in the Share dialog: scan it with a phone camera to join the session.",
   "Text and score boxes scale with the screen: bigger on large monitors, still compact on phones.",
@@ -1576,7 +1577,7 @@ function render(keepFocus){
   P.forEach((p,i)=>{ h+= state.out[i]
     ? `<th class="outcol" title="${esc(p)} has left this session"><input class="pname" value="${esc(p)}" disabled aria-label="Player name (out)"><button class="x" data-back="${i}" title="Bring ${esc(p)} back into the game">↩</button><div class="outtag">OUT</div></th>`
     : `<th><input class="pname" data-k="p${i}" data-p="${i}" value="${esc(p)}" aria-label="Player name"><button class="x" data-del="${i}" title="Remove player">✕</button></th>`; });
-  h+='</tr><tr class="totals"><th class="acc"></th><th class="check">Totals</th>';
+  h+='</tr><tr class="totals"><th class="acc"></th><th class="check" aria-label="Totals"></th>';
   P.forEach((_,i)=>{ const v=colTotal(i); h+=`<th class="${v<0?'neg':''}${state.out[i]?' outcol':''}" id="tot${i}">${v===""?"":fmt(v)}</th>`; });
   h+='</tr></thead><tbody>';
   state.rows.forEach((r,ri)=>{
@@ -1591,7 +1592,7 @@ function render(keepFocus){
 function paintCheck(ri){
   const c=$("chk"+ri), v=rowCheck(state.rows[ri]);
   c.className="check"+(v===""?"":v===0?" ok":" bad");
-  c.textContent = v===""?"":v===0?"✅ 0":"⚠ Off by "+fmt(v);
+  c.textContent = v===""?"":v===0?"✅":"⚠"+fmt(v); c.title = v===""?"":v===0?"Balanced":"Off by "+fmt(v);
 }
 const hasScores = i => state.rows.some(r=>r[i]!==""&&r[i]!==null&&!isNaN(Number(r[i])));
 const firstOut = () => { const k=state.out.indexOf(true); return k<0?state.players.length:k; };

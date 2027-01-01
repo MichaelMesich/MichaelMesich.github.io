@@ -9,6 +9,10 @@ History is grouped by MAJOR.MINOR; patch fixes are folded into their release's n
 Every release: update APP_VERSION and the CHANGELOG list in index.html (newest at the top),
 add the same entry here, and save a copy of the release in the releases folder.
 
+## 1.8 — 2027-01-01
+- ⤢ Full sheet button hides the menu so the scoresheet fills the screen, with a slim bar for ➕ Row and ⤡ Menu. Remembered on this device.
+- Narrower check column: ✅ when a row balances, ⚠ and the amount when it's off; the Totals label is gone.
+
 ## 1.7 — 2027-01-01
 - QR code in the Share dialog: scan it with a phone camera to join the session.
 - Text and score boxes scale with the screen: bigger on large monitors, still compact on phones.
